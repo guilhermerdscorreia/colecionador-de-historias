@@ -9,6 +9,11 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var KEY_TOKEN = 'cdh_gh_token_v1';
+  var KEY_AUTOPUB = 'cdh_autopub_v1';
+  var KEY_PENDENTE = 'cdh_pendente_v1';
+  var ESPERA_AUTO_MS = 2 * 60 * 1000;      // espera 2 min sem mexer antes de publicar (junta várias edições num envio só)
+  var VERIFICA_AUTO_MS = 10 * 60 * 1000;   // e confere a cada 10 min se ficou algo para publicar
+  var timerAuto = null;
   var KEY_GOOGLE = 'cdh_google_books_key_v1';
   C.setChaveGoogle(localStorage.getItem(KEY_GOOGLE) || '');
   var HORAS_VELHA = 72;
@@ -30,7 +35,14 @@
     return isNaN(t) ? 9999 : (Date.now() - t) / 3600000;
   }
 
+  function salvarSemMarcar() {
+    C.saveOfertas(ofertas);
+    renderLista();
+    renderStatus();
+  }
+
   function persistir() {
+    marcarPendente(true);
     C.saveOfertas(ofertas);
     renderLista();
     renderStatus();
@@ -550,7 +562,10 @@
       whatsapp: $('c-wa').value.trim(), telegram: $('c-tg').value.trim(), instagram: $('c-ig').value.trim(),
       emailContato: $('c-email').value.trim(), responsavel: $('c-resp').value.trim(), dominio: $('c-dominio').value.trim().replace(/\/+$/, '')
     });
-    mostrar($('msg-config'), 'Configurações salvas no rascunho. Clique em “Publicar agora” para enviar ao site.');
+    marcarPendente(true);
+    mostrar($('msg-config'), autoLigado() && lerGh().token
+      ? 'Configurações salvas. Vão para o site sozinhas em cerca de 2 minutos (publicação automática).'
+      : 'Configurações salvas no rascunho. Clique em “Publicar agora” para enviar ao site.');
   });
 
   /* ---------- GitHub ---------- */
@@ -638,50 +653,87 @@
     return saida;
   }
 
-  $('form-gh').addEventListener('submit', function (e) {
-    e.preventDefault();
+  /* publica ofertas e configurações no GitHub; só grava o arquivo que mudou (evita commits e deploys à toa) */
+  var publicando = false;
+  function publicar(auto) {
     var gh = lerGh();
-    var erro = validarGh(gh, true);
     var msg = $('msg-pub');
-    if (erro) { mostrar(msg, erro, 'erro'); return; }
-    if (ofertas.some(function (o) { return o.exemplo; })) {
-      mostrar(msg, 'A lista tem livros de EXEMPLO (preços inventados). Apague-os antes de publicar.', 'erro'); return;
-    }
+    var erro = validarGh(gh, true);
+    if (!erro && ofertas.some(function (o) { return o.exemplo; })) erro = 'A lista tem livros de EXEMPLO (preços inventados). Apague-os antes de publicar.';
     var incompletas = ofertas.filter(function (o) { return !(o.titulo && o.genero && o.precoAtual > 0); });
-    if (incompletas.length) { mostrar(msg, incompletas.length + ' oferta(s) sem título, gênero ou preço. Corrija antes de publicar.', 'erro'); return; }
+    if (!erro && incompletas.length) erro = incompletas.length + ' oferta(s) sem título, gênero ou preço. Corrija antes de publicar.';
+    if (erro) { mostrar(msg, (auto ? 'Publicação automática pausada: ' : '') + erro, auto ? 'fixo' : 'erro'); return Promise.resolve(false); }
+    if (publicando) return Promise.resolve(false);
+    publicando = true;
     var btn = $('btn-publicar');
     btn.disabled = true;
-    mostrar(msg, 'Publicando...', 'fixo');
-    var shaOfertas = null, shaConfig = null, final;
-    ghLer(gh, 'data/ofertas.json').then(function (rem) {
+    mostrar(msg, auto ? 'Publicando automaticamente...' : 'Publicando...', 'fixo');
+    var final, mudou = 0;
+    return ghLer(gh, 'data/ofertas.json').then(function (rem) {
       var lista = ofertas;
-      if (rem) {
-        shaOfertas = rem.sha;
-        try { lista = mesclarAuto(ofertas, JSON.parse(rem.texto)); } catch (er) { /* arquivo remoto inválido: usa o local */ }
-      }
+      if (rem) { try { lista = mesclarAuto(ofertas, JSON.parse(rem.texto)); } catch (er) { /* arquivo remoto inválido: usa o local */ } }
       final = lista;
-      return ghEscrever(gh, 'data/ofertas.json', JSON.stringify(lista, null, 2) + '\n', shaOfertas, 'Atualiza ofertas pelo painel (' + lista.length + ' livros)');
+      var texto = JSON.stringify(lista, null, 2) + '\n';
+      if (rem && rem.texto === texto) return null;
+      mudou++;
+      return ghEscrever(gh, 'data/ofertas.json', texto, rem ? rem.sha : null, 'Atualiza ofertas pelo painel (' + lista.length + ' livros)');
     }).then(function () {
       return ghLer(gh, 'data/config.json');
     }).then(function (rem) {
-      shaConfig = rem ? rem.sha : null;
       /* parte do que já está publicado e sobrepõe só os campos preenchidos aqui (evita apagar valores por engano) */
       var base = {};
       if (rem) { try { base = JSON.parse(rem.texto) || {}; } catch (er) { base = {}; } }
       var local = configParaPublicar();
       var cfgFinal = Object.assign({}, base);
       Object.keys(local).forEach(function (k) { if (local[k] !== '' && local[k] != null) cfgFinal[k] = local[k]; });
-      return ghEscrever(gh, 'data/config.json', JSON.stringify(cfgFinal, null, 2) + '\n', shaConfig, 'Atualiza configurações pelo painel');
+      var texto = JSON.stringify(cfgFinal, null, 2) + '\n';
+      if (rem && rem.texto === texto) return null;
+      mudou++;
+      return ghEscrever(gh, 'data/config.json', texto, rem ? rem.sha : null, 'Atualiza configurações pelo painel');
     }).then(function () {
       ofertas = final;
-      persistir();
+      salvarSemMarcar();
+      marcarPendente(false);
       C.saveConfig({ githubRepo: gh.repo, githubBranch: gh.branch });
       localStorage.setItem(KEY_TOKEN, gh.token);
-      mostrar(msg, 'Publicado! O site é atualizado em 1 a 3 minutos. (' + final.length + ' ofertas)', 'fixo');
+      var hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      mostrar(msg, mudou
+        ? (auto ? 'Publicado automaticamente às ' + hora + '.' : 'Publicado!') + ' O site é atualizado em 1 a 3 minutos. (' + final.length + ' ofertas)'
+        : 'Nada mudou desde a última publicação: o site já está em dia (' + hora + ').', 'fixo');
+      return true;
     }).catch(function (err) {
-      mostrar(msg, (err && err.message) || 'Falha ao publicar.', 'erro');
-    }).then(function () { btn.disabled = false; });
+      mostrar(msg, (auto ? 'Publicação automática falhou: ' : '') + ((err && err.message) || 'Falha ao publicar.') + (auto ? ' Tento de novo em alguns minutos.' : ''), 'erro');
+      return false;
+    }).then(function (r) { btn.disabled = false; publicando = false; return r; });
+  }
+
+  $('form-gh').addEventListener('submit', function (e) { e.preventDefault(); publicar(false); });
+
+  /* ---------- publicação automática ---------- */
+  function autoLigado() { return localStorage.getItem(KEY_AUTOPUB) !== '0'; }
+  function temPendente() { return localStorage.getItem(KEY_PENDENTE) === '1'; }
+  function marcarPendente(v) {
+    if (v) localStorage.setItem(KEY_PENDENTE, '1'); else localStorage.removeItem(KEY_PENDENTE);
+    if (v) agendarAuto();
+  }
+  function agendarAuto() {
+    clearTimeout(timerAuto);
+    if (!autoLigado()) return;
+    timerAuto = setTimeout(tentarAuto, ESPERA_AUTO_MS);
+  }
+  function tentarAuto() {
+    if (!autoLigado() || !temPendente()) return;
+    if (publicando || buscandoCapas) { clearTimeout(timerAuto); timerAuto = setTimeout(tentarAuto, 30000); return; }   // ocupado: tenta daqui a pouco
+    if (!lerGh().token) return;   // sem token: só publica pelo botão
+    publicar(true);
+  }
+  $('gh-auto').checked = autoLigado();
+  $('gh-auto').addEventListener('change', function () {
+    localStorage.setItem(KEY_AUTOPUB, this.checked ? '1' : '0');
+    if (this.checked && temPendente()) agendarAuto();
   });
+  setInterval(tentarAuto, VERIFICA_AUTO_MS);
+  if (temPendente()) agendarAuto();
 
   $('btn-puxar').addEventListener('click', function () {
     var gh = lerGh();
@@ -694,7 +746,8 @@
       if (!confirm('Substituir o rascunho local pelos dados publicados no GitHub?')) { msg.hidden = true; return; }
       var lista = JSON.parse(res[0].texto);
       ofertas = Array.isArray(lista) ? lista : [];
-      persistir();
+      salvarSemMarcar();
+      marcarPendente(false);
       if (res[1]) {
         var cfg = JSON.parse(res[1].texto);
         delete cfg.githubRepo; delete cfg.githubBranch;
@@ -716,6 +769,7 @@
     if (!confirm('Descartar o rascunho local e voltar a mostrar os dados publicados?')) return;
     C.resetOfertas();
     localStorage.removeItem('cdh_config_v1');
+    marcarPendente(false);
     location.reload();
   });
 

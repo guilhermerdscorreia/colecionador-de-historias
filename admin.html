@@ -125,7 +125,7 @@
       <p class="dica">O site público lê os arquivos <code>data/ofertas.json</code> e <code>data/config.json</code> do repositório no GitHub. O botão abaixo grava os dois arquivos direto lá, sem precisar instalar nada, e o site é atualizado em poucos minutos.</p>
       <ol class="passos">
         <li>Preencha o repositório e o token abaixo (só na primeira vez; o guia <strong>COMO-PUBLICAR.md</strong> explica como criar).</li>
-        <li>Clique em <strong>Publicar agora</strong>.</li>
+        <li>Clique em <strong>Publicar agora</strong>, ou deixe a publicação automática ligada.</li>
       </ol>
       <form id="form-gh" autocomplete="off">
         <div class="form-grid">
@@ -133,6 +133,7 @@
           <div class="campo"><label for="gh-branch">Branch</label><input id="gh-branch" placeholder="main"></div>
           <div class="campo largo"><label for="gh-token">Token de acesso do GitHub (fica só neste navegador)</label><input id="gh-token" type="password" placeholder="github_pat_..." autocomplete="off"></div>
         </div>
+        <div class="campo check" style="margin-top:10px"><input id="gh-auto" type="checkbox" checked><label for="gh-auto">Publicar automaticamente (2 minutos depois de cada alteração, só enquanto o painel estiver aberto)</label></div>
         <div class="acoes">
           <button class="btn btn-verde" type="submit" id="btn-publicar">Publicar agora</button>
           <button class="btn btn-claro" type="button" id="btn-puxar">Buscar dados publicados</button>
