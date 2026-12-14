@@ -393,3 +393,9 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.2; }
 a.chip { text-decoration: none; display: inline-block; }
 #chips-series { margin: 0 0 8px; }
 #series .secao { scroll-margin-top: 90px; }
+
+/* Telas largas: a ilustração não encosta no texto, então mostra a imagem sem o degradê por cima */
+@media (min-width: 1500px) {
+  .hero-scrim { display: none; }
+  .hero-banner { background: #F5F2E8; }
+}
