@@ -761,35 +761,62 @@
     return semAcento(t).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
-  function sobrenomesDe(autor) {
-    return String(autor || '').split(/,| e | & |;/).map(function (n) {
+  var PALAVRAS_EDICAO = /\b(edicao|edição|serie|série|luxo|especial|capa dura|box|volume|vol|livro|colecao|coleção|ouro|classicos|clássicos|pocket|bolso|ilustrad[ao])\b/i;
+  var PARECE_EDITORA = /\b(editora|edicoes|edições|editorial|publica|press|livros|grupo)\b/i;
+
+  /* Títulos da Amazon vêm com sobras: "A Arte da Guerra - Sun Tzu - Edição Luxo". Separa o título e os possíveis autores. */
+  function limparTitulo(titulo) {
+    var partes = String(titulo || '').split(/\s[-–—|]\s|[(\[]/);
+    var principal = partes[0].split(':')[0];
+    var autoresNoTitulo = partes.slice(1).map(function (x) { return x.replace(/[)\]]/g, '').trim(); })
+      .filter(function (x) { return x && !PALAVRAS_EDICAO.test(semAcento(x)) && x.split(/\s+/).length <= 4; });
+    return { base: normalizar(principal), autores: autoresNoTitulo };
+  }
+
+  function listaAutores(autor, extras) {
+    return String(autor || '').split(/,|;| e | & /).concat(extras || []).map(function (x) { return x.trim(); })
+      .filter(function (x) { return x && !PARECE_EDITORA.test(semAcento(x)); });
+  }
+
+  function sobrenomesDe(autores) {
+    return autores.map(function (n) {
       var p = normalizar(n).split(' ');
       return p[p.length - 1] || '';
     }).filter(function (x) { return x.length > 2; });
   }
 
+  /* compara sobrenomes tolerando grafias diferentes (Tolstói/Tolstoy, Dostoiévski/Dostoevsky) */
+  function autorConfere(nomesDoc, sobrenomes) {
+    if (!sobrenomes.length) return true;
+    var nomes = normalizar(nomesDoc.join(' '));
+    if (!/[a-z]/.test(nomes)) return true;   // nome só em outro alfabeto (cirílico, chinês): não dá para comparar
+    return sobrenomes.some(function (s) { return nomes.indexOf(s.slice(0, Math.min(5, s.length))) !== -1; });
+  }
+
   /* Open Library pelo título e autor (não precisa de chave). Tenta primeiro o título em português,
      depois uma busca geral, que pode trazer a capa de uma edição estrangeira da mesma obra. */
   function capaOpenLibraryBusca(titulo, autor) {
-    var base = normalizar(String(titulo || '').split(':')[0]);
+    var t = limparTitulo(titulo);
+    var base = t.base;
     if (base.length < 3) return Promise.resolve('');
-    var sobrenomes = sobrenomesDe(autor);
-    var autores = String(autor || '').split(/,|;| e | & /).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3);
-    if (!autores.length) autores = [''];
+    var autores = listaAutores(autor, t.autores).slice(0, 4);
+    var sobrenomes = sobrenomesDe(autores);
     var campos = '&fields=title,cover_i,author_name&limit=10';
     function primeiraCapa(docs, exigirTitulo) {
       for (var i = 0; i < docs.length; i++) {
         var d = docs[i];
         if (!(d.cover_i > 0)) continue;
-        if (exigirTitulo && normalizar(d.title).indexOf(base) !== 0) continue;
-        var nomes = normalizar((d.author_name || []).join(' '));
-        if (sobrenomes.length && !sobrenomes.some(function (s) { return nomes.indexOf(s) !== -1; })) continue;
+        var td = normalizar(d.title);
+        if (exigirTitulo && td.indexOf(base) !== 0) continue;
+        if (!autorConfere(d.author_name || [], sobrenomes)) continue;
+        if (!sobrenomes.length && td !== base) continue;   // sem autor para conferir: só aceita título idêntico
         return 'https://covers.openlibrary.org/b/id/' + d.cover_i + '-L.jpg';
       }
       return '';
     }
+    var tentativas = autores.length ? autores : [''];
     var seq = Promise.resolve('');
-    autores.forEach(function (a) {   // o primeiro nome pode ser do tradutor: tenta cada autor
+    tentativas.forEach(function (a) {   // o primeiro nome pode ser do tradutor: tenta cada autor
       seq = seq.then(function (achou) {
         if (achou) return achou;
         var url = 'https://openlibrary.org/search.json?title=' + encodeURIComponent(base) +
@@ -797,8 +824,15 @@
         return fetchJsonSeguro(url, 9000).then(function (d) { return primeiraCapa((d && d.docs) || [], true); });
       });
     });
+    if (autores.length) {   // título em português, conferindo o autor pelo resultado (pega grafias diferentes)
+      seq = seq.then(function (achou) {
+        if (achou) return achou;
+        return fetchJsonSeguro('https://openlibrary.org/search.json?title=' + encodeURIComponent(base) + campos, 9000)
+          .then(function (d) { return primeiraCapa((d && d.docs) || [], true); });
+      });
+    }
     return seq.then(function (achou) {
-      if (achou) return achou;
+      if (achou || !autores.length) return achou;
       var url = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(base + ' ' + autores.join(' ')) + campos;
       return fetchJsonSeguro(url, 9000).then(function (d) { return primeiraCapa((d && d.docs) || [], false); });
     });
