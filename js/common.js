@@ -316,11 +316,25 @@
   }
 
   /* ---------- capa (imagem ou gerada) ---------- */
+  /* versão maior da mesma capa: Open Library "-M" vira "-L"; Google Books ganha largura de 800 px */
+  function capaGrande(url) {
+    if (!url) return '';
+    if (/covers\.openlibrary\.org\/b\/(id|isbn)\/[^/]+-[SM]\.jpg/.test(url)) return url.replace(/-[SM]\.jpg/, '-L.jpg');
+    if (/books\.google\.[a-z.]+\/books\/(content|publisher)/.test(url) && url.indexOf('fife=') === -1) {
+      return url.replace(/&edge=curl/, '') + '&fife=w800';
+    }
+    return url;
+  }
+
   function capaHTML(o) {
     var reserva = urlCapaOpenLibrary(o.isbn);
-    var src = o.capaUrl || reserva;
+    var grande = capaGrande(o.capaUrl);
+    var src = grande || reserva;
     if (src) {
-      var alt = o.capaUrl && reserva && reserva !== o.capaUrl ? ' data-alt="' + esc(reserva) + '"' : '';
+      var alts = [];
+      if (grande && grande !== o.capaUrl) alts.push(o.capaUrl);          // se a versão grande falhar, usa a original
+      if (o.capaUrl && reserva && reserva !== o.capaUrl) alts.push(reserva);
+      var alt = alts.length ? ' data-alt="' + esc(alts.join('|')) + '"' : '';
       return '<img class="capa-img" src="' + esc(src) + '"' + alt + ' alt="Capa de ' + esc(o.titulo) +
         '" loading="lazy" referrerpolicy="no-referrer" onload="CDH.capaCarregou(this)" onerror="CDH.capaFalhou(this)">' +
         capaGeradaHTML(o, true);
@@ -345,7 +359,12 @@
 
   function capaFalhou(img) {
     var alt = img.getAttribute('data-alt');
-    if (alt) { img.removeAttribute('data-alt'); img.src = alt; return; }
+    if (alt) {
+      var lista = alt.split('|');
+      var prox = lista.shift();
+      if (lista.length) img.setAttribute('data-alt', lista.join('|')); else img.removeAttribute('data-alt');
+      img.src = prox; return;
+    }
     img.style.display = 'none';
     var g = img.parentElement && img.parentElement.querySelector('.capa-gen');
     if (g) g.hidden = false;
@@ -966,6 +985,7 @@
     linkFinal: linkFinal,
     textoDivulgacao: textoDivulgacao,
     capaHTML: capaHTML,
+    capaGrande: capaGrande,
     capaFalhou: capaFalhou,
     capaCarregou: capaCarregou,
     buscarCapa: buscarCapa,
