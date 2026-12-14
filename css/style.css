@@ -417,3 +417,15 @@ a.chip { text-decoration: none; display: inline-block; }
 .ao-vivo i { width: 8px; height: 8px; border-radius: 50%; background: #E0245E; box-shadow: 0 0 0 0 rgba(224, 36, 94, .6); animation: ao-vivo-pulso 1.6s infinite; }
 @keyframes ao-vivo-pulso { 0% { box-shadow: 0 0 0 0 rgba(224, 36, 94, .55); } 70% { box-shadow: 0 0 0 7px rgba(224, 36, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(224, 36, 94, 0); } }
 @media (prefers-reduced-motion: reduce) { .ao-vivo i { animation: none; } }
+
+/* selo "ao vivo" no cabeçalho, logo depois do logo */
+.ao-vivo-topo { margin-right: auto; margin-left: 4px; }
+/* celular: o menu aparece (a regra base acima ficava depois da do celular e o escondia) */
+@media (max-width: 760px) {
+  .topo-mob { display: flex; }
+  .topo-in { gap: 10px; }
+}
+@media (max-width: 480px) {
+  .ao-vivo-topo { font-size: .68rem; padding: 3px 9px 3px 8px; gap: 5px; margin-left: 0; }
+  .mob-colecao { display: none; }   /* "Minha coleção" continua no menu */
+}

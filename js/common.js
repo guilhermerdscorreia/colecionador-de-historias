@@ -386,6 +386,7 @@
       '<header class="topo"><div class="wrap topo-in">' +
       '<a class="logo" href="index.html" aria-label="Colecionador de Livros — página inicial">' + LOGO_SVG +
       '<span class="logo-txt">Colecionador<br>de Livros</span></a>' +
+      '<span class="ao-vivo ao-vivo-topo" data-ao-vivo hidden><i aria-hidden="true"></i>AO VIVO · <b>0</b></span>' +
       '<nav class="nav" aria-label="Principal">' +
       '<a href="index.html#ofertas">Ofertas</a>' +
       '<a href="series.html">Séries</a>' +
