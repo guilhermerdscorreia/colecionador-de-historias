@@ -317,9 +317,12 @@
 
   /* ---------- capa (imagem ou gerada) ---------- */
   function capaHTML(o) {
-    if (o.capaUrl) {
-      return '<img class="capa-img" src="' + esc(o.capaUrl) + '" alt="Capa de ' + esc(o.titulo) +
-        '" loading="lazy" referrerpolicy="no-referrer" onerror="CDH.capaFalhou(this)">' +
+    var reserva = urlCapaOpenLibrary(o.isbn);
+    var src = o.capaUrl || reserva;
+    if (src) {
+      var alt = o.capaUrl && reserva && reserva !== o.capaUrl ? ' data-alt="' + esc(reserva) + '"' : '';
+      return '<img class="capa-img" src="' + esc(src) + '"' + alt + ' alt="Capa de ' + esc(o.titulo) +
+        '" loading="lazy" referrerpolicy="no-referrer" onload="CDH.capaCarregou(this)" onerror="CDH.capaFalhou(this)">' +
         capaGeradaHTML(o, true);
     }
     return capaGeradaHTML(o, false);
@@ -335,7 +338,14 @@
       '<span class="capa-gen-autor">' + esc(o.autor) + '</span></div>';
   }
 
+  /* imagem que "carrega" mas é um pixel vazio também conta como falha */
+  function capaCarregou(img) {
+    if (img.naturalWidth && img.naturalWidth < 20) capaFalhou(img);
+  }
+
   function capaFalhou(img) {
+    var alt = img.getAttribute('data-alt');
+    if (alt) { img.removeAttribute('data-alt'); img.src = alt; return; }
     img.style.display = 'none';
     var g = img.parentElement && img.parentElement.querySelector('.capa-gen');
     if (g) g.hidden = false;
@@ -675,6 +685,90 @@
     };
   }
 
+  /* ---------- capa alternativa (quando as bases do ISBN não trazem capa) ---------- */
+  function isbn10Para13(isbn) {
+    var l = String(isbn || '').replace(/[^0-9Xx]/g, '');
+    if (l.length === 13) return l;
+    if (l.length !== 10) return '';
+    var base = '978' + l.slice(0, 9), soma = 0;
+    for (var i = 0; i < 12; i++) soma += parseInt(base.charAt(i), 10) * (i % 2 ? 3 : 1);
+    return base + String((10 - (soma % 10)) % 10);
+  }
+
+  /* capas da Open Library pelo ISBN (default=false: responde erro em vez de imagem vazia) */
+  function urlCapaOpenLibrary(isbn) {
+    var l = isbn10Para13(isbn);
+    return l ? 'https://covers.openlibrary.org/b/isbn/' + l + '-L.jpg?default=false' : '';
+  }
+
+  function testarImagem(url, ms) {
+    return new Promise(function (ok) {
+      if (!url) { ok(false); return; }
+      var img = new Image();
+      var t = setTimeout(function () { img.onload = img.onerror = null; ok(false); }, ms || 8000);
+      img.onload = function () { clearTimeout(t); ok(img.naturalWidth > 20 && img.naturalHeight > 20); };
+      img.onerror = function () { clearTimeout(t); ok(false); };
+      img.referrerPolicy = 'no-referrer';
+      img.src = url;
+    });
+  }
+
+  /* Google Books pelo título + autor: pode trazer a capa de OUTRA edição do mesmo livro */
+  function capaGoogleTitulo(titulo, autor) {
+    var base = semAcento(String(titulo || '').split(':')[0]).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (base.length < 3) return Promise.resolve('');
+    var sobrenomes = String(autor || '').split(/,| e | & /).map(function (n) {
+      var p = semAcento(n).trim().split(/\s+/);
+      return p[p.length - 1] || '';
+    }).filter(function (x) { return x.length > 2; });
+    var url = 'https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&q=' +
+      encodeURIComponent('intitle:"' + base + '"');
+    return fetchJsonSeguro(url, 8000).then(function (d) {
+      var itens = (d && d.items) || [];
+      itens.sort(function (a, b) {   // edições em português primeiro
+        return ((b.volumeInfo || {}).language === 'pt') - ((a.volumeInfo || {}).language === 'pt');
+      });
+      for (var i = 0; i < itens.length; i++) {
+        var v = itens[i].volumeInfo || {};
+        var img = v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail);
+        if (!img) continue;
+        var t = semAcento(v.title || '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (t.indexOf(base) !== 0) continue;
+        var autores = semAcento((v.authors || []).join(' '));
+        if (sobrenomes.length && !sobrenomes.some(function (s) { return autores.indexOf(s) !== -1; })) continue;
+        return img.replace(/^http:/, 'https:').replace('&edge=curl', '');
+      }
+      return '';
+    });
+  }
+
+  /* Procura uma capa: 1) Open Library pelo ISBN (mesma edição); 2) Google Books pelo título (edição aproximada).
+     Devolve { url, aproximada } — url vazia se nada for encontrado. */
+  /* número da capa na Open Library (endereço por número não tem limite de acessos, ao contrário do por ISBN) */
+  function capaOpenLibraryPorId(isbn) {
+    var l = isbn10Para13(isbn);
+    if (!l) return Promise.resolve('');
+    return fetchJsonSeguro('https://openlibrary.org/isbn/' + l + '.json', 8000).then(function (d) {
+      var ids = (d && d.covers) || [];
+      for (var i = 0; i < ids.length; i++) {
+        if (ids[i] > 0) return 'https://covers.openlibrary.org/b/id/' + ids[i] + '-L.jpg';
+      }
+      return '';
+    });
+  }
+
+  function buscarCapa(isbn, titulo, autor) {
+    return capaOpenLibraryPorId(isbn).then(function (ol) {
+      return testarImagem(ol).then(function (ok) { return ok ? ol : ''; });
+    }).then(function (ol) {
+      if (ol) return { url: ol, aproximada: false };
+      return capaGoogleTitulo(titulo, autor).then(function (g) {
+        if (!g) return { url: '', aproximada: false };
+        return testarImagem(g).then(function (ok2) { return { url: ok2 ? g : '', aproximada: ok2 }; });
+      });
+    }).catch(function () { return { url: '', aproximada: false }; });
+  }
+
   function consultarIsbn(isbn) {
     var limpo = String(isbn || '').replace(/[^0-9Xx]/g, '');
     if (limpo.length < 10) return Promise.resolve(null);
@@ -686,6 +780,12 @@
         return buscarGoogleBooks(limpo).then(function (gb) {
           return mesclarLivro(comb, gb);
         });
+      });
+    }).then(function (d) {
+      if (!d || d.capaUrl) return d;
+      return buscarCapa(limpo, d.titulo, d.autor).then(function (c) {
+        if (c.url) { d.capaUrl = c.url; d.capaAproximada = c.aproximada; }
+        return d;
       });
     });
   }
@@ -718,6 +818,8 @@
     textoDivulgacao: textoDivulgacao,
     capaHTML: capaHTML,
     capaFalhou: capaFalhou,
+    capaCarregou: capaCarregou,
+    buscarCapa: buscarCapa,
     renderHeader: renderHeader,
     renderPrateleira: renderPrateleira,
     renderFooter: renderFooter,

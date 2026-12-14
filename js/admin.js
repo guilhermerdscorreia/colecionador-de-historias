@@ -90,8 +90,11 @@
       if (velha) badges.push('<span class="badge alerta">preço antigo</span>');
       if (o.preVenda) badges.push('<span class="badge">pré-venda ' + esc(C.dataBR(o.preVenda)) + '</span>');
       if (o.destaque) badges.push('<span class="badge">destaque</span>');
+      if (!o.capaUrl) badges.push('<span class="badge alerta">sem capa</span>');
+      else if (o.capaAproximada) badges.push('<span class="badge alerta" title="Capa encontrada pelo título: pode ser de outra edição. Confira e, se precisar, troque a URL da capa.">capa de outra edição?</span>');
       if (!badges.length) badges.push('<span class="badge ok">ok</span>');
-      return '<tr' + (velha ? ' class="velha"' : '') + '><td><strong>' + esc(o.titulo) + '</strong><br><small style="color:var(--suave)">' +
+      var mini = o.capaUrl ? '<img src="' + esc(o.capaUrl) + '" alt="" width="32" style="float:left;margin-right:8px;border-radius:3px" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
+      return '<tr' + (velha ? ' class="velha"' : '') + '><td>' + mini + '<strong>' + esc(o.titulo) + '</strong><br><small style="color:var(--suave)">' +
         esc(o.autor) + ' · ' + esc(C.quando(o.atualizadoEm)) + '</small></td>' +
         '<td>' + esc(o.genero) + '</td><td>' + esc(o.loja) + '</td>' +
         '<td>' + C.brl(o.precoAtual) + '</td><td>' + (p ? '-' + p + '%' : '—') + '</td>' +
@@ -119,6 +122,34 @@
       persistir();
       mostrar($('msg-lista'), 'Oferta excluída.');
     }
+  });
+
+  /* ---------- procurar capas que faltam ---------- */
+  $('btn-capas').addEventListener('click', function () {
+    var semCapa = ofertas.filter(function (o) { return !o.capaUrl && (o.isbn || o.titulo); });
+    var msg = $('msg-lista');
+    if (!semCapa.length) { mostrar(msg, 'Todas as ofertas já têm capa.'); return; }
+    var btn = this;
+    btn.disabled = true;
+    var achou = 0, aprox = 0, feitos = 0;
+    var seq = Promise.resolve();
+    semCapa.forEach(function (o) {
+      seq = seq.then(function () {
+        mostrar(msg, 'Procurando capa ' + (feitos + 1) + ' de ' + semCapa.length + ': ' + o.titulo + '...', 'fixo');
+        return C.buscarCapa(o.isbn, o.titulo, o.autor).then(function (c) {
+          feitos++;
+          if (c.url) { o.capaUrl = c.url; o.capaAproximada = c.aproximada; achou++; if (c.aproximada) aprox++; }
+        });
+      });
+    });
+    seq.then(function () {
+      if (achou) persistir();
+      var falta = semCapa.length - achou;
+      mostrar(msg, achou + ' capa(s) encontrada(s)' +
+        (aprox ? ', ' + aprox + ' pelo título (podem ser de outra edição: confira as marcadas)' : '') + '.' +
+        (falta ? ' ' + falta + ' sem capa nas bases públicas: cole a URL da capa em "Editar", ou o site mostra uma capa gerada.' : ''),
+        'fixo');
+    }).then(function () { btn.disabled = false; });
   });
 
   /* ---------- formulário individual ---------- */
@@ -184,6 +215,7 @@
       loja: loja,
       link: link,
       capaUrl: $('f-capa').value.trim(),
+      capaAproximada: capaEhAproximada($('f-capa').value.trim(), existente),
       atualizadoEm: new Date().toISOString(),
       destaque: $('f-destaque').checked,
       preVenda: $('f-prevenda').value,
@@ -197,6 +229,14 @@
     mostrar($('msg-form'), existente ? 'Oferta atualizada!' : 'Oferta cadastrada!');
     limparForm();
   });
+
+  /* capa preenchida automaticamente a partir do título (pode ser de outra edição) */
+  var capaAuto = { url: '', aproximada: false };
+  function capaEhAproximada(url, existente) {
+    if (!url) return false;
+    if (url === capaAuto.url) return capaAuto.aproximada;
+    return !!(existente && existente.capaUrl === url && existente.capaAproximada);
+  }
 
   /* ---------- busca por ISBN (BrasilAPI -> Open Library -> Google Books) ---------- */
   function consultarIsbn(isbn) {
@@ -214,10 +254,12 @@
         if (d.titulo) $('f-titulo').value = d.titulo;
         if (d.autor) $('f-autor').value = d.autor;
         if (d.editora) $('f-editora').value = d.editora;
-        if (d.capaUrl) $('f-capa').value = d.capaUrl;
+        if (d.capaUrl) { $('f-capa').value = d.capaUrl; capaAuto = { url: d.capaUrl, aproximada: !!d.capaAproximada }; }
         if (d.genero && !$('f-genero').value) $('f-genero').value = d.genero;
         if (d.precoCapa && !$('f-capa-preco').value) $('f-capa-preco').value = d.precoCapa.replace(',', '.');
-        mostrar($('msg-form'), 'Dados preenchidos via ' + (d.fonte || 'API') + '. Confira e informe preço e link.');
+        mostrar($('msg-form'), 'Dados preenchidos via ' + (d.fonte || 'API') + '. Confira e informe preço e link.' +
+          (!d.capaUrl ? ' Nenhuma capa encontrada: o site vai mostrar uma capa gerada.' :
+            d.capaAproximada ? ' A capa foi encontrada pelo título e pode ser de outra edição: confira.' : ''));
       })
       .catch(function () { mostrar($('msg-form'), 'Não foi possível consultar agora. Preencha à mão.', 'erro'); })
       .then(function () { btn.disabled = false; btn.textContent = 'Buscar'; });
@@ -284,7 +326,7 @@
           lote.push({
             isbn: isbn, achou: !!d, fonte: d ? (d.fonte || '') : '',
             titulo: d ? d.titulo : '', autor: d ? d.autor : '', editora: d ? d.editora : '',
-            capaUrl: d ? d.capaUrl : '', genero: d ? d.genero : '',
+            capaUrl: d ? d.capaUrl : '', capaAproximada: !!(d && d.capaAproximada), genero: d ? d.genero : '',
             loja: 'Amazon', precoAtual: '', precoCapa: d ? (d.precoCapa || '') : '', link: ''
           });
           return new Promise(function (ok) { setTimeout(ok, 250); });
@@ -312,7 +354,7 @@
         genero: r.genero, isbn: isbn,
         asin: C.extrairAsin(link) || (r.loja === 'Amazon' ? C.isbn13Para10(isbn) : ''),
         idLoja: '', precoCapa: numero(r.precoCapa), precoAtual: atual, menorPreco: atual,
-        loja: r.loja, link: link, capaUrl: r.capaUrl || '',
+        loja: r.loja, link: link, capaUrl: r.capaUrl || '', capaAproximada: !!(r.capaUrl && r.capaAproximada),
         atualizadoEm: new Date().toISOString(), destaque: false, preVenda: '', monitorar: false
       });
       adicionados++;
