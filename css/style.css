@@ -257,13 +257,13 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.2; }
 /* a imagem tem papel liso à esquerda e os personagens à direita: mostra a parte dos personagens,
    alinhada à direita e ao chão da faixa, com a borda esquerda esmaecendo no fundo */
 .hero-arte { position: relative; min-height: 420px; overflow: hidden;
-  /* começa alinhada à coluna, mas segue até a borda da tela (sem faixa vazia à direita) */
-  margin-right: calc((100vw - min(1180px, 100vw - 40px)) / -2);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 90px); mask-image: linear-gradient(90deg, transparent 0, #000 90px); }
-/* altura inteira da faixa, encostada à direita: personagens nunca são cortados em cima ou embaixo */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 60px); mask-image: linear-gradient(90deg, transparent 0, #000 60px); }
+/* altura inteira da faixa, encostada à direita da coluna (mesma borda do card da oferta do dia).
+   A parte esquerda da imagem é só papel com textura e some aos poucos; a borda direita também esmaece,
+   para a ilustração terminar suave no fundo em vez de um corte seco. */
 .hero-img { position: absolute; top: 0; right: 0; bottom: 0; height: 100%; width: auto; max-width: none;
-  /* a parte esquerda da imagem é só papel com textura: some aos poucos, sem emenda, até os personagens */
-  -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 36%); mask-image: linear-gradient(90deg, transparent 20%, #000 36%); }
+  -webkit-mask-image: linear-gradient(90deg, transparent 20%, #000 36%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 20%, #000 36%, #000 90%, transparent 100%); }
 .hero-kicker { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
 .chip-ink { background: #111; color: #fff; font-weight: 700; font-size: .78rem; padding: 5px 10px; letter-spacing: .06em; }
 .chip-paper { background: #fff; border: 1.5px solid #111; font-weight: 600; font-size: .82rem; padding: 4px 10px; }
