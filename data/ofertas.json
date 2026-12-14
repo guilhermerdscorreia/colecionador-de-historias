@@ -40,7 +40,7 @@
     "destaque": false,
     "preVenda": "",
     "monitorar": false,
-    "capaNaoEncontrada": 103
+    "capaNaoEncontrada": 104
   },
   {
     "id": "o-mxnpwu0u8zy",
@@ -83,7 +83,7 @@
     "destaque": false,
     "preVenda": "",
     "monitorar": false,
-    "capaNaoEncontrada": 103
+    "capaNaoEncontrada": 104
   },
   {
     "id": "o-mxnpwu0u1v5",
@@ -105,7 +105,7 @@
     "destaque": false,
     "preVenda": "",
     "monitorar": false,
-    "capaNaoEncontrada": 103
+    "capaNaoEncontrada": 104
   },
   {
     "id": "o-mxnhnel91sz",
@@ -113,17 +113,18 @@
     "autor": "Liev Tolstói",
     "editora": "Principis",
     "genero": "Clássicos",
+    "serie": "",
     "isbn": "9786555528947",
     "asin": "655552894X",
     "idLoja": "",
-    "precoCapa": 0,
+    "precoCapa": 19.9,
     "precoAtual": 9.67,
     "menorPreco": 9.67,
     "loja": "Amazon",
     "link": "",
     "capaUrl": "https://books.google.com/books/content?id=_4nrDwAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
     "capaAproximada": true,
-    "atualizadoEm": "2026-12-14T16:33:17.612Z",
+    "atualizadoEm": "2026-12-14T22:51:49.281Z",
     "destaque": false,
     "preVenda": "",
     "monitorar": false
@@ -247,13 +248,12 @@
     "menorPreco": 11.43,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "",
+    "capaUrl": "https://books.google.com/books/content?id=Pg3U0AEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-14T16:15:35.456Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaNaoEncontrada": 103
+    "monitorar": false
   },
   {
     "id": "o-mxngv6uhzm5",
