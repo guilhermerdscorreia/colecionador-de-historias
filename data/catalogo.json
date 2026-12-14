@@ -1,0 +1,30 @@
+{
+  "config": {
+    "descontoMinimoSite": 15,
+    "descontoMinimoTelegram": 30,
+    "maxPostsPorExecucao": 5,
+    "expirarAposHorasSemAtualizacao": 72,
+    "horasEntreReposts": 72
+  },
+  "livros": [
+    { "titulo": "O Hobbit", "autor": "J.R.R. Tolkien", "editora": "HarperCollins", "genero": "Fantasia", "isbn": "9788595084742", "asin": "8595084742" },
+    { "titulo": "Box O Senhor dos Anéis", "autor": "J.R.R. Tolkien", "editora": "HarperCollins", "genero": "Box e coleções", "isbn": "9788595084759", "asin": "8595084750" },
+    { "titulo": "Duna", "autor": "Frank Herbert", "editora": "Aleph", "genero": "Ficção científica", "isbn": "9788576573135", "asin": "857657313X" },
+    { "titulo": "1984", "autor": "George Orwell", "editora": "Companhia das Letras", "genero": "Ficção científica", "isbn": "9788535914849", "asin": "8535914846" },
+    { "titulo": "A Revolução dos Bichos", "autor": "George Orwell", "editora": "Companhia das Letras", "genero": "Clássicos", "isbn": "9788535909555", "asin": "8535909559" },
+    { "titulo": "Dom Casmurro", "autor": "Machado de Assis", "editora": "Principis", "genero": "Clássicos", "isbn": "9788594318602", "asin": "8594318602" },
+    { "titulo": "Hábitos Atômicos", "autor": "James Clear", "editora": "Alta Life", "genero": "Autoajuda", "isbn": "9788550807560", "asin": "8550807567" },
+    { "titulo": "Sapiens", "autor": "Yuval Noah Harari", "editora": "Companhia das Letras", "genero": "Não-ficção", "isbn": "9788535933925", "asin": "8535933921" },
+    { "titulo": "Garota Exemplar", "autor": "Gillian Flynn", "editora": "Intrínseca", "genero": "Suspense", "isbn": "9788580576085", "asin": "8580576083" },
+    { "titulo": "É Assim que Acaba", "autor": "Colleen Hoover", "editora": "Galera", "genero": "Romance", "isbn": "9788501117212", "asin": "8501112518" }
+  ],
+  "buscasShopee": [
+    { "termo": "box livros fantasia", "genero": "Box e coleções" },
+    { "termo": "livro capa dura classicos", "genero": "Clássicos" },
+    { "termo": "livro suspense best seller", "genero": "Suspense" }
+  ],
+  "buscasMercadoLivre": [
+    { "termo": "box livros", "genero": "Box e coleções" },
+    { "termo": "livro fantasia", "genero": "Fantasia" }
+  ]
+}

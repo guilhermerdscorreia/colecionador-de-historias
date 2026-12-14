@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1E4D3A">
+  <title>Minha coleção · Colecionador de Histórias</title>
+  <meta name="description" content="Organize seus livros: o que você quer ler, está lendo e já leu, e seja avisado quando um livro da sua lista estiver em oferta.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="wrap pagina">
+    <h1>Minha coleção</h1>
+    <p class="lede">Sua estante pessoal: organize o que você quer ler, está lendo e já leu. Quando um livro da sua lista entrar em oferta, ele aparece aqui em destaque.</p>
+
+    <section class="stats" id="stats" aria-label="Resumo da coleção"></section>
+
+    <section class="meta-leitura" id="meta-leitura" aria-label="Meta de leitura"></section>
+
+    <section class="aviso-ofertas" id="aviso-ofertas" hidden></section>
+
+    <section class="estante" id="estante-wrap" aria-hidden="true" hidden>
+      <div class="estante-livros" id="estante"></div>
+      <div class="prateleira-base"></div>
+    </section>
+
+    <div class="barra" style="margin-top:26px">
+      <div class="chips" id="abas" role="group" aria-label="Filtrar por situação"></div>
+      <button type="button" class="btn btn-claro btn-peq" id="btn-toggle-form">＋ Adicionar livro à mão</button>
+    </div>
+
+    <section class="painel" id="painel-form" hidden>
+      <h2>Adicionar um livro</h2>
+      <p class="dica">Digite o ISBN e clique em “Buscar” para preencher os dados e a capa automaticamente, ou preencha à mão.</p>
+      <form id="form-livro" autocomplete="off">
+        <div class="form-grid">
+          <div class="campo">
+            <label for="l-isbn">ISBN (opcional)</label>
+            <div class="linha-isbn"><input id="l-isbn" inputmode="numeric" placeholder="9788595084742"><button type="button" class="btn btn-claro btn-peq" id="l-buscar">Buscar</button></div>
+          </div>
+          <div class="campo"><label for="l-titulo">Título *</label><input id="l-titulo" required></div>
+          <div class="campo"><label for="l-autor">Autor</label><input id="l-autor"></div>
+          <div class="campo"><label for="l-genero">Gênero</label><select id="l-genero"></select></div>
+          <div class="campo"><label for="l-status">Situação</label>
+            <select id="l-status"><option value="quero">Quero ler</option><option value="lendo">Lendo</option><option value="li">Lido</option></select>
+          </div>
+          <input type="hidden" id="l-capa">
+        </div>
+        <div class="acoes"><button class="btn btn-verde" type="submit">Adicionar à coleção</button></div>
+        <div class="msg" id="msg-livro" hidden></div>
+      </form>
+    </section>
+
+    <div class="grade" id="grade-colecao"></div>
+
+    <div class="acoes" style="margin-top:28px">
+      <button class="btn btn-claro btn-peq" id="btn-exportar" type="button">Exportar coleção (backup)</button>
+      <label class="btn btn-claro btn-peq" style="margin:0">Importar backup<input type="file" id="arq-importar" accept="application/json" hidden></label>
+    </div>
+    <p class="secao-sub">Sua coleção fica salva só neste navegador. Exporte um backup de vez em quando para não perder.</p>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="js/common.js"></script>
+  <script src="js/colecao.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+name: Publicar site
+
+# Workflow opcional caso o GitHub Pages seja alterado para "GitHub Actions".
+# Com o GitHub Pages ativo direto na branch main, a publicação já ocorre automaticamente a cada push.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Montar a pasta do site (só o que vai ao ar)
+        run: |
+          mkdir _site
+          cp -r ./*.html css js img data _site/
+          cp robots.txt sitemap.xml manifest.webmanifest _site/
+          if [ -f CNAME ]; then cp CNAME _site/; fi
+          rm -f _site/data/catalogo.json _site/data/postados.json
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

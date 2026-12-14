@@ -1,0 +1,53 @@
+name: Atualizar ofertas
+
+# A cada 6 horas: atualiza preços, gera o sitemap e posta as melhores ofertas no Telegram.
+# Se algo mudou, grava no repositório e republica o site. Também pode ser disparado à mão (aba Actions > Run workflow).
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: atualizar
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    outputs:
+      mudou: ${{ steps.salvar.outputs.mudou }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Rodar a rotina de automação
+        shell: pwsh
+        env:
+          ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
+          ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+          AMAZON_CREATORS_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: ./automacao/rodar-tudo.ps1
+
+      - name: Salvar alterações
+        id: salvar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data sitemap.xml robots.txt
+          if git diff --cached --quiet; then
+            echo "mudou=false" >> "$GITHUB_OUTPUT"
+            echo "Nada mudou."
+          else
+            git commit -m "Atualiza ofertas (automático)"
+            git push || (git pull --rebase origin main && git push)
+            echo "mudou=true" >> "$GITHUB_OUTPUT"
+          fi
+

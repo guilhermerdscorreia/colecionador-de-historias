@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#1E4D3A">
+  <title>Colecionador de Histórias · Ofertas de livros todo dia</title>
+  <meta name="description" content="Os melhores descontos em livros de todos os gêneros na Amazon, no Mercado Livre e na Shopee, garimpados a dedo.">
+  <link rel="canonical" href="https://guilhermerdscorreia.github.io/colecionador-de-historias/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Colecionador de Histórias">
+  <meta property="og:title" content="Colecionador de Histórias · Ofertas de livros todo dia">
+  <meta property="og:description" content="Os melhores descontos em livros de todos os gêneros, garimpados a dedo.">
+  <meta property="og:image" content="https://guilhermerdscorreia.github.io/colecionador-de-historias/img/hero-personagens.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="hero-banner" aria-label="Destaque">
+    <img class="hero-img" src="img/hero-personagens.jpg" width="1376" height="768" alt="Leitores sorrindo com livros nas mãos em meio a páginas voando" fetchpriority="high">
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <span class="hero-kicker"><span class="chip-ink">CAP. 1</span><span class="chip-paper">Curadoria de ofertas de livros</span></span>
+        <h1>Boas histórias,<br><span class="boom">a preço de sebo.</span></h1>
+        <p class="hero-text">Os melhores descontos em livros de todos os gêneros, garimpados a dedo.</p>
+        <div class="cta-row">
+          <a class="btn btn-verde btn-lg" href="#ofertas">Ver ofertas de hoje</a>
+          <a class="btn btn-tinta btn-lg" href="colecao.html">Minha coleção</a>
+        </div>
+        <form class="busca hero-busca" id="form-busca" role="search">
+          <label class="sr-only" for="q">Buscar livro</label>
+          <input id="q" type="search" placeholder="Busque por título, autor, ISBN ou editora..." autocomplete="off">
+          <button type="submit">Buscar</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div class="aviso-demo" id="aviso-vazio" hidden>
+      <strong>Nenhuma oferta cadastrada ainda.</strong> Abra o <a href="admin.html">painel</a> para cadastrar seus primeiros livros. Esta mensagem só aparece no seu computador.
+    </div>
+    <section class="spot" id="spotlight" aria-label="Oferta do dia" hidden>
+      <div class="spot-row">
+        <div class="spot-mascote">
+          <img src="img/mascote-coruja.jpg" width="1200" height="900" alt="Corujinha, mascote do site, comemorando com um livro na mão" loading="lazy">
+          <div class="balao"><small>ACHEI!</small><strong>Tá barato demais!!</strong></div>
+          <span class="legenda">Corujinha, nossa caçadora de ofertas</span>
+        </div>
+        <div class="spot-oferta" id="spot-oferta"></div>
+      </div>
+    </section>
+
+    <section class="secao" id="destaques" hidden>
+      <div class="secao-topo"><h2 class="secao-tit">Ofertas do dia</h2></div>
+      <div class="grade" id="grade-destaques"></div>
+    </section>
+
+    <section class="secao" id="ofertas">
+      <div class="secao-topo">
+        <div>
+          <h2 class="secao-tit" id="titulo-ofertas">Todas as ofertas</h2>
+          <p class="secao-sub" id="contagem"></p>
+        </div>
+      </div>
+      <div class="barra">
+        <div class="chips" id="chips" role="group" aria-label="Filtrar por gênero"></div>
+        <label class="ordem">Ordenar por
+          <select id="ordem">
+            <option value="populares">Populares</option>
+            <option value="descontos">Maiores descontos</option>
+            <option value="menor">Menor preço</option>
+            <option value="recentes">Mais recentes</option>
+          </select>
+        </label>
+      </div>
+      <div class="grade" id="grade"></div>
+    </section>
+
+    <section class="secao" id="lancamentos" hidden>
+      <div class="secao-topo">
+        <div>
+          <h2 class="secao-tit">Lançamentos e pré-vendas</h2>
+          <p class="secao-sub">Garanta o seu antes de esgotar, com o melhor preço encontrado.</p>
+        </div>
+      </div>
+      <div class="lista" id="lista-lancamentos"></div>
+    </section>
+
+    <section class="canais" id="canais">
+      <div>
+        <h2>Receba as ofertas na hora</h2>
+        <p>Entre no nosso canal e seja avisado das melhores promoções de livros antes de acabarem. Grátis, e você sai quando quiser.</p>
+      </div>
+      <div class="canais-btns" id="canais-btns"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/common.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

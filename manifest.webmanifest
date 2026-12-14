@@ -1,0 +1,16 @@
+{
+  "name": "Colecionador de Histórias",
+  "short_name": "Colecionador",
+  "description": "Ofertas de livros de todos os gêneros, garimpadas nas maiores lojas do Brasil.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7F0E1",
+  "theme_color": "#1E4D3A",
+  "icons": [
+    {
+      "src": "img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

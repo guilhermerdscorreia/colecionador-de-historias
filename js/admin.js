@@ -1,0 +1,571 @@
+/* Painel de ofertas: rascunho local + publicação no GitHub */
+(function () {
+  'use strict';
+  var C = window.CDH;
+  var esc = C.esc;
+
+  C.renderHeader(document.getElementById('site-header'));
+  C.renderFooter(document.getElementById('site-footer'));
+
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY_TOKEN = 'cdh_gh_token_v1';
+  var HORAS_VELHA = 72;
+  var ofertas = [];
+  var lote = [];
+
+  /* ---------- utilidades ---------- */
+  function mostrar(el, texto, tipo) {
+    el.textContent = texto;
+    el.className = 'msg' + (tipo === 'erro' ? ' erro' : '');
+    el.hidden = false;
+    clearTimeout(el._t);
+    if (tipo !== 'fixo') el._t = setTimeout(function () { el.hidden = true; }, tipo === 'erro' ? 12000 : 6000);
+  }
+
+  function horasDesde(iso) {
+    var t = new Date(iso).getTime();
+    return isNaN(t) ? 9999 : (Date.now() - t) / 3600000;
+  }
+
+  function persistir() {
+    C.saveOfertas(ofertas);
+    renderLista();
+    renderStatus();
+  }
+
+  function numero(v) {
+    var n = parseFloat(String(v).replace(',', '.'));
+    return isNaN(n) ? 0 : n;
+  }
+
+  function novoId() { return 'o-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+
+  function mapearGenero(categorias, titulo) {
+    var t = C.semAcento((categorias || []).join(' ') + ' ' + (titulo || ''));
+    var regras = [
+      ['Box e colecoes', 'Box e coleções'], ['fantasy', 'Fantasia'], ['fantasia', 'Fantasia'],
+      ['science fiction', 'Ficção científica'], ['ficcao cientifica', 'Ficção científica'],
+      ['thriller', 'Suspense'], ['mystery', 'Suspense'], ['crime', 'Suspense'], ['suspense', 'Suspense'],
+      ['romance', 'Romance'], ['love', 'Romance'],
+      ['self-help', 'Autoajuda'], ['autoajuda', 'Autoajuda'],
+      ['juvenile', 'Infantojuvenil'], ['children', 'Infantojuvenil'], ['young adult', 'Infantojuvenil'],
+      ['classic', 'Clássicos'], ['literary', 'Clássicos'],
+      ['history', 'Não-ficção'], ['biography', 'Não-ficção'], ['business', 'Não-ficção'], ['science', 'Não-ficção'],
+      ['nonfiction', 'Não-ficção'], ['psychology', 'Não-ficção']
+    ];
+    for (var i = 0; i < regras.length; i++) {
+      if (t.indexOf(C.semAcento(regras[i][0])) !== -1) return regras[i][1];
+    }
+    return '';
+  }
+
+  /* ---------- status ---------- */
+  function renderStatus() {
+    var origem = C.getOrigem();
+    var velhas = ofertas.filter(function (o) { return !o.monitorar && horasDesde(o.atualizadoEm) > HORAS_VELHA; }).length;
+    var auto = ofertas.filter(function (o) { return o.monitorar; }).length;
+    var partes = [];
+    partes.push(origem === 'local'
+      ? '<span class="badge alerta">Rascunho local (ainda não publicado)</span>'
+      : origem === 'json' ? '<span class="badge ok">Mostrando os dados publicados</span>'
+        : '<span class="badge">Nenhum dado cadastrado ainda</span>');
+    partes.push('<span><strong>' + ofertas.length + '</strong> ofertas</span>');
+    if (auto) partes.push('<span><strong>' + auto + '</strong> na automação</span>');
+    if (velhas) partes.push('<span class="badge alerta">' + velhas + ' com preço antigo</span>');
+    if (!C.IS_LOCAL) partes.push('<span class="badge erro">Você está no site público: prefira usar o painel no seu computador</span>');
+    $('status-barra').innerHTML = partes.join('');
+  }
+
+  /* ---------- lista ---------- */
+  function renderLista() {
+    $('total').textContent = '(' + ofertas.length + ')';
+    var ord = ofertas.slice().sort(function (a, b) { return new Date(b.atualizadoEm) - new Date(a.atualizadoEm); });
+    $('tbody').innerHTML = ord.length ? ord.map(function (o) {
+      var p = C.pct(o);
+      var velha = !o.monitorar && horasDesde(o.atualizadoEm) > HORAS_VELHA;
+      var badges = [];
+      if (o.exemplo) badges.push('<span class="badge erro">exemplo</span>');
+      if (o.expirado) badges.push('<span class="badge erro">expirada</span>');
+      if (o.monitorar) badges.push('<span class="badge ok">automática</span>');
+      if (velha) badges.push('<span class="badge alerta">preço antigo</span>');
+      if (o.preVenda) badges.push('<span class="badge">pré-venda ' + esc(C.dataBR(o.preVenda)) + '</span>');
+      if (o.destaque) badges.push('<span class="badge">destaque</span>');
+      if (!badges.length) badges.push('<span class="badge ok">ok</span>');
+      return '<tr' + (velha ? ' class="velha"' : '') + '><td><strong>' + esc(o.titulo) + '</strong><br><small style="color:var(--suave)">' +
+        esc(o.autor) + ' · ' + esc(C.quando(o.atualizadoEm)) + '</small></td>' +
+        '<td>' + esc(o.genero) + '</td><td>' + esc(o.loja) + '</td>' +
+        '<td>' + C.brl(o.precoAtual) + '</td><td>' + (p ? '-' + p + '%' : '—') + '</td>' +
+        '<td>' + badges.join(' ') + '</td>' +
+        '<td class="acoes-cel"><button class="btn btn-claro btn-peq" data-a="editar" data-id="' + esc(o.id) + '">Editar</button> ' +
+        '<button class="btn btn-claro btn-peq" data-a="confirmar" data-id="' + esc(o.id) + '" title="Conferi na loja e o preço continua o mesmo">Preço confirmado</button> ' +
+        '<button class="btn btn-perigo btn-peq" data-a="excluir" data-id="' + esc(o.id) + '">Excluir</button></td></tr>';
+    }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--suave);padding:24px">Nenhuma oferta cadastrada. Use o cadastro rápido por ISBN acima.</td></tr>';
+  }
+
+  $('tbody').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-a]');
+    if (!b) return;
+    var id = b.getAttribute('data-id');
+    var o = ofertas.filter(function (x) { return x.id === id; })[0];
+    if (!o) return;
+    var acao = b.getAttribute('data-a');
+    if (acao === 'editar') preencher(o);
+    else if (acao === 'confirmar') {
+      o.atualizadoEm = new Date().toISOString();
+      persistir();
+      mostrar($('msg-lista'), 'Preço de "' + o.titulo + '" marcado como conferido agora.');
+    } else if (confirm('Excluir "' + o.titulo + '"?')) {
+      ofertas = ofertas.filter(function (x) { return x.id !== id; });
+      persistir();
+      mostrar($('msg-lista'), 'Oferta excluída.');
+    }
+  });
+
+  /* ---------- formulário individual ---------- */
+  $('f-genero').innerHTML = '<option value="">— escolha —</option>' +
+    C.GENEROS.map(function (g) { return '<option>' + esc(g) + '</option>'; }).join('');
+
+  function limparForm() {
+    $('form-oferta').reset();
+    $('f-id').value = '';
+    $('form-titulo').textContent = 'Nova oferta';
+    $('btn-cancelar').hidden = true;
+    $('btn-salvar').textContent = 'Salvar oferta';
+  }
+
+  function preencher(o) {
+    $('f-id').value = o.id;
+    $('f-isbn').value = o.isbn || '';
+    $('f-titulo').value = o.titulo;
+    $('f-autor').value = o.autor;
+    $('f-editora').value = o.editora || '';
+    $('f-genero').value = o.genero;
+    $('f-loja').value = o.loja;
+    $('f-capa-preco').value = o.precoCapa || '';
+    $('f-preco').value = o.precoAtual;
+    $('f-asin').value = o.asin || '';
+    $('f-idloja').value = o.idLoja || '';
+    $('f-link').value = o.link || '';
+    $('f-capa').value = o.capaUrl || '';
+    $('f-prevenda').value = o.preVenda || '';
+    $('f-destaque').checked = !!o.destaque;
+    $('f-monitorar').checked = !!o.monitorar;
+    $('form-titulo').textContent = 'Editar oferta';
+    $('btn-cancelar').hidden = false;
+    $('btn-salvar').textContent = 'Atualizar oferta';
+    $('sec-oferta').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  $('btn-cancelar').addEventListener('click', limparForm);
+
+  $('form-oferta').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var atual = numero($('f-preco').value);
+    if (atual <= 0) { mostrar($('msg-form'), 'Informe um preço atual válido.', 'erro'); return; }
+    if (!$('f-genero').value) { mostrar($('msg-form'), 'Escolha o gênero.', 'erro'); return; }
+    var id = $('f-id').value;
+    var existente = ofertas.filter(function (x) { return x.id === id; })[0];
+    var isbn = $('f-isbn').value.replace(/[^0-9Xx]/g, '');
+    var link = $('f-link').value.trim();
+    var loja = $('f-loja').value;
+    var asin = $('f-asin').value.trim().toUpperCase() || C.extrairAsin(link) || (loja === 'Amazon' ? C.isbn13Para10(isbn) : '');
+    var dados = {
+      id: id || novoId(),
+      titulo: $('f-titulo').value.trim(),
+      autor: $('f-autor').value.trim(),
+      editora: $('f-editora').value.trim(),
+      genero: $('f-genero').value,
+      isbn: isbn,
+      asin: asin,
+      idLoja: $('f-idloja').value.trim(),
+      precoCapa: numero($('f-capa-preco').value),
+      precoAtual: atual,
+      menorPreco: existente && existente.menorPreco ? Math.min(existente.menorPreco, atual) : atual,
+      loja: loja,
+      link: link,
+      capaUrl: $('f-capa').value.trim(),
+      atualizadoEm: new Date().toISOString(),
+      destaque: $('f-destaque').checked,
+      preVenda: $('f-prevenda').value,
+      monitorar: $('f-monitorar').checked
+    };
+    if (!existente && isbn && ofertas.some(function (x) { return x.isbn === isbn && x.loja === loja; })) {
+      if (!confirm('Já existe uma oferta deste ISBN na ' + loja + '. Cadastrar mesmo assim?')) return;
+    }
+    if (existente) ofertas[ofertas.indexOf(existente)] = dados; else ofertas.unshift(dados);
+    persistir();
+    mostrar($('msg-form'), existente ? 'Oferta atualizada!' : 'Oferta cadastrada!');
+    limparForm();
+  });
+
+  /* ---------- busca por ISBN (BrasilAPI -> Open Library -> Google Books) ---------- */
+  function consultarIsbn(isbn) {
+    return C.consultarIsbn(isbn);
+  }
+
+  $('btn-isbn').addEventListener('click', function () {
+    var isbn = $('f-isbn').value.replace(/[^0-9Xx]/g, '');
+    if (isbn.length < 10) { mostrar($('msg-form'), 'Digite um ISBN com 10 ou 13 dígitos.', 'erro'); return; }
+    var btn = $('btn-isbn');
+    btn.disabled = true; btn.textContent = '...';
+    consultarIsbn(isbn)
+      .then(function (d) {
+        if (!d) { mostrar($('msg-form'), 'ISBN não encontrado nas 3 bases (BrasilAPI, Open Library e Google Books). Preencha à mão.', 'erro'); return; }
+        if (d.titulo) $('f-titulo').value = d.titulo;
+        if (d.autor) $('f-autor').value = d.autor;
+        if (d.editora) $('f-editora').value = d.editora;
+        if (d.capaUrl) $('f-capa').value = d.capaUrl;
+        if (d.genero && !$('f-genero').value) $('f-genero').value = d.genero;
+        if (d.precoCapa && !$('f-capa-preco').value) $('f-capa-preco').value = d.precoCapa.replace(',', '.');
+        mostrar($('msg-form'), 'Dados preenchidos via ' + (d.fonte || 'API') + '. Confira e informe preço e link.');
+      })
+      .catch(function () { mostrar($('msg-form'), 'Não foi possível consultar agora. Preencha à mão.', 'erro'); })
+      .then(function () { btn.disabled = false; btn.textContent = 'Buscar'; });
+  });
+
+  /* ---------- cadastro em lote ---------- */
+  function renderLote() {
+    $('lote-wrap').hidden = !lote.length;
+    $('lote-limpar').hidden = !lote.length;
+    $('lote-corpo').innerHTML = lote.map(function (r, i) {
+      var generos = '<option value="">— escolha —</option>' + C.GENEROS.map(function (g) {
+        return '<option' + (r.genero === g ? ' selected' : '') + '>' + esc(g) + '</option>';
+      }).join('');
+      var lojas = ['Amazon', 'Mercado Livre', 'Shopee'].map(function (l) {
+        return '<option' + (r.loja === l ? ' selected' : '') + '>' + l + '</option>';
+      }).join('');
+      var capa = r.capaUrl ? '<img src="' + esc(r.capaUrl) + '" alt="" width="40" style="border-radius:3px" referrerpolicy="no-referrer">' : '';
+      return '<tr><td>' + capa + '<br><small>' + esc(r.isbn) + '</small><br><button type="button" class="btn btn-perigo btn-peq" data-rm="' + i + '">✕</button>' +
+        (r.achou ? (r.fonte ? '<br><small style="color:var(--verde)">' + esc(r.fonte) + '</small>' : '') : '<br><small style="color:var(--vinho)">não encontrado</small>') + '</td>' +
+        '<td><input data-i="' + i + '" data-k="titulo" value="' + esc(r.titulo) + '"></td>' +
+        '<td><input data-i="' + i + '" data-k="autor" value="' + esc(r.autor) + '"></td>' +
+        '<td><select data-i="' + i + '" data-k="genero">' + generos + '</select></td>' +
+        '<td><select data-i="' + i + '" data-k="loja">' + lojas + '</select></td>' +
+        '<td><input data-i="' + i + '" data-k="precoAtual" inputmode="decimal" placeholder="34,90" value="' + esc(r.precoAtual) + '"></td>' +
+        '<td><input data-i="' + i + '" data-k="precoCapa" inputmode="decimal" placeholder="59,90" value="' + esc(r.precoCapa) + '"></td>' +
+        '<td><input data-i="' + i + '" data-k="link" placeholder="opcional" value="' + esc(r.link) + '"></td></tr>';
+    }).join('');
+  }
+
+  $('lote-corpo').addEventListener('input', function (e) {
+    var el = e.target;
+    var i = el.getAttribute('data-i');
+    if (i === null) return;
+    lote[+i][el.getAttribute('data-k')] = el.value;
+  });
+  $('lote-corpo').addEventListener('change', function (e) {
+    var el = e.target;
+    var i = el.getAttribute('data-i');
+    if (i !== null) lote[+i][el.getAttribute('data-k')] = el.value;
+  });
+  $('lote-corpo').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rm]');
+    if (!b) return;
+    lote.splice(+b.getAttribute('data-rm'), 1);
+    renderLote();
+  });
+  $('lote-limpar').addEventListener('click', function () { lote = []; renderLote(); });
+
+  $('lote-buscar').addEventListener('click', function () {
+    var linhas = $('lote-isbns').value.split(/\r?\n/).map(function (l) { return l.replace(/[^0-9Xx]/g, ''); })
+      .filter(function (l) { return l.length === 10 || l.length === 13; });
+    var vistos = {};
+    linhas = linhas.filter(function (l) { if (vistos[l]) return false; vistos[l] = true; return true; });
+    if (!linhas.length) { mostrar($('msg-lote'), 'Cole ao menos um ISBN válido (10 ou 13 dígitos).', 'erro'); return; }
+    var btn = $('lote-buscar');
+    btn.disabled = true;
+    var feitos = 0;
+    var seq = Promise.resolve();
+    linhas.forEach(function (isbn) {
+      seq = seq.then(function () {
+        mostrar($('msg-lote'), 'Buscando ' + (feitos + 1) + ' de ' + linhas.length + '...', 'fixo');
+        return consultarIsbn(isbn).catch(function () { return null; }).then(function (d) {
+          feitos++;
+          lote.push({
+            isbn: isbn, achou: !!d, fonte: d ? (d.fonte || '') : '',
+            titulo: d ? d.titulo : '', autor: d ? d.autor : '', editora: d ? d.editora : '',
+            capaUrl: d ? d.capaUrl : '', genero: d ? d.genero : '',
+            loja: 'Amazon', precoAtual: '', precoCapa: d ? (d.precoCapa || '') : '', link: ''
+          });
+          return new Promise(function (ok) { setTimeout(ok, 250); });
+        });
+      });
+    });
+    seq.then(function () {
+      renderLote();
+      $('lote-isbns').value = '';
+      mostrar($('msg-lote'), feitos + ' livros carregados. Escolha o gênero e informe o preço de cada um.');
+    }).then(function () { btn.disabled = false; });
+  });
+
+  $('lote-adicionar').addEventListener('click', function () {
+    var restantes = [];
+    var adicionados = 0;
+    lote.forEach(function (r) {
+      var atual = numero(r.precoAtual);
+      if (!r.titulo.trim() || !r.genero || atual <= 0) { restantes.push(r); return; }
+      var isbn = r.isbn;
+      if (ofertas.some(function (x) { return x.isbn === isbn && x.loja === r.loja; })) { restantes.push(r); return; }
+      var link = (r.link || '').trim();
+      ofertas.unshift({
+        id: novoId(), titulo: r.titulo.trim(), autor: (r.autor || '').trim(), editora: r.editora || '',
+        genero: r.genero, isbn: isbn,
+        asin: C.extrairAsin(link) || (r.loja === 'Amazon' ? C.isbn13Para10(isbn) : ''),
+        idLoja: '', precoCapa: numero(r.precoCapa), precoAtual: atual, menorPreco: atual,
+        loja: r.loja, link: link, capaUrl: r.capaUrl || '',
+        atualizadoEm: new Date().toISOString(), destaque: false, preVenda: '', monitorar: false
+      });
+      adicionados++;
+    });
+    lote = restantes;
+    renderLote();
+    if (adicionados) persistir();
+    mostrar($('msg-lote'), adicionados
+      ? adicionados + ' ofertas adicionadas.' + (restantes.length ? ' ' + restantes.length + ' linhas ficaram na lista (faltam gênero/preço, ou já existem).' : '')
+      : 'Nenhuma linha estava completa. Preencha gênero e preço atual.', adicionados ? '' : 'erro');
+  });
+
+  /* ---------- exportar / importar / exemplos / apagar ---------- */
+  function baixar(nome, texto) {
+    var blob = new Blob([texto], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nome;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  $('btn-exportar').addEventListener('click', function () { baixar('ofertas.json', JSON.stringify(ofertas, null, 2) + '\n'); });
+
+  $('arq-importar').addEventListener('change', function (e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var arr = JSON.parse(rd.result);
+        if (!Array.isArray(arr)) throw new Error('formato');
+        ofertas = arr.filter(function (o) { return o && o.id && o.titulo && o.precoAtual > 0; });
+        persistir();
+        mostrar($('msg-lista'), ofertas.length + ' ofertas importadas.');
+      } catch (err) { mostrar($('msg-lista'), 'Arquivo inválido.', 'erro'); }
+    };
+    rd.readAsText(f);
+    e.target.value = '';
+  });
+
+  $('btn-exemplos').addEventListener('click', function () {
+    if (!confirm('Substituir a lista pelos livros de exemplo? Eles têm preços inventados e o painel NÃO deixa publicar enquanto existirem.')) return;
+    ofertas = C.amostras();
+    persistir();
+    mostrar($('msg-lista'), 'Exemplos carregados.');
+  });
+
+  $('btn-limpar').addEventListener('click', function () {
+    if (!confirm('Apagar TODAS as ofertas do rascunho? (O site publicado só muda quando você publicar.)')) return;
+    ofertas = [];
+    persistir();
+    mostrar($('msg-lista'), 'Rascunho esvaziado.');
+  });
+
+  /* ---------- configurações ---------- */
+  function preencherConfig() {
+    var c = C.getConfig();
+    $('c-tag').value = c.tagAmazon || '';
+    $('c-matt-tool').value = c.mlMattTool || '';
+    $('c-matt-word').value = c.mlMattWord || '';
+    $('c-wa').value = c.whatsapp || '';
+    $('c-tg').value = c.telegram || '';
+    $('c-ig').value = c.instagram || '';
+    $('c-email').value = c.emailContato || '';
+    $('c-resp').value = c.responsavel || '';
+    $('c-dominio').value = c.dominio || '';
+    $('gh-repo').value = c.githubRepo || '';
+    $('gh-branch').value = c.githubBranch || 'main';
+  }
+
+  $('form-config').addEventListener('submit', function (e) {
+    e.preventDefault();
+    C.saveConfig({
+      tagAmazon: $('c-tag').value.trim(), mlMattTool: $('c-matt-tool').value.trim(), mlMattWord: $('c-matt-word').value.trim(),
+      whatsapp: $('c-wa').value.trim(), telegram: $('c-tg').value.trim(), instagram: $('c-ig').value.trim(),
+      emailContato: $('c-email').value.trim(), responsavel: $('c-resp').value.trim(), dominio: $('c-dominio').value.trim().replace(/\/+$/, '')
+    });
+    mostrar($('msg-config'), 'Configurações salvas no rascunho. Clique em “Publicar agora” para enviar ao site.');
+  });
+
+  /* ---------- GitHub ---------- */
+  function lerGh() {
+    return { repo: $('gh-repo').value.trim(), branch: $('gh-branch').value.trim() || 'main', token: $('gh-token').value.trim() };
+  }
+
+  function ghHeaders(token) {
+    var h = { 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+    if (token) h['Authorization'] = 'Bearer ' + token;
+    return h;
+  }
+
+  function b64ParaTexto(b64) {
+    var bin = atob(String(b64).replace(/\s/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  function textoParaB64(texto) {
+    var bytes = new TextEncoder().encode(texto);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function ghLer(gh, caminho) {
+    var url = 'https://api.github.com/repos/' + gh.repo + '/contents/' + caminho + '?ref=' + encodeURIComponent(gh.branch);
+    return fetch(url, { headers: ghHeaders(gh.token), cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) return null;
+      if (r.status === 401 || r.status === 403) throw new Error('O GitHub recusou o acesso (' + r.status + '). Confira o token e as permissões.');
+      if (!r.ok) throw new Error('Erro ' + r.status + ' ao ler ' + caminho + ' no GitHub.');
+      return r.json().then(function (j) { return { sha: j.sha, texto: b64ParaTexto(j.content) }; });
+    });
+  }
+
+  function ghEscrever(gh, caminho, texto, sha, mensagem) {
+    var corpo = { message: mensagem, content: textoParaB64(texto), branch: gh.branch };
+    if (sha) corpo.sha = sha;
+    return fetch('https://api.github.com/repos/' + gh.repo + '/contents/' + caminho, {
+      method: 'PUT',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders(gh.token)),
+      body: JSON.stringify(corpo)
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) throw new Error('O GitHub recusou a gravação (' + r.status + '). O token precisa da permissão "Contents: Read and write" neste repositório.');
+      if (r.status === 404) throw new Error('Repositório ou branch não encontrado. Confira "usuário/nome" e o branch.');
+      if (r.status === 409 || r.status === 422) throw new Error('Conflito ao gravar (' + r.status + '). Tente novamente em alguns segundos.');
+      if (!r.ok) throw new Error('Erro ' + r.status + ' ao gravar ' + caminho + '.');
+      return r.json();
+    });
+  }
+
+  /* preços atualizados pela automação depois do seu último carregamento não podem ser sobrescritos */
+  function mesclarAuto(local, remoto) {
+    var mapa = {};
+    remoto.forEach(function (o) { mapa[o.id] = o; });
+    return local.map(function (o) {
+      var r = mapa[o.id];
+      if (r && r.monitorar && o.monitorar && new Date(r.atualizadoEm) > new Date(o.atualizadoEm)) {
+        return Object.assign({}, o, {
+          precoAtual: r.precoAtual, precoCapa: r.precoCapa, menorPreco: r.menorPreco,
+          atualizadoEm: r.atualizadoEm, expirado: !!r.expirado
+        });
+      }
+      return o;
+    });
+  }
+
+  function validarGh(gh, exigirToken) {
+    if (!/^[\w.-]+\/[\w.-]+$/.test(gh.repo)) return 'Informe o repositório no formato usuario/nome.';
+    if (exigirToken && !gh.token) return 'Informe o token de acesso do GitHub.';
+    return '';
+  }
+
+  function configParaPublicar() {
+    var c = C.getConfig();
+    var saida = {};
+    Object.keys(C.configPadrao()).forEach(function (k) { saida[k] = c[k] == null ? '' : c[k]; });
+    saida.githubRepo = $('gh-repo').value.trim();
+    saida.githubBranch = $('gh-branch').value.trim() || 'main';
+    return saida;
+  }
+
+  $('form-gh').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var gh = lerGh();
+    var erro = validarGh(gh, true);
+    var msg = $('msg-pub');
+    if (erro) { mostrar(msg, erro, 'erro'); return; }
+    if (ofertas.some(function (o) { return o.exemplo; })) {
+      mostrar(msg, 'A lista tem livros de EXEMPLO (preços inventados). Apague-os antes de publicar.', 'erro'); return;
+    }
+    var incompletas = ofertas.filter(function (o) { return !(o.titulo && o.genero && o.precoAtual > 0); });
+    if (incompletas.length) { mostrar(msg, incompletas.length + ' oferta(s) sem título, gênero ou preço. Corrija antes de publicar.', 'erro'); return; }
+    var btn = $('btn-publicar');
+    btn.disabled = true;
+    mostrar(msg, 'Publicando...', 'fixo');
+    var shaOfertas = null, shaConfig = null, final;
+    ghLer(gh, 'data/ofertas.json').then(function (rem) {
+      var lista = ofertas;
+      if (rem) {
+        shaOfertas = rem.sha;
+        try { lista = mesclarAuto(ofertas, JSON.parse(rem.texto)); } catch (er) { /* arquivo remoto inválido: usa o local */ }
+      }
+      final = lista;
+      return ghEscrever(gh, 'data/ofertas.json', JSON.stringify(lista, null, 2) + '\n', shaOfertas, 'Atualiza ofertas pelo painel (' + lista.length + ' livros)');
+    }).then(function () {
+      return ghLer(gh, 'data/config.json');
+    }).then(function (rem) {
+      shaConfig = rem ? rem.sha : null;
+      /* parte do que já está publicado e sobrepõe só os campos preenchidos aqui (evita apagar valores por engano) */
+      var base = {};
+      if (rem) { try { base = JSON.parse(rem.texto) || {}; } catch (er) { base = {}; } }
+      var local = configParaPublicar();
+      var cfgFinal = Object.assign({}, base);
+      Object.keys(local).forEach(function (k) { if (local[k] !== '' && local[k] != null) cfgFinal[k] = local[k]; });
+      return ghEscrever(gh, 'data/config.json', JSON.stringify(cfgFinal, null, 2) + '\n', shaConfig, 'Atualiza configurações pelo painel');
+    }).then(function () {
+      ofertas = final;
+      persistir();
+      C.saveConfig({ githubRepo: gh.repo, githubBranch: gh.branch });
+      localStorage.setItem(KEY_TOKEN, gh.token);
+      mostrar(msg, 'Publicado! O site é atualizado em 1 a 3 minutos. (' + final.length + ' ofertas)', 'fixo');
+    }).catch(function (err) {
+      mostrar(msg, (err && err.message) || 'Falha ao publicar.', 'erro');
+    }).then(function () { btn.disabled = false; });
+  });
+
+  $('btn-puxar').addEventListener('click', function () {
+    var gh = lerGh();
+    var erro = validarGh(gh, false);
+    var msg = $('msg-pub');
+    if (erro) { mostrar(msg, erro, 'erro'); return; }
+    mostrar(msg, 'Buscando...', 'fixo');
+    Promise.all([ghLer(gh, 'data/ofertas.json'), ghLer(gh, 'data/config.json')]).then(function (res) {
+      if (!res[0]) { mostrar(msg, 'Ainda não há data/ofertas.json neste repositório.', 'erro'); return; }
+      if (!confirm('Substituir o rascunho local pelos dados publicados no GitHub?')) { msg.hidden = true; return; }
+      var lista = JSON.parse(res[0].texto);
+      ofertas = Array.isArray(lista) ? lista : [];
+      persistir();
+      if (res[1]) {
+        var cfg = JSON.parse(res[1].texto);
+        delete cfg.githubRepo; delete cfg.githubBranch;
+        C.saveConfig(cfg);
+        preencherConfig();
+        $('gh-repo').value = gh.repo; $('gh-branch').value = gh.branch;
+      }
+      mostrar(msg, ofertas.length + ' ofertas carregadas do GitHub.');
+    }).catch(function (err) { mostrar(msg, (err && err.message) || 'Falha ao buscar.', 'erro'); });
+  });
+
+  $('btn-baixar').addEventListener('click', function () {
+    baixar('ofertas.json', JSON.stringify(ofertas, null, 2) + '\n');
+    setTimeout(function () { baixar('config.json', JSON.stringify(configParaPublicar(), null, 2) + '\n'); }, 400);
+    mostrar($('msg-pub'), 'Dois arquivos baixados. Coloque-os na pasta data/ do projeto, substituindo os antigos, e envie ao GitHub.');
+  });
+
+  $('btn-descartar').addEventListener('click', function () {
+    if (!confirm('Descartar o rascunho local e voltar a mostrar os dados publicados?')) return;
+    C.resetOfertas();
+    localStorage.removeItem('cdh_config_v1');
+    location.reload();
+  });
+
+  /* ---------- início ---------- */
+  C.ready({ admin: true }).then(function () {
+    ofertas = C.getOrigem() === 'exemplo' ? [] : C.getOfertas().slice();
+    $('gh-token').value = localStorage.getItem(KEY_TOKEN) || '';
+    preencherConfig();
+    renderStatus();
+    renderLista();
+    renderLote();
+  });
+
+  window.CDHAdmin = { mesclarAuto: mesclarAuto, mapearGenero: mapearGenero, b64ParaTexto: b64ParaTexto, textoParaB64: textoParaB64 };
+})();
