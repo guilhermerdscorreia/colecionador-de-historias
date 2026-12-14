@@ -574,7 +574,32 @@
   document.addEventListener('DOMContentLoaded', function () { marcarBotoes(); });
 
   /* ---------- consulta de ISBN (BrasilAPI -> Open Library -> Google Books) ---------- */
-  function mapearGenero(categorias, titulo) {
+  /* Os assuntos que as bases devolvem costumam vir errados para clássicos (ex.: "Aventura, mar" para Tolstói).
+     Autor e editora de clássicos são mais confiáveis, então são conferidos antes. */
+  var AUTORES_CLASSICOS = [
+    'tolsto', 'dostoi', 'dostoe', 'tchekh', 'chekh', 'gogol', 'puchkin', 'pushkin', 'turgu', 'kafka',
+    'machado de assis', 'jose de alencar', 'eca de quei', 'aluisio azevedo', 'lima barreto', 'graciliano',
+    'clarice lispector', 'guimaraes rosa', 'monteiro lobato', 'castro alves', 'alvares de azevedo',
+    'jane austen', 'bronte', 'dickens', 'shakespeare', 'oscar wilde', 'edgar allan poe', 'victor hugo',
+    'flaubert', 'balzac', 'stendhal', 'zola', 'dumas', 'verne', 'cervantes', 'dante alighieri', 'homero',
+    'goethe', 'camus', 'hermann hesse', 'thomas mann', 'james joyce', 'virginia woolf', 'scott fitzgerald',
+    'hemingway', 'steinbeck', 'melville', 'mark twain', 'joseph conrad', 'stevenson', 'mary shelley',
+    'bram stoker', 'kipling', 'maquiavel', 'sun tzu', 'platao', 'aristoteles', 'seneca', 'marco aurelio',
+    'nietzsche', 'voltaire', 'rousseau', 'proust', 'swift', 'defoe', 'lewis carroll', 'jack london'
+  ];
+  var EDITORAS_CLASSICOS = ['principis', 'garnier', 'martin claret', 'via leitura', 'antofagica', 'l&pm'];
+
+  function mapearGenero(categorias, titulo, autor, editora) {
+    var tit = semAcento(titulo);
+    if (/\b(box|trilogia|colecao completa)\b/.test(tit)) return 'Box e coleções';
+    var quem = semAcento((autor || '') + ' ' + (titulo || ''));
+    for (var a = 0; a < AUTORES_CLASSICOS.length; a++) {
+      if (quem.indexOf(AUTORES_CLASSICOS[a]) !== -1) return 'Clássicos';
+    }
+    var ed = semAcento((editora || '') + ' ' + (autor || ''));   // às vezes a editora vem no lugar do autor
+    for (var e = 0; e < EDITORAS_CLASSICOS.length; e++) {
+      if (ed.indexOf(EDITORAS_CLASSICOS[e]) !== -1) return 'Clássicos';
+    }
     var t = semAcento((categorias || []).join(' ') + ' ' + (titulo || ''));
     var regras = [
       ['box e colecoes', 'Box e coleções'], ['box ', 'Box e coleções'], ['trilogia', 'Box e coleções'], ['colecao', 'Box e coleções'],
@@ -617,12 +642,14 @@
         }
         var titulo = String(d.title).trim() + (d.subtitle ? ': ' + String(d.subtitle).trim() : '');
         var cats = Array.isArray(d.subjects) ? d.subjects : [];
+        var autorBA = Array.isArray(d.authors) ? d.authors.filter(Boolean).join(', ') : '';
+        var editoraBA = d.publisher ? String(d.publisher).trim() : '';
         return {
           titulo: titulo,
-          autor: Array.isArray(d.authors) ? d.authors.filter(Boolean).join(', ') : '',
-          editora: d.publisher ? String(d.publisher).trim() : '',
+          autor: autorBA,
+          editora: editoraBA,
           capaUrl: d.cover_url ? String(d.cover_url).replace(/^http:/, 'https:') : '',
-          genero: mapearGenero(cats, titulo),
+          genero: mapearGenero(cats, titulo, autorBA, editoraBA),
           precoCapa: preco,
           fonte: 'BrasilAPI'
         };
@@ -644,7 +671,7 @@
         autor: autores.join(', '),
         editora: editoras[0] || '',
         capaUrl: capa ? String(capa).replace(/^http:/, 'https:') : '',
-        genero: mapearGenero(cats, titulo),
+        genero: mapearGenero(cats, titulo, autores.join(', '), editoras[0] || ''),
         precoCapa: '',
         fonte: 'Open Library'
       };
@@ -669,7 +696,7 @@
           autor: (v.authors || []).join(', '),
           editora: v.publisher || '',
           capaUrl: img ? img.replace(/^http:/, 'https:').replace('&edge=curl', '') : '',
-          genero: mapearGenero(v.categories, titulo),
+          genero: mapearGenero(v.categories, titulo, (v.authors || []).join(', '), v.publisher || ''),
           precoCapa: '',
           fonte: 'Google Books'
         };
