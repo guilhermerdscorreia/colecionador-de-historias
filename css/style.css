@@ -264,7 +264,7 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.2; }
 .chip-paper { background: #fff; border: 1.5px solid #111; font-weight: 600; font-size: .82rem; padding: 4px 10px; }
 .hero-titulo { font-family: 'Archivo Black', 'Arial Black', 'Helvetica Neue', Arial, sans-serif; font-weight: 400;
   font-size: clamp(2.6rem, 5.4vw, 4.6rem); line-height: .98; letter-spacing: -.015em; color: #111; margin: 0 0 18px; }
-.hero-titulo .boom { color: #D21F2E; text-transform: uppercase; }
+.hero-titulo .boom { text-transform: uppercase; }
 .hero-text { font-size: 1.1rem; font-weight: 500; margin: 0 0 20px; color: #2b2a26; max-width: 520px; }
 .cta-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
 .hero-banner .btn-lg { border: 2px solid #111; box-shadow: 4px 4px 0 #111; }
