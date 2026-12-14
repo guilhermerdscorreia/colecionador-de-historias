@@ -589,17 +589,24 @@
   ];
   var EDITORAS_CLASSICOS = ['principis', 'garnier', 'martin claret', 'via leitura', 'antofagica', 'l&pm'];
 
-  function mapearGenero(categorias, titulo, autor, editora) {
+  /* regras de alta confiança (box no título, autor ou editora de clássicos); devolve também o motivo */
+  function generoForte(titulo, autor, editora) {
     var tit = semAcento(titulo);
-    if (/\b(box|trilogia|colecao completa)\b/.test(tit)) return 'Box e coleções';
+    if (/\b(box|trilogia|colecao completa)\b/.test(tit)) return { genero: 'Box e coleções', motivo: 'box/coleção no título' };
     var quem = semAcento((autor || '') + ' ' + (titulo || ''));
     for (var a = 0; a < AUTORES_CLASSICOS.length; a++) {
-      if (quem.indexOf(AUTORES_CLASSICOS[a]) !== -1) return 'Clássicos';
+      if (quem.indexOf(AUTORES_CLASSICOS[a]) !== -1) return { genero: 'Clássicos', motivo: 'autor clássico' };
     }
     var ed = semAcento((editora || '') + ' ' + (autor || ''));   // às vezes a editora vem no lugar do autor
     for (var e = 0; e < EDITORAS_CLASSICOS.length; e++) {
-      if (ed.indexOf(EDITORAS_CLASSICOS[e]) !== -1) return 'Clássicos';
+      if (ed.indexOf(EDITORAS_CLASSICOS[e]) !== -1) return { genero: 'Clássicos', motivo: 'editora de clássicos' };
     }
+    return null;
+  }
+
+  function mapearGenero(categorias, titulo, autor, editora) {
+    var forte = generoForte(titulo, autor, editora);
+    if (forte) return forte.genero;
     var t = semAcento((categorias || []).join(' ') + ' ' + (titulo || ''));
     var regras = [
       ['box e colecoes', 'Box e coleções'], ['box ', 'Box e coleções'], ['trilogia', 'Box e coleções'], ['colecao', 'Box e coleções'],
@@ -919,6 +926,7 @@
     isbn13Para10: isbn13Para10,
     extrairAsin: extrairAsin,
     mapearGenero: mapearGenero,
+    generoForte: generoForte,
     consultarIsbn: consultarIsbn,
     amostras: amostras,
     configPadrao: configPadrao,

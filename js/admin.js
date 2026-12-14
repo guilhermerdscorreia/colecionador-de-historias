@@ -161,6 +161,40 @@
   }
   $('btn-capas').addEventListener('click', function () { procurarCapas(false); });
 
+  /* ---------- revisar categorias (só sugere; você escolhe o que aplicar) ---------- */
+  var sugestoes = [];
+  $('btn-revisar').addEventListener('click', function () {
+    sugestoes = [];
+    ofertas.forEach(function (o) {
+      var f = C.generoForte(o.titulo, o.autor, o.editora);
+      if (f && f.genero !== o.genero && o.sugestaoRecusada !== f.genero) sugestoes.push({ id: o.id, titulo: o.titulo, atual: o.genero, genero: f.genero, motivo: f.motivo });
+    });
+    if (!sugestoes.length) { $('revisao').hidden = true; mostrar($('msg-lista'), 'Nenhuma mudança de categoria sugerida.'); return; }
+    $('revisao-corpo').innerHTML = sugestoes.map(function (s, i) {
+      return '<tr><td><input type="checkbox" checked data-sug="' + i + '" aria-label="Aplicar"></td>' +
+        '<td>' + esc(s.titulo) + '</td><td>' + esc(s.atual || '—') + '</td><td><strong>' + esc(s.genero) + '</strong></td>' +
+        '<td><small>' + esc(s.motivo) + '</small></td></tr>';
+    }).join('');
+    $('revisao').hidden = false;
+    $('revisao').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  $('revisao-aplicar').addEventListener('click', function () {
+    var n = 0, recusadas = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('#revisao-corpo input[data-sug]'), function (cb) {
+      var s = sugestoes[+cb.getAttribute('data-sug')];
+      var o = ofertas.filter(function (x) { return x.id === s.id; })[0];
+      if (!o) return;
+      if (cb.checked) { o.genero = s.genero; delete o.sugestaoRecusada; n++; }
+      else { o.sugestaoRecusada = s.genero; recusadas++; }   // não sugere de novo
+    });
+    $('revisao').hidden = true;
+    if (n || recusadas) persistir();
+    mostrar($('msg-lista'), n ? n + ' categoria(s) atualizada(s). Clique em “Publicar agora” para levar ao site.' : 'Nada foi alterado.');
+  });
+
+  $('revisao-cancelar').addEventListener('click', function () { $('revisao').hidden = true; });
+
   $('btn-google').addEventListener('click', function () {
     var k = $('c-google').value.trim();
     var msg = $('msg-google');
