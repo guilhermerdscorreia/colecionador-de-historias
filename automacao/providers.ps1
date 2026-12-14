@@ -2,6 +2,8 @@
 # Lança exceção em caso de erro de rede; quem chama decide o que fazer.
 
 $script:MlToken = $null
+# Endereço da API (os testes trocam por um servidor falso via CDH_ML_API)
+$script:MlApi = $(if ($env:CDH_ML_API) { $env:CDH_ML_API.TrimEnd('/') } else { 'https://api.mercadolibre.com' })
 
 # --- TESTES: lê preços de um arquivo JSON { "<id da oferta>": { "preco": 10, "precoCapa": 20, "disponivel": true } } ---
 function Get-PrecoMock($o) {
@@ -24,7 +26,7 @@ function Get-MlToken {
     if ($script:MlToken) { return $script:MlToken }
     if (-not $env:ML_CLIENT_ID -or -not $env:ML_CLIENT_SECRET) { return $null }
     $corpo = @{ grant_type = 'client_credentials'; client_id = $env:ML_CLIENT_ID; client_secret = $env:ML_CLIENT_SECRET }
-    $r = Invoke-RestMethod -Method Post -Uri 'https://api.mercadolibre.com/oauth/token' -Body $corpo `
+    $r = Invoke-RestMethod -Method Post -Uri ($script:MlApi + '/oauth/token') -Body $corpo `
         -ContentType 'application/x-www-form-urlencoded' -TimeoutSec 30
     $script:MlToken = $r.access_token
     return $script:MlToken
@@ -33,7 +35,7 @@ function Get-MlToken {
 # Faz um GET na API do Mercado Livre. Devolve @{ Status = <código HTTP>; Dados = <resposta> } sem lançar erro em 403/404.
 function Invoke-MlGet([string]$caminho, [string]$token) {
     try {
-        $r = Invoke-RestMethod -Uri ('https://api.mercadolibre.com' + $caminho) `
+        $r = Invoke-RestMethod -Uri ($script:MlApi + $caminho) `
             -Headers @{ Authorization = ('Bearer ' + $token) } -TimeoutSec 30
         return @{ Status = 200; Dados = $r }
     } catch {
