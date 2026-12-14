@@ -9,6 +9,8 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var KEY_TOKEN = 'cdh_gh_token_v1';
+  var KEY_GOOGLE = 'cdh_google_books_key_v1';
+  C.setChaveGoogle(localStorage.getItem(KEY_GOOGLE) || '');
   var HORAS_VELHA = 72;
   var ofertas = [];
   var lote = [];
@@ -127,7 +129,8 @@
   /* ---------- procurar capas que faltam ---------- */
   var buscandoCapas = false;
   function procurarCapas(automatico) {
-    var semCapa = ofertas.filter(function (o) { return !o.capaUrl && !o.capaNaoEncontrada && (o.isbn || o.titulo); });
+    var versao = C.VERSAO_BUSCA_CAPA + (localStorage.getItem(KEY_GOOGLE) ? 100 : 0);
+    var semCapa = ofertas.filter(function (o) { return !o.capaUrl && o.capaNaoEncontrada !== versao && (o.isbn || o.titulo); });
     if (!automatico) semCapa = ofertas.filter(function (o) { return !o.capaUrl && (o.isbn || o.titulo); });
     var msg = $('msg-lista');
     if (buscandoCapas) return;
@@ -143,7 +146,7 @@
         return C.buscarCapa(o.isbn, o.titulo, o.autor).then(function (c) {
           feitos++;
           if (c.url) { o.capaUrl = c.url; o.capaAproximada = c.aproximada; delete o.capaNaoEncontrada; achou++; if (c.aproximada) aprox++; }
-          else o.capaNaoEncontrada = true;   // não repete a busca automática a cada abertura do painel
+          else o.capaNaoEncontrada = versao;   // não repete a busca automática a cada abertura do painel
         });
       });
     });
@@ -157,6 +160,23 @@
     }).then(function () { btn.disabled = false; buscandoCapas = false; });
   }
   $('btn-capas').addEventListener('click', function () { procurarCapas(false); });
+
+  $('btn-google').addEventListener('click', function () {
+    var k = $('c-google').value.trim();
+    var msg = $('msg-google');
+    if (!k) { localStorage.removeItem(KEY_GOOGLE); C.setChaveGoogle(''); mostrar(msg, 'Chave removida.'); return; }
+    mostrar(msg, 'Testando a chave...', 'fixo');
+    fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:9788595084742&key=' + encodeURIComponent(k))
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error((res.j && res.j.error && res.j.error.message) || 'chave recusada');
+        localStorage.setItem(KEY_GOOGLE, k);
+        C.setChaveGoogle(k);
+        mostrar(msg, 'Chave funcionando. Procurando as capas que faltam...');
+        procurarCapas(false);
+      })
+      .catch(function (e) { mostrar(msg, 'O Google recusou a chave: ' + e.message, 'erro'); });
+  });
 
   /* ---------- formulário individual ---------- */
   $('f-genero').innerHTML = '<option value="">— escolha —</option>' +
@@ -610,6 +630,7 @@
   C.ready({ admin: true }).then(function () {
     ofertas = C.getOrigem() === 'exemplo' ? [] : C.getOfertas().slice();
     $('gh-token').value = localStorage.getItem(KEY_TOKEN) || '';
+    $('c-google').value = localStorage.getItem(KEY_GOOGLE) || '';
     preencherConfig();
     renderStatus();
     renderLista();

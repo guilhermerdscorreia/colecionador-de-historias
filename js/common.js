@@ -651,8 +651,13 @@
     });
   }
 
+  /* chave gratuita do Google Books (sem ela a cota pública está zerada). Fica só no navegador do painel. */
+  var chaveGoogle = '';
+  function setChaveGoogle(k) { chaveGoogle = String(k || '').trim(); }
+  function comChave(url) { return chaveGoogle ? url + '&key=' + encodeURIComponent(chaveGoogle) : url; }
+
   function buscarGoogleBooks(isbn) {
-    return fetchJsonSeguro('https://www.googleapis.com/books/v1/volumes?q=isbn:' + encodeURIComponent(isbn), 8000)
+    return fetchJsonSeguro(comChave('https://www.googleapis.com/books/v1/volumes?q=isbn:' + encodeURIComponent(isbn)), 8000)
       .then(function (d) {
         if (!d || !d.items || !d.items.length) return null;
         var v = d.items[0].volumeInfo || {};
@@ -715,15 +720,13 @@
 
   /* Google Books pelo título + autor: pode trazer a capa de OUTRA edição do mesmo livro */
   function capaGoogleTitulo(titulo, autor) {
-    var base = semAcento(String(titulo || '').split(':')[0]).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    var lt = limparTitulo(titulo);
+    var base = lt.base;
     if (base.length < 3) return Promise.resolve('');
-    var sobrenomes = String(autor || '').split(/,| e | & /).map(function (n) {
-      var p = semAcento(n).trim().split(/\s+/);
-      return p[p.length - 1] || '';
-    }).filter(function (x) { return x.length > 2; });
+    var sobrenomes = sobrenomesDe(listaAutores(autor, lt.autores));
     var url = 'https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&q=' +
       encodeURIComponent('intitle:"' + base + '"');
-    return fetchJsonSeguro(url, 8000).then(function (d) {
+    return fetchJsonSeguro(comChave(url), 8000).then(function (d) {
       var itens = (d && d.items) || [];
       itens.sort(function (a, b) {   // edições em português primeiro
         return ((b.volumeInfo || {}).language === 'pt') - ((a.volumeInfo || {}).language === 'pt');
@@ -734,8 +737,7 @@
         if (!img) continue;
         var t = semAcento(v.title || '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
         if (t.indexOf(base) !== 0) continue;
-        var autores = semAcento((v.authors || []).join(' '));
-        if (sobrenomes.length && !sobrenomes.some(function (s) { return autores.indexOf(s) !== -1; })) continue;
+        if (!autorConfere(v.authors || [], sobrenomes)) continue;
         return img.replace(/^http:/, 'https:').replace('&edge=curl', '');
       }
       return '';
@@ -907,6 +909,8 @@
     capaFalhou: capaFalhou,
     capaCarregou: capaCarregou,
     buscarCapa: buscarCapa,
+    setChaveGoogle: setChaveGoogle,
+    VERSAO_BUSCA_CAPA: 3,
     renderHeader: renderHeader,
     renderPrateleira: renderPrateleira,
     renderFooter: renderFooter,
