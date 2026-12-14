@@ -1,4 +1,4 @@
-# Guia de Publicação, Cadastro e Automação — Colecionador de Histórias
+# Guia de Publicação, Cadastro e Automação — Colecionador de Livros
 
 Este guia mostra o passo a passo completo para **cadastrar seus primeiros livros**, **colocar o site no ar de graça** (sem precisar instalar Git, Node ou Python), **pedir aprovação nos programas de afiliados** e **ligar as automações** que já estão prontas no projeto.
 

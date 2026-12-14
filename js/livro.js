@@ -14,13 +14,13 @@
     var el = document.getElementById('conteudo');
 
     if (!o) {
-      document.title = 'Livro não encontrado · Colecionador de Histórias';
+      document.title = 'Livro não encontrado · Colecionador de Livros';
       el.innerHTML = '<div class="vazio" style="margin-top:30px"><strong>Livro não encontrado</strong>' +
         'Essa oferta pode ter saído do ar. <a href="index.html">Voltar para as ofertas</a>.</div>';
       return;
     }
 
-    document.title = o.titulo + ' · Colecionador de Histórias';
+    document.title = o.titulo + ' · Colecionador de Livros';
     var p = C.pct(o);
 
     /* outras ofertas do mesmo livro (mesmo ISBN) */

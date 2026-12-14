@@ -1,5 +1,5 @@
 {
-  "name": "Colecionador de Histórias",
+  "name": "Colecionador de Livros",
   "short_name": "Colecionador",
   "description": "Ofertas de livros de todos os gêneros, garimpadas nas maiores lojas do Brasil.",
   "start_url": "./index.html",

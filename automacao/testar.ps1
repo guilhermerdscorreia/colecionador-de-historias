@@ -91,7 +91,7 @@ for ($i = 0; $i -lt 40 -and -not $pronto; $i++) {
     try { $null = Invoke-RestMethod -Uri "$base/ping" -TimeoutSec 2; $pronto = $true } catch { }
 }
 
-Out-Linha ("Teste da automação - Colecionador de Histórias - " + (Get-Date -Format 'dd/MM/yyyy HH:mm'))
+Out-Linha ("Teste da automação - Colecionador de Livros - " + (Get-Date -Format 'dd/MM/yyyy HH:mm'))
 Out-Linha ("PowerShell " + $PSVersionTable.PSVersion.ToString() + " | pasta temporária: $tmp")
 Out-Linha ''
 if (-not $pronto) {

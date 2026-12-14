@@ -1,4 +1,4 @@
-/* Colecionador de Histórias — núcleo compartilhado (dados remotos/locais, helpers, cabeçalho/rodapé, coleção) */
+/* Colecionador de Livros — núcleo compartilhado (dados remotos/locais, helpers, cabeçalho/rodapé, coleção) */
 (function () {
   'use strict';
 
@@ -134,9 +134,9 @@
 
   function configPadrao() {
     return {
-      nomeSite: 'Colecionador de Histórias',
+      nomeSite: 'Colecionador de Livros',
       dominio: '',
-      responsavel: 'Colecionador de Histórias',
+      responsavel: 'Colecionador de Livros',
       emailContato: 'contato@colecionadordelivros.com.br',
       githubRepo: '',
       githubBranch: 'main',
@@ -362,8 +362,8 @@
     if (!el) return;
     el.innerHTML =
       '<header class="topo"><div class="wrap topo-in">' +
-      '<a class="logo" href="index.html" aria-label="Colecionador de Histórias — página inicial">' + LOGO_SVG +
-      '<span class="logo-txt">Colecionador<br>de Histórias</span></a>' +
+      '<a class="logo" href="index.html" aria-label="Colecionador de Livros — página inicial">' + LOGO_SVG +
+      '<span class="logo-txt">Colecionador<br>de Livros</span></a>' +
       '<nav class="nav" aria-label="Principal">' +
       '<a href="index.html#ofertas">Ofertas</a>' +
       '<a href="series.html">Séries</a>' +
@@ -413,7 +413,7 @@
       '<footer class="rodape"><div class="wrap">' +
       '<div class="rodape-topo">' +
       '<div><a class="logo logo-claro" href="index.html">' + LOGO_SVG +
-      '<span class="logo-txt">Colecionador<br>de Histórias</span></a>' +
+      '<span class="logo-txt">Colecionador<br>de Livros</span></a>' +
       '<p class="rodape-desc">Ofertas de livros de todos os gêneros, garimpadas nas maiores lojas do Brasil.</p></div>' +
       '<nav class="rodape-col" aria-label="Rodapé"><span class="rodape-h">Navegue</span>' +
       '<a href="index.html#ofertas">Ofertas</a><a href="series.html">Séries</a>' +
@@ -423,12 +423,12 @@
       '<a href="privacidade.html">Privacidade</a></nav>' +
       '</div>' +
       '<div class="rodape-legal">' +
-      '<p>Como associado da Amazon, o Colecionador de Histórias ganha com compras qualificadas. ' +
+      '<p>Como associado da Amazon, o Colecionador de Livros ganha com compras qualificadas. ' +
       'Também podemos participar dos programas de afiliados do Mercado Livre e da Shopee. ' +
       'Você não paga nada a mais por comprar pelos nossos links.</p>' +
       '<p>Os preços e a disponibilidade dos produtos estão corretos na data/horário indicados e poderão sofrer alterações. ' +
       'Quaisquer informações de preço e disponibilidade exibidas no momento da compra serão aplicáveis à compra desse produto.</p>' +
-      '<p class="rodape-copy">© ' + new Date().getFullYear() + ' Colecionador de Histórias</p>' +
+      '<p class="rodape-copy">© ' + new Date().getFullYear() + ' Colecionador de Livros</p>' +
       '</div></div></footer>';
   }
 

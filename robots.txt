@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin.html
 Disallow: /automacao/
 
-Sitemap: https://guilhermerdscorreia.github.io/colecionador-de-historias/sitemap.xml
+Sitemap: https://colecionadordelivros.com.br/sitemap.xml

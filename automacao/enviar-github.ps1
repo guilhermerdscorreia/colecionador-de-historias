@@ -121,7 +121,7 @@ foreach ($arq in $arquivos) {
 Write-Log 'Criando pacote único (commit) no GitHub...'
 $novaTree = Invoke-Gh 'POST' '/git/trees' @{ base_tree = $shaTreeBase; tree = $itensTree }
 $novoCommit = Invoke-Gh 'POST' '/git/commits' @{
-    message = 'Publicação completa do projeto Colecionador de Histórias'
+    message = 'Publicação completa do projeto Colecionador de Livros'
     tree    = $novaTree.sha
     parents = @($shaCommitPai)
 }
