@@ -753,6 +753,22 @@
   }
 
   /* Google Books pelo título + autor: pode trazer a capa de OUTRA edição do mesmo livro */
+  /* Google Books pelo ISBN: acha a edição exata (mais preciso que o título) */
+  function capaGoogleIsbn(isbn) {
+    var limpo = String(isbn || '').replace(/[^0-9Xx]/g, '');
+    if (limpo.length < 10) return Promise.resolve('');
+    var url = 'https://www.googleapis.com/books/v1/volumes?maxResults=5&q=isbn:' + encodeURIComponent(limpo);
+    return fetchJsonSeguro(comChave(url), 8000).then(function (d) {
+      var itens = (d && d.items) || [];
+      for (var i = 0; i < itens.length; i++) {
+        var v = itens[i].volumeInfo || {};
+        var img = v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail);
+        if (img) return img.replace(/^http:/, 'https:').replace('&edge=curl', '');
+      }
+      return '';
+    }).catch(function () { return ''; });
+  }
+
   function capaGoogleTitulo(titulo, autor) {
     var lt = limparTitulo(titulo);
     var base = lt.base;
@@ -879,6 +895,15 @@
       return testarImagem(ol).then(function (ok) { return ok ? ol : ''; });
     }).then(function (ol) {
       if (ol) return { url: ol, aproximada: false };
+      return capaGoogleIsbn(isbn).then(function (gi) {
+        return gi ? testarImagem(gi).then(function (ok) { return ok ? gi : ''; }) : '';
+      }).then(function (gi) {
+        if (gi) return { url: gi, aproximada: false };
+        return buscarPorTitulo();
+      });
+    }).catch(function () { return { url: '', aproximada: false }; });
+
+    function buscarPorTitulo() {
       return capaOpenLibraryBusca(titulo, autor).then(function (u) {
         return u ? testarImagem(u).then(function (ok) { return ok ? u : ''; }) : '';
       }).then(function (u) {
@@ -889,7 +914,7 @@
         if (!g) return { url: '', aproximada: false };
         return testarImagem(g).then(function (ok2) { return { url: ok2 ? g : '', aproximada: ok2 }; });
       });
-    }).catch(function () { return { url: '', aproximada: false }; });
+    }
   }
 
   function consultarIsbn(isbn) {
@@ -945,7 +970,7 @@
     capaCarregou: capaCarregou,
     buscarCapa: buscarCapa,
     setChaveGoogle: setChaveGoogle,
-    VERSAO_BUSCA_CAPA: 3,
+    VERSAO_BUSCA_CAPA: 4,
     renderHeader: renderHeader,
     renderPrateleira: renderPrateleira,
     renderFooter: renderFooter,
