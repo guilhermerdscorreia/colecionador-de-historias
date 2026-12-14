@@ -1,7 +1,7 @@
 [
   {
     "id": "o-mxnxfi8x6vc",
-    "titulo": "Box Amores Improváveis",
+    "titulo": "Box - Amores Improváveis",
     "autor": "Elle Kennedy",
     "editora": "Paralela",
     "genero": "Box e coleções",
@@ -20,8 +20,7 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "monitorar": false
   },
   {
     "id": "o-mxnpy52tbot",
@@ -271,7 +270,7 @@
   },
   {
     "id": "o-mxnh4fsk9u7",
-    "titulo": "De quanta terra precisa um homem? e outras histórias",
+    "titulo": "De quanta terra precisa um homem?",
     "autor": "Liev Tolstói",
     "editora": "Principis",
     "genero": "Clássicos",
@@ -289,8 +288,8 @@
     "atualizadoEm": "2026-12-14T23:22:18.511Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxngv6uhzm5",
