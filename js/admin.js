@@ -125,11 +125,15 @@
   });
 
   /* ---------- procurar capas que faltam ---------- */
-  $('btn-capas').addEventListener('click', function () {
-    var semCapa = ofertas.filter(function (o) { return !o.capaUrl && (o.isbn || o.titulo); });
+  var buscandoCapas = false;
+  function procurarCapas(automatico) {
+    var semCapa = ofertas.filter(function (o) { return !o.capaUrl && !o.capaNaoEncontrada && (o.isbn || o.titulo); });
+    if (!automatico) semCapa = ofertas.filter(function (o) { return !o.capaUrl && (o.isbn || o.titulo); });
     var msg = $('msg-lista');
-    if (!semCapa.length) { mostrar(msg, 'Todas as ofertas já têm capa.'); return; }
-    var btn = this;
+    if (buscandoCapas) return;
+    if (!semCapa.length) { if (!automatico) mostrar(msg, 'Todas as ofertas já têm capa.'); return; }
+    buscandoCapas = true;
+    var btn = $('btn-capas');
     btn.disabled = true;
     var achou = 0, aprox = 0, feitos = 0;
     var seq = Promise.resolve();
@@ -138,19 +142,21 @@
         mostrar(msg, 'Procurando capa ' + (feitos + 1) + ' de ' + semCapa.length + ': ' + o.titulo + '...', 'fixo');
         return C.buscarCapa(o.isbn, o.titulo, o.autor).then(function (c) {
           feitos++;
-          if (c.url) { o.capaUrl = c.url; o.capaAproximada = c.aproximada; achou++; if (c.aproximada) aprox++; }
+          if (c.url) { o.capaUrl = c.url; o.capaAproximada = c.aproximada; delete o.capaNaoEncontrada; achou++; if (c.aproximada) aprox++; }
+          else o.capaNaoEncontrada = true;   // não repete a busca automática a cada abertura do painel
         });
       });
     });
     seq.then(function () {
-      if (achou) persistir();
+      persistir();
       var falta = semCapa.length - achou;
       mostrar(msg, achou + ' capa(s) encontrada(s)' +
         (aprox ? ', ' + aprox + ' pelo título (podem ser de outra edição: confira as marcadas)' : '') + '.' +
         (falta ? ' ' + falta + ' sem capa nas bases públicas: cole a URL da capa em "Editar", ou o site mostra uma capa gerada.' : ''),
         'fixo');
-    }).then(function () { btn.disabled = false; });
-  });
+    }).then(function () { btn.disabled = false; buscandoCapas = false; });
+  }
+  $('btn-capas').addEventListener('click', function () { procurarCapas(false); });
 
   /* ---------- formulário individual ---------- */
   $('f-genero').innerHTML = '<option value="">— escolha —</option>' +
@@ -226,6 +232,7 @@
     }
     if (existente) ofertas[ofertas.indexOf(existente)] = dados; else ofertas.unshift(dados);
     persistir();
+    if (!dados.capaUrl) procurarCapas(true);
     mostrar($('msg-form'), existente ? 'Oferta atualizada!' : 'Oferta cadastrada!');
     limparForm();
   });
@@ -361,7 +368,7 @@
     });
     lote = restantes;
     renderLote();
-    if (adicionados) persistir();
+    if (adicionados) { persistir(); procurarCapas(true); }
     mostrar($('msg-lote'), adicionados
       ? adicionados + ' ofertas adicionadas.' + (restantes.length ? ' ' + restantes.length + ' linhas ficaram na lista (faltam gênero/preço, ou já existem).' : '')
       : 'Nenhuma linha estava completa. Preencha gênero e preço atual.', adicionados ? '' : 'erro');
@@ -607,6 +614,7 @@
     renderStatus();
     renderLista();
     renderLote();
+    procurarCapas(true);
   });
 
   window.CDHAdmin = { mesclarAuto: mesclarAuto, mapearGenero: mapearGenero, b64ParaTexto: b64ParaTexto, textoParaB64: textoParaB64 };

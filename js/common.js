@@ -757,12 +757,65 @@
     });
   }
 
+  function normalizar(t) {
+    return semAcento(t).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function sobrenomesDe(autor) {
+    return String(autor || '').split(/,| e | & |;/).map(function (n) {
+      var p = normalizar(n).split(' ');
+      return p[p.length - 1] || '';
+    }).filter(function (x) { return x.length > 2; });
+  }
+
+  /* Open Library pelo título e autor (não precisa de chave). Tenta primeiro o título em português,
+     depois uma busca geral, que pode trazer a capa de uma edição estrangeira da mesma obra. */
+  function capaOpenLibraryBusca(titulo, autor) {
+    var base = normalizar(String(titulo || '').split(':')[0]);
+    if (base.length < 3) return Promise.resolve('');
+    var sobrenomes = sobrenomesDe(autor);
+    var autores = String(autor || '').split(/,|;| e | & /).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3);
+    if (!autores.length) autores = [''];
+    var campos = '&fields=title,cover_i,author_name&limit=10';
+    function primeiraCapa(docs, exigirTitulo) {
+      for (var i = 0; i < docs.length; i++) {
+        var d = docs[i];
+        if (!(d.cover_i > 0)) continue;
+        if (exigirTitulo && normalizar(d.title).indexOf(base) !== 0) continue;
+        var nomes = normalizar((d.author_name || []).join(' '));
+        if (sobrenomes.length && !sobrenomes.some(function (s) { return nomes.indexOf(s) !== -1; })) continue;
+        return 'https://covers.openlibrary.org/b/id/' + d.cover_i + '-L.jpg';
+      }
+      return '';
+    }
+    var seq = Promise.resolve('');
+    autores.forEach(function (a) {   // o primeiro nome pode ser do tradutor: tenta cada autor
+      seq = seq.then(function (achou) {
+        if (achou) return achou;
+        var url = 'https://openlibrary.org/search.json?title=' + encodeURIComponent(base) +
+          (a ? '&author=' + encodeURIComponent(a) : '') + campos;
+        return fetchJsonSeguro(url, 9000).then(function (d) { return primeiraCapa((d && d.docs) || [], true); });
+      });
+    });
+    return seq.then(function (achou) {
+      if (achou) return achou;
+      var url = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(base + ' ' + autores.join(' ')) + campos;
+      return fetchJsonSeguro(url, 9000).then(function (d) { return primeiraCapa((d && d.docs) || [], false); });
+    });
+  }
+
   function buscarCapa(isbn, titulo, autor) {
     return capaOpenLibraryPorId(isbn).then(function (ol) {
       return testarImagem(ol).then(function (ok) { return ok ? ol : ''; });
     }).then(function (ol) {
       if (ol) return { url: ol, aproximada: false };
-      return capaGoogleTitulo(titulo, autor).then(function (g) {
+      return capaOpenLibraryBusca(titulo, autor).then(function (u) {
+        return u ? testarImagem(u).then(function (ok) { return ok ? u : ''; }) : '';
+      }).then(function (u) {
+        if (u) return u;
+        return capaGoogleTitulo(titulo, autor);   // Google Books: só funciona quando a cota sem chave estiver liberada
+      }).then(function (g) {
+        if (g && g.indexOf('covers.openlibrary.org') !== -1) return { url: g, aproximada: true };
         if (!g) return { url: '', aproximada: false };
         return testarImagem(g).then(function (ok2) { return { url: ok2 ? g : '', aproximada: ok2 }; });
       });
