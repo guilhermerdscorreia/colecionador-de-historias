@@ -410,3 +410,10 @@ a.chip { text-decoration: none; display: inline-block; }
   .hero-img { left: calc(max(20px, (100% - 1180px) / 2) + 540px); right: 0; width: auto; height: 100%; width: calc(100% - max(20px, (100% - 1180px) / 2) - 540px);
     max-width: none; object-fit: contain; object-position: right center; }
 }
+
+/* selo "ao vivo" (visitantes ativos) */
+.ao-vivo { display: inline-flex; align-items: center; gap: 7px; background: #fff; border: 1.5px solid #111; border-radius: 999px; padding: 4px 12px 4px 10px; font-weight: 800; font-size: .78rem; letter-spacing: .04em; color: #111; }
+.ao-vivo[hidden] { display: none; }
+.ao-vivo i { width: 8px; height: 8px; border-radius: 50%; background: #E0245E; box-shadow: 0 0 0 0 rgba(224, 36, 94, .6); animation: ao-vivo-pulso 1.6s infinite; }
+@keyframes ao-vivo-pulso { 0% { box-shadow: 0 0 0 0 rgba(224, 36, 94, .55); } 70% { box-shadow: 0 0 0 7px rgba(224, 36, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(224, 36, 94, 0); } }
+@media (prefers-reduced-motion: reduce) { .ao-vivo i { animation: none; } }

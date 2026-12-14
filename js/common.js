@@ -990,6 +990,44 @@
     });
   }
 
+  /* ---------- "ao vivo": visitantes ativos de verdade (contados pelo Worker do Cloudflare em /api/ao-vivo) ---------- */
+  var AO_VIVO_MIN = 3;               // abaixo disso o selo fica escondido
+  var AO_VIVO_INTERVALO = 60000;     // cada aba avisa que está aberta a cada 60 s (só enquanto visível)
+  function iniciarAoVivo() {
+    if (IS_LOCAL || /admin\.html$/.test(location.pathname)) return;
+    var id = '';
+    try { id = sessionStorage.getItem('cdh_aba') || ''; } catch (e) { /* sem storage */ }
+    if (!id) {
+      id = (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)).replace(/[^a-z0-9]/g, '');
+      try { sessionStorage.setItem('cdh_aba', id); } catch (e) { /* sem storage */ }
+    }
+    var ultimo = 0;
+    function mostrar(n) {
+      var els = document.querySelectorAll('[data-ao-vivo]');
+      for (var k = 0; k < els.length; k++) {
+        var el = els[k];
+        el.hidden = !(n >= AO_VIVO_MIN);
+        var num = el.querySelector('b');
+        if (num) num.textContent = n.toLocaleString('pt-BR');
+        el.title = n + (n === 1 ? ' pessoa navegando' : ' pessoas navegando') + ' no site agora';
+      }
+    }
+    function avisar() {
+      if (document.visibilityState === 'hidden') return;
+      if (Date.now() - ultimo < 20000) return;
+      ultimo = Date.now();
+      fetch('/api/ao-vivo?id=' + id, { method: 'POST', cache: 'no-store', keepalive: true })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (d && typeof d.ativos === 'number') mostrar(d.ativos); })
+        .catch(function () { /* sem contador: o selo continua escondido */ });
+    }
+    avisar();
+    setInterval(avisar, AO_VIVO_INTERVALO);
+    document.addEventListener('visibilitychange', avisar);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarAoVivo);
+  else iniciarAoVivo();
+
   window.CDH = {
     GENEROS: GENEROS,
     IS_LOCAL: IS_LOCAL,
