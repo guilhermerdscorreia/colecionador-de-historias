@@ -1,8 +1,14 @@
 name: Publicar site
 
-# Workflow opcional caso o GitHub Pages seja alterado para "GitHub Actions".
-# Com o GitHub Pages ativo direto na branch main, a publicação já ocorre automaticamente a cada push.
+# Publica o site no GitHub Pages:
+#  - a cada envio para a branch main (botão "Publicar agora" do painel ou enviar-projeto-github.bat);
+#  - quando o robô "Atualizar ofertas" muda alguma coisa (ele chama este workflow);
+#  - à mão, na aba Actions > Publicar site > Run workflow.
+# Se o GitHub Pages estiver configurado como "Deploy from a branch", este workflow não faz nada
+# (nesse modo o próprio GitHub publica a branch main sozinho).
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   workflow_call:
 
@@ -16,7 +22,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  modo:
+    runs-on: ubuntu-latest
+    outputs:
+      usar_actions: ${{ steps.verificar.outputs.usar_actions }}
+    steps:
+      - name: Verificar como o GitHub Pages está configurado
+        id: verificar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          modo=$(gh api "repos/${{ github.repository }}/pages" --jq '.build_type' 2>/dev/null || echo "desativado")
+          echo "Modo do GitHub Pages: $modo"
+          if [ "$modo" = "workflow" ]; then
+            echo "usar_actions=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "usar_actions=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::O GitHub Pages não está em 'GitHub Actions' (modo: $modo). Nada a publicar por aqui. Veja Settings > Pages > Source."
+          fi
+
   deploy:
+    needs: modo
+    if: needs.modo.outputs.usar_actions == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -32,6 +59,7 @@ jobs:
           cp -r ./*.html css js img data _site/
           cp robots.txt sitemap.xml manifest.webmanifest _site/
           if [ -f CNAME ]; then cp CNAME _site/; fi
+          if [ -f .nojekyll ]; then cp .nojekyll _site/; fi
           rm -f _site/data/catalogo.json _site/data/postados.json
 
       - uses: actions/configure-pages@v5

@@ -159,7 +159,10 @@ Para o robô divulgar sozinho as melhores promoções do site no seu canal:
 2. Nos *Secrets* do GitHub (item A), crie:
    * `ML_CLIENT_ID` → seu App ID
    * `ML_CLIENT_SECRET` → sua Secret Key
-3. Ao cadastrar uma oferta do Mercado Livre no painel, preencha o campo **ID do anúncio** (ex.: `MLB1234567890`) e marque **"Deixar a automação atualizar o preço"**. O robô atualizará o preço, registrará o menor preço histórico e ocultará o livro se o estoque acabar.
+3. Ao cadastrar uma oferta do Mercado Livre no painel, marque **"Deixar a automação atualizar o preço"** e informe de onde o robô deve ler o preço:
+   * **Melhor opção:** o código do **catálogo** do livro. Abra a página do livro no Mercado Livre; se o endereço tiver `/p/MLB12345678`, copie esse `MLB12345678` para o campo **ID no Mercado Livre** (ou use esse endereço como link da oferta).
+   * O código de um anúncio avulso (`MLB-1234567890` no endereço) também é aceito, mas a API do Mercado Livre costuma recusar a consulta de anúncios de outros vendedores. Se isso acontecer, o registro da automação (aba *Actions*) avisa e o preço desse livro precisa ser conferido à mão.
+   * O robô atualiza o preço, registra o menor preço histórico e oculta o livro se não houver mais anúncios ativos.
 
 ### D) Como proceder com preços da Amazon (importante para não ser banido)
 * A Amazon encerrou a antiga PA-API 5.0 e **proíbe terminantemente o uso de *scraping*** (robôs raspando páginas da loja). Usar *scrapers* na Amazon leva ao encerramento da conta de Associado e perda das comissões.

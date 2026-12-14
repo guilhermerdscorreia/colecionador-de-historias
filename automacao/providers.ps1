@@ -30,19 +30,90 @@ function Get-MlToken {
     return $script:MlToken
 }
 
+# Faz um GET na API do Mercado Livre. Devolve @{ Status = <código HTTP>; Dados = <resposta> } sem lançar erro em 403/404.
+function Invoke-MlGet([string]$caminho, [string]$token) {
+    try {
+        $r = Invoke-RestMethod -Uri ('https://api.mercadolibre.com' + $caminho) `
+            -Headers @{ Authorization = ('Bearer ' + $token) } -TimeoutSec 30
+        return @{ Status = 200; Dados = $r }
+    } catch {
+        $code = 0
+        try { $code = [int]$_.Exception.Response.StatusCode } catch { }
+        if ($code -eq 401 -or $code -eq 403 -or $code -eq 404) { return @{ Status = $code; Dados = $null } }
+        throw
+    }
+}
+
+# Descobre os IDs a partir do campo "ID do anúncio" e do link da oferta.
+#  - Anúncio (item): MLB1234567890, MLB-1234567890 ou link produto.mercadolivre.com.br/MLB-1234567890-...
+#  - Produto de catálogo: link www.mercadolivre.com.br/.../p/MLB12345678 (o anúncio escolhido vem em ?item_id= ou ?wid=)
+function Get-MlIds($o) {
+    $ids = @{ Item = ''; Produto = '' }
+    $campo = ([string](Get-Prop $o 'idLoja' '')).Trim().ToUpper() -replace '[\s-]', ''
+    $link = [string](Get-Prop $o 'link' '')
+    if ($link -match '/p/(MLB\d+)') { $ids.Produto = $Matches[1].ToUpper() }
+    if ($link -match '[?&](?:item_id|wid)=(MLB-?\d+)') { $ids.Item = ($Matches[1].ToUpper() -replace '-', '') }
+    elseif (-not $ids.Produto -and $link -match '/(MLB-?\d{6,})') { $ids.Item = ($Matches[1].ToUpper() -replace '-', '') }
+    if ($campo -match '^MLB\d+$') {
+        if ($link -match '/p/' + $campo) { $ids.Produto = $campo } else { $ids.Item = $campo }
+    }
+    return $ids
+}
+
+function ConvertTo-PrecoMl($preco, $original, [bool]$disponivel) {
+    return [pscustomobject]@{
+        Preco      = [double]$preco
+        PrecoCapa  = $(if ($null -ne $original) { [double]$original } else { 0 })
+        Disponivel = $disponivel
+    }
+}
+
+# Preço pelo catálogo: /products/{id}/items lista os anúncios ativos do produto, com preço.
+# Usa o anúncio indicado (se houver e estiver na lista); senão, o menor preço.
+function Get-PrecoMlCatalogo([string]$produto, [string]$item, [string]$token, [string]$titulo) {
+    $r = Invoke-MlGet ('/products/' + $produto + '/items') $token
+    if ($r.Status -eq 404) {
+        # produto sem nenhum anúncio ativo
+        Write-Log "  Mercado Livre: '$titulo' sem anúncios ativos no catálogo ($produto)."
+        return (ConvertTo-PrecoMl 0 $null $false)
+    }
+    if ($r.Status -ne 200) { Write-Log "  Mercado Livre: acesso negado ao catálogo $produto (HTTP $($r.Status))."; return $null }
+    $lista = @(@(Get-Prop $r.Dados 'results' @()) | Where-Object { $null -ne $_ -and [double](Get-Prop $_ 'price' 0) -gt 0 })
+    if ($lista.Count -eq 0) { return (ConvertTo-PrecoMl 0 $null $false) }
+    $escolhido = $null
+    if ($item) { $escolhido = $lista | Where-Object { [string](Get-Prop $_ 'item_id' (Get-Prop $_ 'id' '')) -eq $item } | Select-Object -First 1 }
+    if (-not $escolhido) { $escolhido = $lista | Sort-Object { [double]$_.price } | Select-Object -First 1 }
+    return (ConvertTo-PrecoMl $escolhido.price (Get-Prop $escolhido 'original_price' $null) $true)
+}
+
 function Get-PrecoMercadoLivre($o) {
-    $id = [string](Get-Prop $o 'idLoja' '')
-    if (-not $id) { Write-Log "  Mercado Livre: '$($o.titulo)' sem idLoja (ID do anúncio). Ignorado."; return $null }
+    $ids = Get-MlIds $o
+    if (-not $ids.Item -and -not $ids.Produto) {
+        Write-Log "  Mercado Livre: '$($o.titulo)' sem ID do anúncio nem link de catálogo (/p/MLB...). Ignorado."
+        return $null
+    }
     $token = Get-MlToken
     if (-not $token) { Write-Log '  Mercado Livre: ML_CLIENT_ID/ML_CLIENT_SECRET não configurados. Ignorado.'; return $null }
-    $r = Invoke-RestMethod -Uri ('https://api.mercadolibre.com/items/' + $id) `
-        -Headers @{ Authorization = ('Bearer ' + $token) } -TimeoutSec 30
-    if (-not $r.price) { return $null }
-    return [pscustomobject]@{
-        Preco      = [double]$r.price
-        PrecoCapa  = [double](Get-Prop $r 'original_price' 0)
-        Disponivel = (($r.status -eq 'active') -and ([int](Get-Prop $r 'available_quantity' 0) -gt 0))
+
+    # 1) Link de catálogo: é o caminho que a API libera para anúncios de outros vendedores.
+    if ($ids.Produto) { return (Get-PrecoMlCatalogo $ids.Produto $ids.Item $token $o.titulo) }
+
+    # 2) Anúncio avulso: /items/{id}. A API costuma recusar (403) anúncios de outros vendedores.
+    $r = Invoke-MlGet ('/items/' + $ids.Item) $token
+    if ($r.Status -eq 200 -and $r.Dados.price) {
+        $disp = (($r.Dados.status -eq 'active') -and ([int](Get-Prop $r.Dados 'available_quantity' 1) -gt 0))
+        return (ConvertTo-PrecoMl $r.Dados.price (Get-Prop $r.Dados 'original_price' $null) $disp)
     }
+
+    # 3) O valor do campo pode ser, na verdade, um ID de produto de catálogo.
+    $c = Invoke-MlGet ('/products/' + $ids.Item) $token
+    if ($c.Status -eq 200) { return (Get-PrecoMlCatalogo $ids.Item '' $token $o.titulo) }
+
+    # anúncio que não existe mais (e não é catálogo): livro indisponível
+    if ($r.Status -eq 404) { return (ConvertTo-PrecoMl 0 $null $false) }
+
+    Write-Log ("  Mercado Livre: a API recusou o anúncio {0} de '{1}' (HTTP {2}). Use o link da página de catálogo do livro (endereço com /p/MLB...)." -f $ids.Item, $o.titulo, $r.Status)
+    return $null
 }
 
 # --- AMAZON ---

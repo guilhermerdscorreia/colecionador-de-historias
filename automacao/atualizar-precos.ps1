@@ -22,7 +22,8 @@ foreach ($o in $ofertas) {
     try { $r = Get-PrecoOferta $o }
     catch { Write-Log ("  Falha ao consultar '{0}': {1}" -f $o.titulo, $_.Exception.Message); $falhas++ }
 
-    if ($null -ne $r -and $r.Preco -gt 0) {
+    # Preço válido, ou a loja informou que o livro está indisponível (nesse caso o preço vem zerado)
+    if ($null -ne $r -and ($r.Preco -gt 0 -or -not $r.Disponivel)) {
         $anterior = [double]$o.precoAtual
         if (-not $r.Disponivel) {
             if (-not [bool](Get-Prop $o 'expirado' $false)) { $expiradas++ }

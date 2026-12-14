@@ -1,7 +1,7 @@
 name: Atualizar ofertas
 
 # A cada 6 horas: atualiza preços, gera o sitemap e posta as melhores ofertas no Telegram.
-# Se algo mudou, grava no repositório e republica o site. Também pode ser disparado à mão (aba Actions > Run workflow).
+# Se algo mudou, grava no repositório e chama o workflow "Publicar site" para pôr a versão nova no ar. Também pode ser disparado à mão (aba Actions > Run workflow).
 on:
   schedule:
     - cron: '17 */6 * * *'
@@ -51,3 +51,8 @@ jobs:
             echo "mudou=true" >> "$GITHUB_OUTPUT"
           fi
 
+  # Commits feitos pelo próprio robô não disparam outros workflows, por isso a publicação é chamada aqui.
+  publicar:
+    needs: atualizar
+    if: needs.atualizar.outputs.mudou == 'true'
+    uses: ./.github/workflows/publicar.yml
