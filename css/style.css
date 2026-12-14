@@ -252,11 +252,13 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.2; }
 .btn-tinta:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--vinho); }
 .hero-banner { position: relative; overflow: hidden; border-bottom: 3px solid #111; background: #FAF3E0; }
 /* texto e ilustração no mesmo contêiner (.wrap: até 1180px, centralizado) */
-.hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: stretch; min-height: 500px; }
-.hero-copy { max-width: 520px; align-self: center; padding: 44px 0; position: relative; z-index: 1; }
+.hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-areas: "topo topo" "corpo arte"; column-gap: 24px; }
+/* título numa faixa de ponta a ponta do contêiner, em uma linha */
+.hero-topo { grid-area: topo; padding-top: 36px; position: relative; z-index: 1; }
+.hero-corpo { grid-area: corpo; align-self: start; padding: 30px 0 40px; position: relative; z-index: 1; }
 /* a imagem tem papel liso à esquerda e os personagens à direita: mostra a parte dos personagens,
    alinhada à direita e ao chão da faixa, com a borda esquerda esmaecendo no fundo */
-.hero-arte { position: relative; min-height: 420px; overflow: hidden;
+.hero-arte { grid-area: arte; position: relative; min-height: 380px; overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 60px); mask-image: linear-gradient(90deg, transparent 0, #000 60px); }
 /* altura inteira da faixa, encostada à direita da coluna (mesma borda do card da oferta do dia).
    A parte esquerda da imagem é só papel com textura e some aos poucos; a borda direita também esmaece,
@@ -267,9 +269,9 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.2; }
 .hero-kicker { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
 .chip-ink { background: #111; color: #fff; font-weight: 700; font-size: .78rem; padding: 5px 10px; letter-spacing: .06em; }
 .chip-paper { background: #fff; border: 1.5px solid #111; font-weight: 600; font-size: .82rem; padding: 4px 10px; }
-.hero-copy h1 { font-weight: 900; font-size: clamp(2.3rem, 5.4vw, 4rem); line-height: 1.03; color: #111; margin: 0 0 12px; }
-.hero-copy h1 .boom { color: var(--vinho); }
-.hero-text { font-size: 1.08rem; margin: 0 0 20px; color: #3b3a35; max-width: 440px; }
+.hero-titulo { display: inline-block; white-space: nowrap; font-weight: 900; font-size: 4.2rem; line-height: 1.05; color: #111; margin: 0; }
+.hero-titulo .boom { color: var(--vinho); white-space: nowrap; }
+.hero-text { font-size: 1.15rem; margin: 0 0 20px; color: #3b3a35; max-width: 520px; }
 .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
 .hero-busca { max-width: 480px; margin: 0; border: 2px solid #111; box-shadow: 4px 4px 0 #111; border-radius: 6px; }
 
@@ -353,8 +355,10 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.2; }
 
 .spot-oferta.spot-vazio { grid-template-columns: 1fr; }
 @media (max-width: 900px) {
-  .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
-  .hero-copy { max-width: none; padding: 34px 0 10px; }
+  .hero-inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "topo" "corpo" "arte"; gap: 0; }
+  .hero-topo { padding-top: 30px; }
+  .hero-titulo { display: block; white-space: normal; font-size: clamp(2.3rem, 7vw, 3.4rem); }
+  .hero-corpo { padding: 14px 0 10px; }
   .hero-arte { min-height: 0; height: clamp(240px, 56vw, 460px); margin-inline: -20px; }
   .hero-arte { -webkit-mask-image: none; mask-image: none; }
   .hero-img { left: 0; width: 100%; object-fit: cover; object-position: right bottom; -webkit-mask-image: none; mask-image: none; }

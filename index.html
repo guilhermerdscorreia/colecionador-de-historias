@@ -25,9 +25,11 @@
 
   <section class="hero-banner" aria-label="Destaque">
     <div class="wrap hero-inner">
-      <div class="hero-copy">
+      <div class="hero-topo">
         <span class="hero-kicker"><span class="chip-ink">CAP. 1</span><span class="chip-paper">Curadoria de ofertas de livros</span></span>
-        <h1>Boas histórias,<br><span class="boom">a preço de sebo.</span></h1>
+        <h1 class="hero-titulo">Boas histórias, <span class="boom">a preço de sebo.</span></h1>
+      </div>
+      <div class="hero-corpo">
         <p class="hero-text">Os melhores descontos em livros de todos os gêneros, garimpados a dedo.</p>
         <div class="cta-row">
           <a class="btn btn-verde btn-lg" href="#ofertas">Ver ofertas de hoje</a>
@@ -44,6 +46,23 @@
       </div>
     </div>
   </section>
+  <script>
+    /* título em uma linha só, do tamanho exato da largura do contêiner (em telas maiores) */
+    (function () {
+      var h = document.querySelector('.hero-titulo');
+      if (!h) return;
+      function ajustar() {
+        if (window.innerWidth <= 900) { h.style.fontSize = ''; return; }
+        h.style.fontSize = '100px';
+        var disponivel = h.parentElement.clientWidth;
+        var largura = h.getBoundingClientRect().width;
+        if (largura > 0) h.style.fontSize = Math.min(100 * disponivel / largura * 0.99, 92) + 'px';
+      }
+      ajustar();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustar);
+      window.addEventListener('resize', ajustar);
+    })();
+  </script>
 
   <main class="wrap">
     <div class="aviso-demo" id="aviso-vazio" hidden>
