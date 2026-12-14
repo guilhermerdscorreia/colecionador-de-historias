@@ -343,9 +343,6 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.2; }
 .card-colecao .btn-perigo { margin-top: 8px; align-self: flex-start; }
 
 .spot-oferta.spot-vazio { grid-template-columns: 1fr; }
-@media (max-width: 1180px) {
-  .hero-scrim { background: linear-gradient(90deg, rgba(250, 243, 224, .97) 0%, rgba(250, 243, 224, .9) 42%, rgba(250, 243, 224, 0) 64%); }
-}
 @media (max-width: 900px) {
   .spot-row { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .spot-mascote { min-height: 0; aspect-ratio: 4 / 3; max-width: 560px; }
@@ -394,8 +391,10 @@ a.chip { text-decoration: none; display: inline-block; }
 #chips-series { margin: 0 0 8px; }
 #series .secao { scroll-margin-top: 90px; }
 
-/* Telas largas: a ilustração não encosta no texto, então mostra a imagem sem o degradê por cima */
-@media (min-width: 1500px) {
-  .hero-scrim { display: none; }
+/* Computador: a ilustração fica inteira à direita do texto, sem degradê por cima */
+@media (min-width: 901px) {
   .hero-banner { background: #F5F2E8; }
+  .hero-scrim { display: none; }
+  .hero-img { left: calc(max(20px, (100% - 1180px) / 2) + 540px); right: 0; width: auto; height: 100%; width: calc(100% - max(20px, (100% - 1180px) / 2) - 540px);
+    max-width: none; object-fit: contain; object-position: right center; }
 }
