@@ -23,6 +23,7 @@
       '<p class="card-autor">' + esc(o.autor) + '</p>' +
       '<div class="preco-linha"><strong class="preco">' + C.brl(o.precoAtual) + '</strong>' +
       (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + C.brl(o.precoCapa) + '</s>' : '') + '</div>' +
+      (o.aviso ? '<p class="aviso-oferta">⚠ ' + esc(o.aviso) + '</p>' : '') +
       '<p class="card-meta"><span class="loja loja-' + C.slugLoja(o.loja) + '">' + esc(o.loja) + '</span>' +
       '<span>' + esc(C.quando(o.atualizadoEm)) + '</span></p>' +
       '<div class="card-acoes"><a class="btn btn-verde" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener">Ver oferta ↗</a>' +

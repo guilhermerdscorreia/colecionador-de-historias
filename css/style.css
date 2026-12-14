@@ -430,3 +430,7 @@ a.chip { text-decoration: none; display: inline-block; }
   .ao-vivo-topo { font-size: .68rem; padding: 3px 9px 3px 8px; gap: 5px; margin-left: 0; }
   .mob-colecao { display: none; }   /* "Minha coleção" continua no menu */
 }
+
+/* aviso da oferta (ex.: "Entrega após o Natal") */
+.aviso-oferta { display: inline-block; margin: 4px 0 6px; padding: 4px 9px; background: #FFF4D6; border: 1px solid #E8C14A; color: #6B4A00; border-radius: 6px; font-size: .76rem; font-weight: 600; line-height: 1.3; }
+.aviso-escuro { background: rgba(246, 211, 45, .14); border-color: rgba(246, 211, 45, .6); color: #F6D32D; font-size: .82rem; margin: 2px 0 12px; }

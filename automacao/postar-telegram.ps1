@@ -48,6 +48,8 @@ function Format-Mensagem($o, $d, $cfg) {
     } else {
         $linhas += ('Por <b>{0}</b>' -f (Format-Brl $o.precoAtual))
     }
+    $aviso = [string](Get-Prop $o 'aviso' '')
+    if ($aviso) { $linhas += ([char]::ConvertFromUtf32(0x26A0) + ' ' + (& $e $aviso)) }
     $linhas += ('Loja: ' + (& $e $o.loja))
     $link = Get-LinkFinal $o $cfg
     $linhas += ([char]::ConvertFromUtf32(0x1F449) + ' <a href="' + (& $e $link) + '">Ver oferta</a>')

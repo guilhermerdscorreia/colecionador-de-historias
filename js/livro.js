@@ -65,6 +65,7 @@
       (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + C.brl(o.precoCapa) + '</s>' : '') +
       (p > 0 ? '<span class="desc">-' + p + '%</span>' : '') + '</div>' +
       menorBadge +
+      (o.aviso ? '<p class="aviso-oferta">⚠ ' + esc(o.aviso) + '</p>' : '') +
       '<p class="card-meta" style="margin-top:6px"><span class="loja loja-' + C.slugLoja(o.loja) + '">' + esc(o.loja) + '</span>' +
       '<span>' + esc(C.quando(o.atualizadoEm)) + '</span></p>' +
       '<a class="btn ' + (o.preVenda ? 'btn-vinho' : 'btn-verde') + '" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener">' +

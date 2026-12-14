@@ -106,6 +106,7 @@
       if (velha) badges.push('<span class="badge alerta">preço antigo</span>');
       if (o.preVenda) badges.push('<span class="badge">pré-venda ' + esc(C.dataBR(o.preVenda)) + '</span>');
       if (o.destaque) badges.push('<span class="badge">destaque</span>');
+      if (o.aviso) badges.push('<span class="badge alerta" title="Aviso mostrado no site">⚠ ' + esc(o.aviso) + '</span>');
       if (o.serie) badges.push('<span class="badge" title="Série">' + esc(o.serie) + '</span>');
       if (!o.capaUrl) badges.push(o.capaPequena
         ? '<span class="badge alerta" title="A capa encontrada era pequena demais e ficaria borrada. O site mostra a capa gerada até aparecer uma melhor.">capa recusada (baixa resolução)</span>'
@@ -306,6 +307,7 @@
     $('f-link').value = o.link || '';
     $('f-capa').value = o.capaUrl || '';
     $('f-prevenda').value = o.preVenda || '';
+    $('f-aviso').value = o.aviso || '';
     $('f-destaque').checked = !!o.destaque;
     $('f-monitorar').checked = !!o.monitorar;
     $('form-titulo').textContent = 'Editar oferta';
@@ -349,6 +351,7 @@
         ? new Date().toISOString() : existente.atualizadoEm,
       destaque: $('f-destaque').checked,
       preVenda: $('f-prevenda').value,
+      aviso: $('f-aviso').value.trim(),
       monitorar: $('f-monitorar').checked
     };
     if (!existente && isbn && ofertas.some(function (x) { return x.isbn === isbn && x.loja === loja; })) {

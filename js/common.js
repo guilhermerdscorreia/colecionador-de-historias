@@ -308,6 +308,7 @@
     } else {
       linhas.push('Por ' + brl(o.precoAtual));
     }
+    if (o.aviso) linhas.push('⚠️ ' + o.aviso);
     linhas.push('Loja: ' + o.loja);
     linhas.push('👉 ' + linkFinal(o));
     linhas.push('');
