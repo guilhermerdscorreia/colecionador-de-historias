@@ -260,12 +260,13 @@
     "menorPreco": 11.43,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://books.google.com/books/content?id=Pg3U0AEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+    "capaUrl": "https://books.google.com/books/content?id=Pg3U0AEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-14T23:22:18.511Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxngv6uhzm5",
