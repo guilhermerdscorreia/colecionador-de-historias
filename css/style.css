@@ -250,9 +250,9 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.2; }
 .btn-lg { padding: 14px 22px; font-size: 1rem; }
 .btn-tinta { background: #111; color: #fff; box-shadow: 4px 4px 0 var(--vinho); }
 .btn-tinta:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--vinho); }
-.hero-banner { position: relative; overflow: hidden; border-bottom: 3px solid #111; background: #F4EBD7; min-height: 440px; display: flex; align-items: center; }
-.hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
-.hero-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(247, 240, 225, .97) 0, rgba(247, 240, 225, .9) 32%, rgba(247, 240, 225, 0) 56%); }
+.hero-banner { position: relative; overflow: hidden; border-bottom: 3px solid #111; background: #FAF3E0; min-height: 500px; display: flex; align-items: center; }
+.hero-img { position: absolute; top: 0; right: 0; bottom: 0; left: auto; height: 100%; width: auto; max-width: none; }
+.hero-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, #FAF3E0 0%, #FAF3E0 calc(100% - 880px), rgba(250, 243, 224, .85) calc(100% - 640px), rgba(250, 243, 224, 0) calc(100% - 520px)); }
 .hero-inner { position: relative; z-index: 1; padding: 44px 0; }
 .hero-copy { max-width: 520px; }
 .hero-kicker { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -267,8 +267,8 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.2; }
 /* ---------- oferta do dia + mascote ---------- */
 .spot { padding: 34px 0 6px; }
 .spot-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 34px; align-items: stretch; }
-.spot-mascote { position: relative; border: 3px solid #111; background: #fff; overflow: hidden; box-shadow: 6px 6px 0 #111; min-height: 300px; }
-.spot-mascote img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.spot-mascote { position: relative; border: 3px solid #111; background: #fff; overflow: hidden; box-shadow: 6px 6px 0 #111; min-height: 310px; aspect-ratio: 4 / 3; }
+.spot-mascote img { width: 100%; height: 100%; object-fit: contain; background: #fff; position: absolute; inset: 0; }
 .balao { position: absolute; top: 14px; right: 14px; max-width: 62%; background: #fff; border: 3px solid #111; border-radius: 22px 22px 22px 4px; padding: 8px 16px; text-align: center; transform: rotate(-2deg); box-shadow: 3px 3px 0 rgba(0, 0, 0, .25); }
 .balao small { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .1em; color: #111; }
 .balao strong { font-family: var(--serif); font-weight: 900; font-size: 1.2rem; color: var(--vinho); line-height: 1.1; }
@@ -341,14 +341,18 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.2; }
 .oferta-mini b { color: var(--vinho); }
 .card-colecao .btn-perigo { margin-top: 8px; align-self: flex-start; }
 
+.spot-oferta.spot-vazio { grid-template-columns: 1fr; }
+@media (max-width: 1180px) {
+  .hero-scrim { background: linear-gradient(90deg, rgba(250, 243, 224, .97) 0%, rgba(250, 243, 224, .9) 42%, rgba(250, 243, 224, 0) 64%); }
+}
 @media (max-width: 900px) {
   .spot-row { grid-template-columns: 1fr; gap: 26px; }
-  .spot-mascote { min-height: 260px; }
+  .spot-mascote { min-height: 260px; max-width: 520px; width: 100%; }
 }
 @media (max-width: 760px) {
   .hero-banner { min-height: 600px; align-items: flex-start; }
-  .hero-img { object-position: 78% bottom; }
-  .hero-scrim { background: linear-gradient(180deg, rgba(247, 240, 225, .97) 0, rgba(247, 240, 225, .92) 52%, rgba(247, 240, 225, .15) 100%); }
+  .hero-img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 78% bottom; }
+  .hero-scrim { background: linear-gradient(180deg, rgba(250, 243, 224, .97) 0, rgba(250, 243, 224, .92) 52%, rgba(250, 243, 224, .15) 100%); }
   .spot-oferta { grid-template-columns: 1fr; padding: 24px; justify-items: start; }
   .spot-capa { width: 150px; }
   .estrela { right: -34px; }

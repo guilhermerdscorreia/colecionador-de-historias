@@ -150,28 +150,52 @@
   });
 
   function renderSpotlight() {
-    var candidatos = todas.filter(function (o) { return !o.preVenda && C.pct(o) > 0; });
     var sec = document.getElementById('spotlight');
-    if (!candidatos.length) { sec.hidden = true; return; }
+    var elOferta = document.getElementById('spot-oferta');
+    var elBalao = document.getElementById('spot-balao');
+    sec.hidden = false;
+
+    var candidatos = todas.filter(function (o) { return !o.preVenda; });
+    if (!candidatos.length) candidatos = todas.slice();
+
+    if (!candidatos.length) {
+      elOferta.className = 'spot-oferta spot-vazio';
+      if (elBalao) elBalao.innerHTML = '<small>TÔ DE OLHO!</small><strong>Garimpando descontos!!</strong>';
+      elOferta.innerHTML =
+        '<div class="spot-info">' +
+        '<div class="spot-kicker"><span class="spot-badge">OFERTA DO DIA</span><span class="spot-when">atualizado diariamente</span></div>' +
+        '<h2 class="spot-titulo" style="margin-top:12px">Garimpando as melhores promoções de hoje</h2>' +
+        '<p class="spot-autor" style="margin-top:8px">As próximas ofertas de livros verificadas entram aqui em instantes. Entre nos nossos canais para receber o aviso na hora!</p>' +
+        '<div class="spot-acoes" style="margin-top:18px">' +
+        '<a class="spot-cta" href="#canais">Entrar nos canais ↓</a>' +
+        (C.IS_LOCAL ? '<a class="btn btn-claro" style="color:#fff;border-color:#666" href="admin.html">Cadastrar ofertas no painel →</a>' : '') +
+        '</div></div>';
+      return;
+    }
+
+    elOferta.className = 'spot-oferta';
+    if (elBalao) elBalao.innerHTML = '<small>ACHEI!</small><strong>Tá barato demais!!</strong>';
     candidatos.sort(function (a, b) {
       return (b.destaque ? 1 : 0) - (a.destaque ? 1 : 0) || C.pct(b) - C.pct(a);
     });
     var o = candidatos[0];
     var p = C.pct(o);
     var href = 'livro.html?id=' + encodeURIComponent(o.id);
-    sec.hidden = false;
-    document.getElementById('spot-oferta').innerHTML =
-      '<a class="spot-capa" href="' + esc(href) + '" aria-label="Ver detalhes de ' + esc(o.titulo) + '">' + C.capaHTML(o) +
-      '<svg class="estrela" viewBox="-4 -4 108 108" role="img" aria-label="' + p + ' por cento de desconto">' +
-      '<polygon points="98.1,50.0 88.4,57.6 93.8,68.2 81.9,71.3 85.1,85.1 70.8,81.2 68.8,95.5 57.1,85.6 50.0,96.8 42.8,86.2 30.9,96.1 29.0,81.4 16.0,84.0 18.1,71.3 4.9,68.7 13.5,57.3 -0.4,50.0 12.0,42.4 5.9,31.7 18.2,28.7 15.3,15.3 28.1,17.2 30.8,3.7 42.7,13.5 50.0,-1.4 57.1,14.2 68.6,5.1 71.7,17.6 83.4,16.6 81.6,28.9 93.2,32.1 87.9,42.5" fill="#F6D32D"/>' +
-      '<text x="50" y="57" text-anchor="middle" font-family="Playfair Display, serif" font-weight="900" font-size="22" fill="#111" transform="rotate(14 50 50)">-' + p + '%</text></svg></a>' +
+    var estrela = p > 0
+      ? '<svg class="estrela" viewBox="-4 -4 108 108" role="img" aria-label="' + p + ' por cento de desconto">' +
+        '<polygon points="98.1,50.0 88.4,57.6 93.8,68.2 81.9,71.3 85.1,85.1 70.8,81.2 68.8,95.5 57.1,85.6 50.0,96.8 42.8,86.2 30.9,96.1 29.0,81.4 16.0,84.0 18.1,71.3 4.9,68.7 13.5,57.3 -0.4,50.0 12.0,42.4 5.9,31.7 18.2,28.7 15.3,15.3 28.1,17.2 30.8,3.7 42.7,13.5 50.0,-1.4 57.1,14.2 68.6,5.1 71.7,17.6 83.4,16.6 81.6,28.9 93.2,32.1 87.9,42.5" fill="#F6D32D"/>' +
+        '<text x="50" y="57" text-anchor="middle" font-family="Playfair Display, serif" font-weight="900" font-size="22" fill="#111" transform="rotate(14 50 50)">-' + p + '%</text></svg>'
+      : '';
+    var precoAntigo = o.precoCapa > o.precoAtual ? '<span>de <s>' + C.brl(o.precoCapa) + '</s></span>' : '';
+    elOferta.innerHTML =
+      '<a class="spot-capa" href="' + esc(href) + '" aria-label="Ver detalhes de ' + esc(o.titulo) + '">' + C.capaHTML(o) + estrela + '</a>' +
       '<div class="spot-info">' +
-      '<div class="spot-kicker"><span class="spot-badge">OFERTA DO DIA</span><span class="spot-when">' + esc(C.quando(o.atualizadoEm)) + '</span></div>' +
+      '<div class="spot-kicker"><span class="spot-badge">' + (o.preVenda ? 'PRÉ-VENDA EM DESTAQUE' : 'OFERTA DO DIA') + '</span><span class="spot-when">' + esc(C.quando(o.atualizadoEm)) + '</span></div>' +
       '<span class="spot-meta">' + esc(o.editora || o.autor) + ' · ' + esc(o.loja) + '</span>' +
       '<h2 class="spot-titulo"><a href="' + esc(href) + '">' + esc(o.titulo) + '</a></h2>' +
       '<p class="spot-autor">' + esc(o.autor) + '</p>' +
-      '<div class="spot-preco"><strong>' + C.brl(o.precoAtual) + '</strong><span>de <s>' + C.brl(o.precoCapa) + '</s></span></div>' +
-      '<div class="spot-acoes"><a class="spot-cta" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener">Ver na ' + esc(o.loja) + ' ↗</a>' +
+      '<div class="spot-preco"><strong>' + C.brl(o.precoAtual) + '</strong>' + precoAntigo + '</div>' +
+      '<div class="spot-acoes"><a class="spot-cta" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener">' + (o.preVenda ? 'Garantir na ' : 'Ver na ') + esc(o.loja) + ' ↗</a>' +
       C.botaoColecaoHTML(o, true) + '</div></div>';
   }
 
