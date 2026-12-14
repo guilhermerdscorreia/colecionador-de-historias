@@ -388,3 +388,8 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.2; }
 .passos li { counter-increment: p; position: relative; padding: 4px 0 4px 34px; font-size: .92rem; }
 .passos li::before { content: counter(p); position: absolute; left: 0; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--verde); color: #fff; font-weight: 700; font-size: .8rem; display: grid; place-items: center; }
 .menor-preco-tag { display: inline-block; margin: 6px 0 0; background: #E1F0E7; color: var(--verde-esc); font-size: .76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+
+/* Página de séries */
+a.chip { text-decoration: none; display: inline-block; }
+#chips-series { margin: 0 0 8px; }
+#series .secao { scroll-margin-top: 90px; }

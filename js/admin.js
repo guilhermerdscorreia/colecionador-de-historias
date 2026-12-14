@@ -80,6 +80,7 @@
 
   /* ---------- lista ---------- */
   function renderLista() {
+    atualizarListaSeries();
     $('total').textContent = '(' + ofertas.length + ')';
     var ord = ofertas.slice().sort(function (a, b) { return new Date(b.atualizadoEm) - new Date(a.atualizadoEm); });
     $('tbody').innerHTML = ord.length ? ord.map(function (o) {
@@ -92,6 +93,7 @@
       if (velha) badges.push('<span class="badge alerta">preço antigo</span>');
       if (o.preVenda) badges.push('<span class="badge">pré-venda ' + esc(C.dataBR(o.preVenda)) + '</span>');
       if (o.destaque) badges.push('<span class="badge">destaque</span>');
+      if (o.serie) badges.push('<span class="badge" title="Série">' + esc(o.serie) + '</span>');
       if (!o.capaUrl) badges.push('<span class="badge alerta">sem capa</span>');
       else if (o.capaAproximada) badges.push('<span class="badge alerta" title="Capa encontrada pelo título: pode ser de outra edição. Confira e, se precisar, troque a URL da capa.">capa de outra edição?</span>');
       if (!badges.length) badges.push('<span class="badge ok">ok</span>');
@@ -216,6 +218,11 @@
   $('f-genero').innerHTML = '<option value="">— escolha —</option>' +
     C.GENEROS.map(function (g) { return '<option>' + esc(g) + '</option>'; }).join('');
 
+  function atualizarListaSeries() {
+    var nomes = {};
+    ofertas.forEach(function (o) { if (o.serie) nomes[o.serie] = 1; });
+    $('lista-series').innerHTML = Object.keys(nomes).sort().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('');
+  }
   function limparForm() {
     $('form-oferta').reset();
     $('f-id').value = '';
@@ -231,6 +238,7 @@
     $('f-autor').value = o.autor;
     $('f-editora').value = o.editora || '';
     $('f-genero').value = o.genero;
+    $('f-serie').value = o.serie || '';
     $('f-loja').value = o.loja;
     $('f-capa-preco').value = o.precoCapa || '';
     $('f-preco').value = o.precoAtual;
@@ -266,6 +274,7 @@
       autor: $('f-autor').value.trim(),
       editora: $('f-editora').value.trim(),
       genero: $('f-genero').value,
+      serie: $('f-serie').value.trim(),
       isbn: isbn,
       asin: asin,
       idLoja: $('f-idloja').value.trim(),

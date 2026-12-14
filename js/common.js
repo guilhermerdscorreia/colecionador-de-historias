@@ -365,8 +365,8 @@
       '<a class="logo" href="index.html" aria-label="Colecionador de Histórias — página inicial">' + LOGO_SVG +
       '<span class="logo-txt">Colecionador<br>de Histórias</span></a>' +
       '<nav class="nav" aria-label="Principal">' +
-      '<a href="index.html#destaques">Ofertas do dia</a>' +
-      '<a href="index.html#ofertas">Todas as ofertas</a>' +
+      '<a href="index.html#ofertas">Ofertas</a>' +
+      '<a href="series.html">Séries</a>' +
       '<a href="index.html#lancamentos">Lançamentos</a>' +
       '<a href="colecao.html">Minha coleção <span class="nav-badge" data-colecao-count hidden></span></a>' +
       '<a href="guias.html">Guias</a>' +
@@ -378,8 +378,8 @@
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">' +
       '<path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>' +
       '<nav class="menu-mob-painel" aria-label="Menu">' +
-      '<a href="index.html#destaques">Ofertas do dia</a>' +
-      '<a href="index.html#ofertas">Todas as ofertas</a>' +
+      '<a href="index.html#ofertas">Ofertas</a>' +
+      '<a href="series.html">Séries</a>' +
       '<a href="index.html#lancamentos">Lançamentos</a>' +
       '<a href="colecao.html">Minha coleção</a>' +
       '<a href="guias.html">Guias</a>' +
@@ -416,7 +416,7 @@
       '<span class="logo-txt">Colecionador<br>de Histórias</span></a>' +
       '<p class="rodape-desc">Ofertas de livros de todos os gêneros, garimpadas nas maiores lojas do Brasil.</p></div>' +
       '<nav class="rodape-col" aria-label="Rodapé"><span class="rodape-h">Navegue</span>' +
-      '<a href="index.html#destaques">Ofertas do dia</a><a href="index.html#ofertas">Todas as ofertas</a>' +
+      '<a href="index.html#ofertas">Ofertas</a><a href="series.html">Séries</a>' +
       '<a href="index.html#lancamentos">Lançamentos</a><a href="colecao.html">Minha coleção</a><a href="guias.html">Guias</a>' + linkAdmin + '</nav>' +
       '<nav class="rodape-col" aria-label="Sobre"><span class="rodape-h">Sobre</span>' +
       '<a href="sobre.html">Quem somos</a><a href="transparencia.html">Transparência</a>' +

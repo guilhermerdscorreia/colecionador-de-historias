@@ -12,7 +12,7 @@ $hoje = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd', $script:Inv)
 $esc = [System.Security.SecurityElement]
 
 $paginas = @(
-    @('', 'daily', '1.0'), @('colecao.html', 'weekly', '0.8'), @('guias.html', 'weekly', '0.8'),
+    @('', 'daily', '1.0'), @('colecao.html', 'weekly', '0.8'), @('guias.html', 'weekly', '0.8'), @('series.html', 'weekly', '0.8'),
     @('guia-livro-barato.html', 'monthly', '0.7'), @('guia-onde-comprar.html', 'monthly', '0.7'), @('guia-qual-edicao.html', 'monthly', '0.7'),
     @('sobre.html', 'monthly', '0.5'), @('transparencia.html', 'monthly', '0.5'), @('privacidade.html', 'monthly', '0.5')
 )
