@@ -95,7 +95,9 @@
       if (o.preVenda) badges.push('<span class="badge">pré-venda ' + esc(C.dataBR(o.preVenda)) + '</span>');
       if (o.destaque) badges.push('<span class="badge">destaque</span>');
       if (o.serie) badges.push('<span class="badge" title="Série">' + esc(o.serie) + '</span>');
-      if (!o.capaUrl) badges.push('<span class="badge alerta">sem capa</span>');
+      if (!o.capaUrl) badges.push(o.capaPequena
+        ? '<span class="badge alerta" title="A capa encontrada era pequena demais e ficaria borrada. O site mostra a capa gerada até aparecer uma melhor.">capa recusada (baixa resolução)</span>'
+        : '<span class="badge alerta">sem capa</span>');
       else if (o.capaAproximada) badges.push('<span class="badge alerta" title="Capa encontrada pelo título: pode ser de outra edição. Confira e, se precisar, troque a URL da capa.">capa de outra edição?</span>');
       if (!badges.length) badges.push('<span class="badge ok">ok</span>');
       var mini = o.capaUrl ? '<img src="' + esc(o.capaUrl) + '" alt="" width="32" style="float:left;margin-right:8px;border-radius:3px" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
@@ -131,7 +133,47 @@
 
   /* ---------- procurar capas que faltam ---------- */
   var buscandoCapas = false;
+
+  /* capas já salvas que são pequenas demais (ficam borradas) são removidas e entram na busca de novo */
+  function verificarCapasPequenas(versao) {
+    var alvo = ofertas.filter(function (o) { return o.capaUrl && o.capaVerificada !== versao; });
+    if (!alvo.length) return Promise.resolve(0);
+    var removidas = 0;
+    var seq = Promise.resolve();
+    alvo.forEach(function (o) {
+      seq = seq.then(function () {
+        var original = o.capaUrl;
+        var grande = C.capaGrande(original);
+        var min = C.LARGURA_MIN_CAPA;
+        return C.medirImagem(grande).then(function (mg) {
+          if (mg.carregou && mg.largura >= min) return { url: grande };
+          return C.medirImagem(original).then(function (mo) {
+            if (mo.carregou && mo.largura >= min) return { url: original };
+            if (mo.carregou || mg.carregou) return { pequena: true };   // abriu, mas é pequena
+            return {};                                                 // não abriu (rede): tenta outro dia
+          });
+        }).then(function (r) {
+          if (o.capaUrl !== original) return;            // editada enquanto testava
+          if (r.url) { o.capaUrl = r.url; o.capaVerificada = versao; }
+          else if (r.pequena) { o.capaUrl = ''; o.capaAproximada = false; o.capaPequena = true; delete o.capaVerificada; delete o.capaNaoEncontrada; removidas++; }
+        });
+      });
+    });
+    return seq.then(function () { persistir(); return removidas; });
+  }
+
   function procurarCapas(automatico) {
+    if (buscandoCapas) return;
+    var versaoV = C.VERSAO_BUSCA_CAPA;
+    buscandoCapas = true;
+    verificarCapasPequenas(versaoV).then(function (n) {
+      buscandoCapas = false;
+      if (n) mostrar($('msg-lista'), n + ' capa(s) em baixa resolução removida(s). Procurando versões melhores...', 'fixo');
+      buscarCapasQueFaltam(automatico);
+    });
+  }
+
+  function buscarCapasQueFaltam(automatico) {
     var versao = C.VERSAO_BUSCA_CAPA + (localStorage.getItem(KEY_GOOGLE) ? 100 : 0);
     var semCapa = ofertas.filter(function (o) {
       if (o.capaUrl || !(o.isbn || o.titulo)) return false;
@@ -152,7 +194,7 @@
         mostrar(msg, 'Procurando capa ' + (feitos + 1) + ' de ' + semCapa.length + ': ' + o.titulo + '...', 'fixo');
         return C.buscarCapa(o.isbn, o.titulo, o.autor).then(function (c) {
           feitos++;
-          if (c.url) { o.capaUrl = c.url; o.capaAproximada = c.aproximada; delete o.capaNaoEncontrada; delete o.capaTentativaEm; achou++; if (c.aproximada) aprox++; }
+          if (c.url) { o.capaUrl = c.url; o.capaAproximada = c.aproximada; o.capaVerificada = C.VERSAO_BUSCA_CAPA; delete o.capaPequena; delete o.capaNaoEncontrada; delete o.capaTentativaEm; achou++; if (c.aproximada) aprox++; }
           else { o.capaNaoEncontrada = versao; o.capaTentativaEm = new Date().toISOString(); }   // nova tentativa em 7 dias
         });
       });

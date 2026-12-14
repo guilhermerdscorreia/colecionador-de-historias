@@ -357,7 +357,7 @@
 
   /* imagem que "carrega" mas é um pixel vazio também conta como falha */
   function capaCarregou(img) {
-    if (img.naturalWidth && img.naturalWidth < 20) capaFalhou(img);
+    if (img.naturalWidth && img.naturalWidth < LARGURA_MIN_CAPA) capaFalhou(img);   // pequena demais: tenta a próxima ou usa a capa gerada
   }
 
   function capaFalhou(img) {
@@ -762,12 +762,39 @@
     return l ? 'https://covers.openlibrary.org/b/isbn/' + l + '-L.jpg?default=false' : '';
   }
 
+  /* capa abaixo disso fica borrada no site: é recusada (o site usa a capa gerada no lugar) */
+  var LARGURA_MIN_CAPA = 250;
+
+  /* testa a versão grande da capa; se ela não existir, testa a original. Devolve a URL aprovada ou ''. */
+  function provarCapa(url) {
+    if (!url) return Promise.resolve('');
+    var g = capaGrande(url);
+    return testarImagem(g).then(function (ok) {
+      if (ok) return g;
+      if (g === url) return '';
+      return testarImagem(url).then(function (ok2) { return ok2 ? url : ''; });
+    });
+  }
+
+  /* carrega a imagem e devolve { carregou, largura } (carregou=false em erro de rede ou tempo esgotado) */
+  function medirImagem(url, ms) {
+    return new Promise(function (ok) {
+      if (!url) { ok({ carregou: false, largura: 0 }); return; }
+      var img = new Image();
+      var t = setTimeout(function () { img.onload = img.onerror = null; ok({ carregou: false, largura: 0 }); }, ms || 10000);
+      img.onload = function () { clearTimeout(t); ok({ carregou: true, largura: img.naturalWidth }); };
+      img.onerror = function () { clearTimeout(t); ok({ carregou: false, largura: 0 }); };
+      img.referrerPolicy = 'no-referrer';
+      img.src = url;
+    });
+  }
+
   function testarImagem(url, ms) {
     return new Promise(function (ok) {
       if (!url) { ok(false); return; }
       var img = new Image();
       var t = setTimeout(function () { img.onload = img.onerror = null; ok(false); }, ms || 8000);
-      img.onload = function () { clearTimeout(t); ok(img.naturalWidth > 20 && img.naturalHeight > 20); };
+      img.onload = function () { clearTimeout(t); ok(img.naturalWidth >= LARGURA_MIN_CAPA && img.naturalHeight > 20); };
       img.onerror = function () { clearTimeout(t); ok(false); };
       img.referrerPolicy = 'no-referrer';
       img.src = url;
@@ -914,11 +941,11 @@
 
   function buscarCapa(isbn, titulo, autor) {
     return capaOpenLibraryPorId(isbn).then(function (ol) {
-      return testarImagem(ol).then(function (ok) { return ok ? ol : ''; });
+      return provarCapa(ol);
     }).then(function (ol) {
       if (ol) return { url: ol, aproximada: false };
       return capaGoogleIsbn(isbn).then(function (gi) {
-        return gi ? testarImagem(gi).then(function (ok) { return ok ? gi : ''; }) : '';
+        return provarCapa(gi);
       }).then(function (gi) {
         if (gi) return { url: gi, aproximada: false };
         return buscarPorTitulo();
@@ -927,14 +954,14 @@
 
     function buscarPorTitulo() {
       return capaOpenLibraryBusca(titulo, autor).then(function (u) {
-        return u ? testarImagem(u).then(function (ok) { return ok ? u : ''; }) : '';
+        return provarCapa(u);
       }).then(function (u) {
         if (u) return u;
         return capaGoogleTitulo(titulo, autor);   // Google Books: só funciona quando a cota sem chave estiver liberada
       }).then(function (g) {
         if (g && g.indexOf('covers.openlibrary.org') !== -1) return { url: g, aproximada: true };
         if (!g) return { url: '', aproximada: false };
-        return testarImagem(g).then(function (ok2) { return { url: ok2 ? g : '', aproximada: ok2 }; });
+        return provarCapa(g).then(function (u2) { return { url: u2, aproximada: !!u2 }; });
       });
     }
   }
@@ -951,6 +978,9 @@
           return mesclarLivro(comb, gb);
         });
       });
+    }).then(function (d) {
+      if (!d || !d.capaUrl) return d;
+      return provarCapa(d.capaUrl).then(function (u) { d.capaUrl = u; return d; });   // recusa capa pequena
     }).then(function (d) {
       if (!d || d.capaUrl) return d;
       return buscarCapa(limpo, d.titulo, d.autor).then(function (c) {
@@ -993,7 +1023,11 @@
     capaCarregou: capaCarregou,
     buscarCapa: buscarCapa,
     setChaveGoogle: setChaveGoogle,
-    VERSAO_BUSCA_CAPA: 4,
+    VERSAO_BUSCA_CAPA: 5,
+    provarCapa: provarCapa,
+    capaGrande: capaGrande,
+    medirImagem: medirImagem,
+    LARGURA_MIN_CAPA: LARGURA_MIN_CAPA,
     renderHeader: renderHeader,
     renderPrateleira: renderPrateleira,
     renderFooter: renderFooter,
