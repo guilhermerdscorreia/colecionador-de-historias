@@ -131,6 +131,25 @@ function Get-PrecoAmazon($o) {
 # --- SHOPEE --- (API de afiliados exige aprovação; não implementada)
 function Get-PrecoShopee($o) { return $null }
 
+# Capa oficial do catálogo do Mercado Livre: /products/{id} traz as fotos do produto.
+# Devolve a URL (https) da primeira foto, ou '' se não houver catálogo / foto / credenciais.
+function Get-CapaMercadoLivre($o) {
+    $ids = Get-MlIds $o
+    $produto = $ids.Produto
+    if (-not $produto) { $produto = $ids.Item }   # o campo às vezes traz o código do catálogo
+    if (-not $produto) { return '' }
+    $token = Get-MlToken
+    if (-not $token) { return '' }
+    $r = Invoke-MlGet ('/products/' + $produto) $token
+    if ($r.Status -ne 200 -or -not $r.Dados) { return '' }
+    foreach ($f in @(Get-Prop $r.Dados 'pictures' @())) {
+        if ($null -eq $f) { continue }
+        $u = [string](Get-Prop $f 'secure_url' (Get-Prop $f 'url' ''))
+        if ($u) { return ($u -replace '^http:', 'https:') }
+    }
+    return ''
+}
+
 function Get-PrecoOferta($o) {
     $mock = Get-PrecoMock $o
     if ($mock) { return $mock }

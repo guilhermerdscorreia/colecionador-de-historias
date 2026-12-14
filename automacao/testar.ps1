@@ -37,6 +37,7 @@ $rotas = @{
     '/items/MLB5555555555'          = @(200, '{"id":"MLB5555555555","price":25,"status":"paused","available_quantity":0}')
     '/items/MLB21000000'            = @(404, '{"message":"not_found"}')
     '/products/MLB21000000'         = @(200, '{"id":"MLB21000000","name":"Livro"}')
+    '/products/MLB22000000'         = @(200, '{"id":"MLB22000000","name":"Livro A","pictures":[{"id":"1","url":"http://http2.mlstatic.com/D_NQ_NP_capa-a-F.jpg"}]}')
     '/products/MLB21000000/items'   = @(200, '{"results":[{"item_id":"MLB9000000001","price":44.5,"original_price":70},{"item_id":"MLB9000000002","price":41.2,"original_price":null}]}')
     '/products/MLB22000000/items'   = @(200, '{"results":[{"item_id":"MLB9000000003","price":30,"original_price":50},{"item_id":"MLB9000000004","price":28,"original_price":null}]}')
     '/products/MLB23000000/items'   = @(404, '{"message":"no items"}')
@@ -179,6 +180,8 @@ if ($pronto) {
     Test-Caso 'Recusado pela API e sem confirmação há 100h: ocultado' ([bool]$depois['ml-recusado-velho'].expirado)
     Test-Caso 'Recusado pela API mas confirmado há 2h: continua no site' (-not [bool](Get-Prop $depois['ml-recusado-novo'] 'expirado' $false))
     Test-Caso 'Oferta da Amazon (conferência manual) não é alterada' ($depois['amazon-manual'].precoAtual -eq 30 -and -not [bool](Get-Prop $depois['amazon-manual'] 'expirado' $false))
+    Test-Caso 'Oferta do Mercado Livre sem capa recebe a foto do catálogo (https)' ($a.capaUrl -eq 'https://http2.mlstatic.com/D_NQ_NP_capa-a-F.jpg') ("capa=" + (Get-Prop $a 'capaUrl' ''))
+    Test-Caso 'Oferta da Amazon não recebe capa do Mercado Livre' (-not (Get-Prop $depois['amazon-manual'] 'capaUrl' ''))
     Test-Caso 'Acentos preservados no arquivo' ((Get-Content -LiteralPath (Join-Path $tmp 'data/ofertas.json') -Raw -Encoding UTF8) -match 'Clássicos')
 
     # ---------- 5. sitemap ----------
@@ -189,7 +192,7 @@ if ($pronto) {
     $xmlOk = $true; $urls = 0
     try { [xml]$x = Get-Content -LiteralPath (Join-Path $tmp 'sitemap.xml') -Raw -Encoding UTF8; $urls = @($x.urlset.url).Count } catch { $xmlOk = $false }
     Test-Caso 'sitemap.xml é um XML válido' $xmlOk
-    Test-Caso 'Contém 9 páginas fixas + 3 livros visíveis (ocultos ficam de fora)' ($urls -eq 12) ("encontrei $urls")
+    Test-Caso 'Contém 10 páginas fixas + 3 livros visíveis (ocultos ficam de fora)' ($urls -eq 13) ("encontrei $urls")
     $robots = Get-Content -LiteralPath (Join-Path $tmp 'robots.txt') -Raw
     Test-Caso 'robots.txt bloqueia o painel e aponta o sitemap' ($robots -match 'Disallow: /admin.html' -and $robots -match 'Sitemap: https://')
 

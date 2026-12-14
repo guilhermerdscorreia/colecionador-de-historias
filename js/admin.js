@@ -12,6 +12,7 @@
   var KEY_GOOGLE = 'cdh_google_books_key_v1';
   C.setChaveGoogle(localStorage.getItem(KEY_GOOGLE) || '');
   var HORAS_VELHA = 72;
+  var DIAS_NOVA_BUSCA = 7;   // livros sem capa: o painel procura de novo depois desse prazo
   var ofertas = [];
   var lote = [];
 
@@ -132,7 +133,11 @@
   var buscandoCapas = false;
   function procurarCapas(automatico) {
     var versao = C.VERSAO_BUSCA_CAPA + (localStorage.getItem(KEY_GOOGLE) ? 100 : 0);
-    var semCapa = ofertas.filter(function (o) { return !o.capaUrl && o.capaNaoEncontrada !== versao && (o.isbn || o.titulo); });
+    var semCapa = ofertas.filter(function (o) {
+      if (o.capaUrl || !(o.isbn || o.titulo)) return false;
+      if (o.capaNaoEncontrada !== versao) return true;
+      return horasDesde(o.capaTentativaEm) > 24 * DIAS_NOVA_BUSCA;   // tenta de novo de tempos em tempos
+    });
     if (!automatico) semCapa = ofertas.filter(function (o) { return !o.capaUrl && (o.isbn || o.titulo); });
     var msg = $('msg-lista');
     if (buscandoCapas) return;
@@ -147,8 +152,8 @@
         mostrar(msg, 'Procurando capa ' + (feitos + 1) + ' de ' + semCapa.length + ': ' + o.titulo + '...', 'fixo');
         return C.buscarCapa(o.isbn, o.titulo, o.autor).then(function (c) {
           feitos++;
-          if (c.url) { o.capaUrl = c.url; o.capaAproximada = c.aproximada; delete o.capaNaoEncontrada; achou++; if (c.aproximada) aprox++; }
-          else o.capaNaoEncontrada = versao;   // não repete a busca automática a cada abertura do painel
+          if (c.url) { o.capaUrl = c.url; o.capaAproximada = c.aproximada; delete o.capaNaoEncontrada; delete o.capaTentativaEm; achou++; if (c.aproximada) aprox++; }
+          else { o.capaNaoEncontrada = versao; o.capaTentativaEm = new Date().toISOString(); }   // nova tentativa em 7 dias
         });
       });
     });
@@ -563,6 +568,9 @@
     remoto.forEach(function (o) { mapa[o.id] = o; });
     return local.map(function (o) {
       var r = mapa[o.id];
+      if (r && !o.capaUrl && r.capaUrl) {   // capa preenchida pela automação (catálogo do Mercado Livre)
+        o = Object.assign({}, o, { capaUrl: r.capaUrl, capaAproximada: !!r.capaAproximada });
+      }
       if (r && r.monitorar && o.monitorar && new Date(r.atualizadoEm) > new Date(o.atualizadoEm)) {
         return Object.assign({}, o, {
           precoAtual: r.precoAtual, precoCapa: r.precoCapa, menorPreco: r.menorPreco,

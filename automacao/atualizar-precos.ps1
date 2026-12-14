@@ -55,6 +55,25 @@ foreach ($o in $ofertas) {
     }
 }
 
+# Capas: ofertas do Mercado Livre sem capa (ou com capa de outra edição) recebem a foto oficial do catálogo
+$capas = 0
+foreach ($o in $ofertas) {
+    if ([string](Get-Prop $o 'loja' '') -ne 'Mercado Livre') { continue }
+    if ([bool](Get-Prop $o 'exemplo' $false)) { continue }
+    $atual = [string](Get-Prop $o 'capaUrl' '')
+    if ($atual -and -not [bool](Get-Prop $o 'capaAproximada' $false)) { continue }
+    $u = ''
+    try { $u = Get-CapaMercadoLivre $o }
+    catch { Write-Log ("  Falha ao buscar a capa de '{0}': {1}" -f $o.titulo, $_.Exception.Message) }
+    if ($u -and $u -ne $atual) {
+        Set-Prop $o 'capaUrl' $u
+        Set-Prop $o 'capaAproximada' $false
+        $capas++; $alterou = $true
+        Write-Log ("  '{0}': capa do catálogo do Mercado Livre adicionada." -f $o.titulo)
+    }
+}
+if ($capas) { Write-Log ("Capas: {0} adicionada(s) pelo Mercado Livre." -f $capas) }
+
 Write-Log ("Preços: {0} monitoradas, {1} atualizadas ({2} com preço novo), {3} ocultadas, {4} falhas." -f $monitoradas, $atualizadas, $mudaram, $expiradas, $falhas)
 
 if ($alterou -and -not $Simular) {

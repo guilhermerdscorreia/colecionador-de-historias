@@ -345,11 +345,14 @@
   function capaGeradaHTML(o, escondida) {
     var p = PALETAS[o.genero] || ['#4A5A4F', '#1F2A23'];
     return '<div class="capa-gen"' + (escondida ? ' hidden' : '') +
-      ' style="background:linear-gradient(160deg,' + p[0] + ',' + p[1] + ')" role="img" aria-label="Capa de ' + esc(o.titulo) + '">' +
-      '<span class="capa-gen-topo">' + esc(o.genero) + '</span>' +
-      '<span class="capa-gen-orn" aria-hidden="true">◆</span>' +
+      ' style="--c1:' + p[0] + ';--c2:' + p[1] + '" role="img" aria-label="Capa de ' + esc(o.titulo) + '">' +
+      '<span class="capa-gen-topo">' + esc(o.genero || 'Livro') + '</span>' +
+      '<span class="capa-gen-rotulo">' +
+      '<span class="capa-gen-orn" aria-hidden="true">❦</span>' +
       '<strong class="capa-gen-titulo">' + esc(o.titulo) + '</strong>' +
-      '<span class="capa-gen-autor">' + esc(o.autor) + '</span></div>';
+      '<span class="capa-gen-fio" aria-hidden="true"></span>' +
+      '<span class="capa-gen-autor">' + esc(o.autor) + '</span></span>' +
+      '<span class="capa-gen-selo" aria-hidden="true">Colecionador de Livros</span></div>';
   }
 
   /* imagem que "carrega" mas é um pixel vazio também conta como falha */
