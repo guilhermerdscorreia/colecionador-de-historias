@@ -13,12 +13,13 @@
     "menorPreco": 37.1,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://covers.openlibrary.org/b/id/12369845-M.jpg",
+    "capaUrl": "https://covers.openlibrary.org/b/id/12369845-L.jpg",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-14T20:22:12.533Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxnpwu0u20y",
@@ -40,7 +41,8 @@
     "destaque": false,
     "preVenda": "",
     "monitorar": false,
-    "capaNaoEncontrada": 104
+    "capaNaoEncontrada": 105,
+    "capaTentativaEm": "2026-12-14T23:22:18.522Z"
   },
   {
     "id": "o-mxnpwu0u8zy",
@@ -56,12 +58,13 @@
     "menorPreco": 19.57,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://covers.openlibrary.org/b/id/15258725-M.jpg",
+    "capaUrl": "https://covers.openlibrary.org/b/id/15258725-L.jpg",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-14T20:21:11.550Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxnpwu0up0d",
@@ -83,7 +86,8 @@
     "destaque": false,
     "preVenda": "",
     "monitorar": false,
-    "capaNaoEncontrada": 104
+    "capaNaoEncontrada": 105,
+    "capaTentativaEm": "2026-12-14T23:22:21.330Z"
   },
   {
     "id": "o-mxnpwu0u1v5",
@@ -105,7 +109,8 @@
     "destaque": false,
     "preVenda": "",
     "monitorar": false,
-    "capaNaoEncontrada": 104
+    "capaNaoEncontrada": 105,
+    "capaTentativaEm": "2026-12-14T23:22:24.958Z"
   },
   {
     "id": "o-mxnhnel91sz",
@@ -122,12 +127,13 @@
     "menorPreco": 9.67,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://books.google.com/books/content?id=_4nrDwAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+    "capaUrl": "https://books.google.com/books/content?id=_4nrDwAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
     "capaAproximada": true,
     "atualizadoEm": "2026-12-14T22:51:49.281Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxnhmcmi3h2",
@@ -148,7 +154,8 @@
     "atualizadoEm": "2026-12-14T16:29:05.514Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxnh4fska5k",
@@ -164,12 +171,13 @@
     "menorPreco": 49.78,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://covers.openlibrary.org/b/id/15129594-M.jpg",
+    "capaUrl": "https://covers.openlibrary.org/b/id/15129594-L.jpg",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-14T16:15:09.812Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxnh4fsk9v6",
@@ -185,12 +193,13 @@
     "menorPreco": 59.89,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://books.google.com/books/content?id=PykCEgAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+    "capaUrl": "https://books.google.com/books/content?id=PykCEgAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
     "capaAproximada": true,
     "atualizadoEm": "2026-12-14T16:15:09.812Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxnh4fsk75k",
@@ -206,12 +215,13 @@
     "menorPreco": 13.22,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://covers.openlibrary.org/b/id/4849549-L.jpg",
+    "capaUrl": "https://covers.openlibrary.org/b/id/14441542-L.jpg",
     "capaAproximada": true,
     "atualizadoEm": "2026-12-14T16:15:09.812Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxnh4fskcd7",
@@ -227,19 +237,21 @@
     "menorPreco": 8.91,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://covers.openlibrary.org/b/id/15135530-M.jpg",
+    "capaUrl": "https://covers.openlibrary.org/b/id/15135530-L.jpg",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-14T16:15:09.812Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxnh4fsk9u7",
     "titulo": "De quanta terra precisa um homem? e outras histórias",
-    "autor": "Liev Tolstói, Patrícia N. Rasmussen, Fernanda R. Braga Simon, Fernando Laino Editora",
+    "autor": "Liev Tolstói",
     "editora": "Principis",
     "genero": "Clássicos",
+    "serie": "",
     "isbn": "9786555522372",
     "asin": "6555522372",
     "idLoja": "",
@@ -250,7 +262,7 @@
     "link": "",
     "capaUrl": "https://books.google.com/books/content?id=Pg3U0AEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
     "capaAproximada": false,
-    "atualizadoEm": "2026-12-14T16:15:35.456Z",
+    "atualizadoEm": "2026-12-14T23:22:18.511Z",
     "destaque": false,
     "preVenda": "",
     "monitorar": false
@@ -274,7 +286,8 @@
     "atualizadoEm": "2026-12-14T16:33:11.319Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxnckls7ymt",
@@ -290,11 +303,12 @@
     "menorPreco": 49.78,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://covers.openlibrary.org/b/id/15027388-M.jpg",
+    "capaUrl": "https://covers.openlibrary.org/b/id/15027388-L.jpg",
     "atualizadoEm": "2026-12-14T14:07:53.382Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxnckls75wr",
@@ -315,6 +329,7 @@
     "destaque": false,
     "preVenda": "",
     "monitorar": false,
-    "capaAproximada": true
+    "capaAproximada": true,
+    "capaVerificada": 5
   }
 ]
