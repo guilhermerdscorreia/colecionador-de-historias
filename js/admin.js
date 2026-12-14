@@ -344,7 +344,9 @@
       link: link,
       capaUrl: $('f-capa').value.trim(),
       capaAproximada: capaEhAproximada($('f-capa').value.trim(), existente),
-      atualizadoEm: new Date().toISOString(),
+      // "conferido em": só muda quando o preço muda (ou com "Preço confirmado"); editar autor, capa, série etc. não conta como conferir
+      atualizadoEm: (!existente || existente.precoAtual !== atual || (existente.precoCapa || 0) !== numero($('f-capa-preco').value) || existente.loja !== loja)
+        ? new Date().toISOString() : existente.atualizadoEm,
       destaque: $('f-destaque').checked,
       preVenda: $('f-prevenda').value,
       monitorar: $('f-monitorar').checked

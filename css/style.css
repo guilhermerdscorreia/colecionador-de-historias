@@ -292,7 +292,8 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.2; }
 .estrela { position: absolute; top: -20px; right: -28px; width: 88px; height: 88px; transform: rotate(8deg); filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, .45)); pointer-events: none; }
 .spot-kicker { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .spot-badge { background: #F6D32D; color: #111; font-weight: 800; font-size: .76rem; letter-spacing: .06em; padding: 4px 10px; }
-.spot-when { font-size: .78rem; color: #bdbdbd; }
+.spot-when { font-size: .78rem; color: #e4e4e4; }
+.spot-when::before { content: '✓ '; color: #7ED69B; font-weight: 700; }
 .spot-meta { display: block; margin-top: 12px; font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: #bdbdbd; }
 .spot-titulo { font-family: var(--serif); font-weight: 900; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.1; margin: 6px 0 2px; }
 .spot-titulo a { text-decoration: none; }
