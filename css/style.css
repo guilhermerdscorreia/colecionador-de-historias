@@ -250,11 +250,15 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.2; }
 .btn-lg { padding: 14px 22px; font-size: 1rem; }
 .btn-tinta { background: #111; color: #fff; box-shadow: 4px 4px 0 var(--vinho); }
 .btn-tinta:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--vinho); }
-.hero-banner { position: relative; overflow: hidden; border-bottom: 3px solid #111; background: #FAF3E0; min-height: 500px; display: flex; align-items: center; }
-.hero-img { position: absolute; top: 0; right: 0; bottom: 0; left: auto; height: 100%; width: auto; max-width: none; }
-.hero-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, #FAF3E0 0%, #FAF3E0 calc(100% - 880px), rgba(250, 243, 224, .85) calc(100% - 640px), rgba(250, 243, 224, 0) calc(100% - 520px)); }
-.hero-inner { position: relative; z-index: 1; padding: 44px 0; }
-.hero-copy { max-width: 520px; }
+.hero-banner { position: relative; overflow: hidden; border-bottom: 3px solid #111; background: #FAF3E0; }
+/* texto e ilustração no mesmo contêiner (.wrap: até 1180px, centralizado) */
+.hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: stretch; min-height: 500px; }
+.hero-copy { max-width: 520px; align-self: center; padding: 44px 0; position: relative; z-index: 1; }
+/* a imagem tem papel liso à esquerda e os personagens à direita: mostra a parte dos personagens,
+   alinhada à direita e ao chão da faixa, com a borda esquerda esmaecendo no fundo */
+.hero-arte { position: relative; min-height: 420px; }
+.hero-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: right bottom;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%); mask-image: linear-gradient(90deg, transparent 0, #000 14%); }
 .hero-kicker { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
 .chip-ink { background: #111; color: #fff; font-weight: 700; font-size: .78rem; padding: 5px 10px; letter-spacing: .06em; }
 .chip-paper { background: #fff; border: 1.5px solid #111; font-weight: 600; font-size: .82rem; padding: 4px 10px; }
@@ -266,10 +270,11 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.2; }
 
 /* ---------- oferta do dia + mascote ---------- */
 .spot { padding: 34px 0 6px; }
-.spot-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 34px; align-items: stretch; }
-.spot-mascote { position: relative; border: 3px solid #111; background: #fff; overflow: hidden; box-shadow: 6px 6px 0 #111; min-height: 310px; aspect-ratio: 4 / 3; }
+.spot-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 40px; align-items: stretch; }
+/* largura sempre = a da coluna; a altura acompanha o card ao lado e a ilustração inteira cabe dentro (contain) */
+.spot-mascote { position: relative; width: 100%; min-width: 0; border: 3px solid #111; background: #fff; overflow: hidden; box-shadow: 6px 6px 0 #111; min-height: 320px; }
 .spot-mascote img { width: 100%; height: 100%; object-fit: contain; background: #fff; position: absolute; inset: 0; }
-.balao { position: absolute; top: 14px; right: 14px; max-width: 62%; background: #fff; border: 3px solid #111; border-radius: 22px 22px 22px 4px; padding: 8px 16px; text-align: center; transform: rotate(-2deg); box-shadow: 3px 3px 0 rgba(0, 0, 0, .25); }
+.balao { position: absolute; top: 14px; right: 14px; z-index: 2; max-width: calc(100% - 28px); background: #fff; border: 3px solid #111; border-radius: 22px 22px 22px 4px; padding: 8px 16px; text-align: center; transform: rotate(-2deg); box-shadow: 3px 3px 0 rgba(0, 0, 0, .25); }
 .balao small { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .1em; color: #111; }
 .balao strong { font-family: var(--serif); font-weight: 900; font-size: 1.2rem; color: var(--vinho); line-height: 1.1; }
 .legenda { position: absolute; bottom: 0; right: 0; background: #111; color: #fff; font-size: .72rem; padding: 5px 10px; }
@@ -342,17 +347,15 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; line-height: 1.2; }
 .card-colecao .btn-perigo { margin-top: 8px; align-self: flex-start; }
 
 .spot-oferta.spot-vazio { grid-template-columns: 1fr; }
-@media (max-width: 1180px) {
-  .hero-scrim { background: linear-gradient(90deg, rgba(250, 243, 224, .97) 0%, rgba(250, 243, 224, .9) 42%, rgba(250, 243, 224, 0) 64%); }
-}
 @media (max-width: 900px) {
-  .spot-row { grid-template-columns: 1fr; gap: 26px; }
-  .spot-mascote { min-height: 260px; max-width: 520px; width: 100%; }
+  .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
+  .hero-copy { max-width: none; padding: 34px 0 10px; }
+  .hero-arte { min-height: 0; height: clamp(240px, 56vw, 460px); margin-inline: -20px; }
+  .hero-img { -webkit-mask-image: none; mask-image: none; }
+  .spot-row { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .spot-mascote { min-height: 0; aspect-ratio: 4 / 3; max-width: 560px; }
 }
 @media (max-width: 760px) {
-  .hero-banner { min-height: 600px; align-items: flex-start; }
-  .hero-img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 78% bottom; }
-  .hero-scrim { background: linear-gradient(180deg, rgba(250, 243, 224, .97) 0, rgba(250, 243, 224, .92) 52%, rgba(250, 243, 224, .15) 100%); }
   .spot-oferta { grid-template-columns: 1fr; padding: 24px; justify-items: start; }
   .spot-capa { width: 150px; }
   .estrela { right: -34px; }
