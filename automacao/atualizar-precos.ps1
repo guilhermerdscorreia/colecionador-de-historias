@@ -60,6 +60,7 @@ $capas = 0
 foreach ($o in $ofertas) {
     if ([string](Get-Prop $o 'loja' '') -ne 'Mercado Livre') { continue }
     if ([bool](Get-Prop $o 'exemplo' $false)) { continue }
+    if ([bool](Get-Prop $o 'semCapa' $false)) { continue }   # capa apagada de propósito no painel
     $atual = [string](Get-Prop $o 'capaUrl' '')
     if ($atual -and -not [bool](Get-Prop $o 'capaAproximada' $false)) { continue }
     $u = ''

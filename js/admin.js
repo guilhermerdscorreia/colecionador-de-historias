@@ -119,7 +119,8 @@
             (menor ? 'menor preço em 30 dias' : 'mín. 30 dias: ' + C.brl(hp.min30)) + '</span>');
         }
       }
-      if (!o.capaUrl) badges.push(o.capaPequena
+      if (!o.capaUrl && o.semCapa) badges.push('<span class="badge" title="Você apagou a capa: o site mostra a capa gerada e nada recoloca outra. Para usar uma imagem, cole a URL em Editar.">capa gerada</span>');
+      else if (!o.capaUrl) badges.push(o.capaPequena
         ? '<span class="badge alerta" title="A capa encontrada era pequena demais e ficaria borrada. O site mostra a capa gerada até aparecer uma melhor.">capa recusada (baixa resolução)</span>'
         : '<span class="badge alerta">sem capa</span>');
       else if (o.capaAproximada) badges.push('<span class="badge alerta" title="Capa encontrada pelo título: pode ser de outra edição. Confira e, se precisar, troque a URL da capa.">capa de outra edição?</span>');
@@ -244,11 +245,11 @@
   function buscarCapasQueFaltam(automatico) {
     var versao = C.VERSAO_BUSCA_CAPA + (localStorage.getItem(KEY_GOOGLE) ? 100 : 0);
     var semCapa = ofertas.filter(function (o) {
-      if (o.capaUrl || !(o.isbn || o.titulo)) return false;
+      if (o.capaUrl || o.semCapa || !(o.isbn || o.titulo)) return false;
       if (o.capaNaoEncontrada !== versao) return true;
       return horasDesde(o.capaTentativaEm) > 24 * DIAS_NOVA_BUSCA;   // tenta de novo de tempos em tempos
     });
-    if (!automatico) semCapa = ofertas.filter(function (o) { return !o.capaUrl && (o.isbn || o.titulo); });
+    if (!automatico) semCapa = ofertas.filter(function (o) { return !o.capaUrl && !o.semCapa && (o.isbn || o.titulo); });
     var msg = $('msg-lista');
     if (buscandoCapas) return;
     if (!semCapa.length) { if (!automatico) mostrar(msg, 'Todas as ofertas já têm capa.'); return; }
@@ -443,12 +444,15 @@
       aviso: $('f-aviso').value.trim(),
       monitorar: $('f-monitorar').checked
     };
+    // capa apagada de propósito: não deixa a busca automática nem a automação recolocar
+    if (!dados.capaUrl && existente && (existente.capaUrl || existente.semCapa)) dados.semCapa = true;
+
     if (!existente && isbn && ofertas.some(function (x) { return x.isbn === isbn && x.loja === loja; })) {
       if (!confirm('Já existe uma oferta deste ISBN na ' + loja + '. Cadastrar mesmo assim?')) return;
     }
     if (existente) ofertas[ofertas.indexOf(existente)] = dados; else ofertas.unshift(dados);
     persistir();
-    if (!dados.capaUrl) procurarCapas(true);
+    if (!dados.capaUrl && !dados.semCapa) procurarCapas(true);
     mostrar($('msg-form'), existente ? 'Oferta atualizada!' : 'Oferta cadastrada!');
     limparForm();
   });
@@ -720,6 +724,7 @@
     'o-mxnh4fsk75k': { de: { autor: 'Editora Garnier' }, para: { autor: 'Sun Tzu' } },
     'o-mxngv6uhzm5': { de: { autor: 'Garnier Editora' }, para: { autor: 'Fiódor Dostoiévski' } },
     'o-mxowe4jg19w': { de: { autor: 'Editora Garnier' }, para: { autor: 'Santo Agostinho' } },
+    'o-mxowe4jgosb': { de: { capaUrl: "https://http2.mlstatic.com/D_NQ_NP_2X_798913-MLA118815402075_102026-F.webp" }, para: { capaUrl: '', capaAproximada: false, semCapa: true } },
     'o-mxnxve1maux': { de: { titulo: 'FORMAÇÃO ECONÔMICA DO BRASIL' }, para: { titulo: 'Formação Econômica do Brasil' } },
     'o-mxnxtzkmfxi': { de: { titulo: 'A ULTIMA CARTA' }, para: { titulo: 'A Última Carta' } }
   };
@@ -742,7 +747,7 @@
     remoto.forEach(function (o) { mapa[o.id] = o; });
     return local.map(function (o) {
       var r = mapa[o.id];
-      if (r && !o.capaUrl && r.capaUrl) {   // capa preenchida pela automação (catálogo do Mercado Livre)
+      if (r && !o.capaUrl && !o.semCapa && r.capaUrl) {   // capa preenchida pela automação (catálogo do Mercado Livre)
         o = Object.assign({}, o, { capaUrl: r.capaUrl, capaAproximada: !!r.capaAproximada });
       }
       if (r && r.monitorar && o.monitorar && new Date(r.atualizadoEm) > new Date(o.atualizadoEm)) {
