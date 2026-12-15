@@ -125,6 +125,7 @@
         '<td>' + badges.join(' ') + '</td>' +
         '<td class="acoes-cel"><button class="btn btn-claro btn-peq" data-a="editar" data-id="' + esc(o.id) + '">Editar</button> ' +
         '<button class="btn btn-claro btn-peq" data-a="confirmar" data-id="' + esc(o.id) + '" title="Conferi na loja e o preço continua o mesmo">Preço confirmado</button> ' +
+        '<button class="btn btn-claro btn-peq btn-wa" data-a="whatsapp" data-id="' + esc(o.id) + '" title="Copia o post pronto para colar no canal do WhatsApp">📋 WhatsApp</button> ' +
         '<button class="btn btn-perigo btn-peq" data-a="excluir" data-id="' + esc(o.id) + '">Excluir</button></td></tr>';
     }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--suave);padding:24px">Nenhuma oferta cadastrada. Use o cadastro rápido por ISBN acima.</td></tr>';
   }
@@ -137,6 +138,7 @@
     if (!o) return;
     var acao = b.getAttribute('data-a');
     if (acao === 'editar') preencher(o);
+    else if (acao === 'whatsapp') copiarPostWhatsApp(o, b);
     else if (acao === 'confirmar') {
       o.atualizadoEm = new Date().toISOString();
       persistir();
@@ -147,6 +149,39 @@
       mostrar($('msg-lista'), 'Oferta excluída.');
     }
   });
+
+  /* post pronto para o canal do WhatsApp (formatação do WhatsApp: *negrito*, ~tachado~, _itálico_).
+     O link vai para a página do livro no site: a prévia mostra capa e preço, e o clique é contado. */
+  function textoWhatsApp(o) {
+    var cfg = C.getConfig();
+    var dominio = (cfg.dominio || 'https://colecionadordelivros.com.br').replace(/\/$/, '');
+    var d = C.pct(o);
+    var l = [];
+    l.push((d >= 40 ? '🔥' : '📚') + ' *' + o.titulo + '*' + (o.autor ? ' — ' + o.autor : ''));
+    if (o.edicao) l.push('_' + o.edicao + '_');
+    l.push('');
+    if (o.precoCapa > o.precoAtual) l.push('De ~' + C.brl(o.precoCapa) + '~ por *' + C.brl(o.precoAtual) + '* (-' + d + '%)');
+    else l.push('Por *' + C.brl(o.precoAtual) + '*');
+    if (o.aviso) l.push('⚠️ ' + o.aviso);
+    l.push('🛒 ' + o.loja);
+    l.push('');
+    l.push('👉 ' + dominio + '/livro?id=' + encodeURIComponent(o.id));
+    l.push('');
+    l.push('_Preço sujeito a alteração na loja._');
+    return l.join('\n');
+  }
+
+  function copiarPostWhatsApp(o, botao) {
+    var texto = textoWhatsApp(o);
+    var ok = function () {
+      var antes = botao.textContent; botao.textContent = '✓ Copiado';
+      setTimeout(function () { botao.textContent = antes; }, 1800);
+      mostrar($('msg-lista'), 'Post de "' + o.titulo + '" copiado. Cole no canal do WhatsApp (o link gera a prévia com a capa).');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(ok, function () { window.prompt('Copie o post:', texto); });
+    } else { window.prompt('Copie o post:', texto); }
+  }
 
   /* ---------- procurar capas que faltam ---------- */
   var buscandoCapas = false;
