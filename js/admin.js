@@ -103,7 +103,8 @@
       if (o.exemplo) badges.push('<span class="badge erro">exemplo</span>');
       if (o.expirado) badges.push('<span class="badge erro">expirada</span>');
       if (o.monitorar) badges.push('<span class="badge ok">automática</span>');
-      if (velha) badges.push('<span class="badge alerta">preço antigo</span>');
+      if (C.ofertaParada(o)) badges.push('<span class="badge erro" title="Sem conferência há mais de ' + C.DIAS_SEM_CONFERIR + ' dias: não aparece no site até você conferir">fora do site</span>');
+      else if (velha) badges.push('<span class="badge alerta">preço antigo</span>');
       if (o.preVenda) badges.push('<span class="badge">pré-venda ' + esc(C.dataBR(o.preVenda)) + '</span>');
       if (o.destaque) badges.push('<span class="badge">destaque</span>');
       if (o.aviso) badges.push('<span class="badge alerta" title="Aviso mostrado no site">⚠ ' + esc(o.aviso) + '</span>');
@@ -201,6 +202,60 @@
       navigator.clipboard.writeText(texto).then(ok, function () { window.prompt('Copie o post:', texto); });
     } else { window.prompt('Copie o post:', texto); }
   }
+
+  /* ---------- conferência rápida: um livro por vez, do preço mais antigo para o mais novo ---------- */
+  var conf = { fila: [], i: 0, feitos: 0 };
+  function abrirConferencia() {
+    conf.fila = ofertas.filter(function (o) { return !o.monitorar && !o.exemplo && !o.expirado && horasDesde(o.atualizadoEm) > 20; })
+      .sort(function (a, b) { return new Date(a.atualizadoEm || 0) - new Date(b.atualizadoEm || 0); })
+      .map(function (o) { return o.id; });
+    conf.i = 0; conf.feitos = 0;
+    $('conf-rapida').hidden = false;
+    mostrarConferencia();
+  }
+  function mostrarConferencia() {
+    var o = null;
+    while (conf.i < conf.fila.length && !(o = ofertas.find(function (x) { return x.id === conf.fila[conf.i]; }))) conf.i++;
+    if (!o) {
+      $('conf-prog').textContent = conf.fila.length ? '✓ Pronto! ' + conf.feitos + ' conferido(s). Agora clique em Publicar.' : 'Nenhum livro precisa de conferência agora. 🎉';
+      ['conf-capa', 'conf-titulo', 'conf-info', 'conf-abrir', 'conf-preco', 'conf-capa-preco', 'conf-ok', 'conf-esgotou', 'conf-pular'].forEach(function (id) { var e = $(id); if (e.closest('label')) e.closest('label').hidden = true; e.hidden = true; });
+      return;
+    }
+    ['conf-capa', 'conf-titulo', 'conf-info', 'conf-abrir', 'conf-preco', 'conf-capa-preco', 'conf-ok', 'conf-esgotou', 'conf-pular'].forEach(function (id) { var e = $(id); if (e.closest('label')) e.closest('label').hidden = false; e.hidden = false; });
+    $('conf-prog').textContent = 'Livro ' + (conf.i + 1) + ' de ' + conf.fila.length;
+    $('conf-capa').src = o.capaUrl || ''; $('conf-capa').style.visibility = o.capaUrl ? '' : 'hidden';
+    $('conf-titulo').textContent = o.titulo;
+    var h = horasDesde(o.atualizadoEm);
+    $('conf-info').textContent = (o.autor ? o.autor + ' · ' : '') + o.loja + ' · conferido há ' + (h < 48 ? Math.round(h) + ' h' : Math.round(h / 24) + ' dias');
+    $('conf-abrir').href = C.linkFinal(o);
+    $('conf-preco').value = String(o.precoAtual || '').replace('.', ',');
+    $('conf-capa-preco').value = String(o.precoCapa || '').replace('.', ',');
+    $('conf-preco').focus(); $('conf-preco').select();
+  }
+  function salvarConferencia(esgotou) {
+    var o = ofertas.find(function (x) { return x.id === conf.fila[conf.i]; });
+    if (o) {
+      if (esgotou) { o.expirado = true; }
+      else {
+        var p = numero($('conf-preco').value), pc = numero($('conf-capa-preco').value);
+        if (!(p > 0)) { mostrar($('msg-lista'), 'Digite o preço (ex.: 39,90).', 'erro'); $('conf-preco').focus(); return; }
+        o.precoAtual = p; if (pc > 0) o.precoCapa = pc;
+        o.menorPreco = o.menorPreco ? Math.min(o.menorPreco, p) : p;
+        o.atualizadoEm = new Date().toISOString();
+      }
+      conf.feitos++;
+      persistir();
+    }
+    conf.i++; mostrarConferencia();
+  }
+  $('btn-conf').addEventListener('click', abrirConferencia);
+  $('conf-fechar').addEventListener('click', function () { $('conf-rapida').hidden = true; });
+  $('conf-ok').addEventListener('click', function () { salvarConferencia(false); });
+  $('conf-esgotou').addEventListener('click', function () { salvarConferencia(true); });
+  $('conf-pular').addEventListener('click', function () { conf.i++; mostrarConferencia(); });
+  ['conf-preco', 'conf-capa-preco'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); salvarConferencia(false); } });
+  });
 
   /* ---------- arte para Stories (1080x1920) ---------- */
   var COR = { verde: '#1E4D3A', verdeEsc: '#163A2C', creme: '#F7F0E1', vinho: '#7B2438', ouro: '#E6CD96' };

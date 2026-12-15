@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612151921">
+  <link rel="stylesheet" href="css/style.css?v=202612151927">
 </head>
 <body>
   <div id="site-header"></div>
@@ -95,7 +95,30 @@
     <!-- ===== Lista ===== -->
     <section class="painel" id="sec-lista">
       <h2>Ofertas cadastradas <span id="total" style="font-family:var(--sans);font-size:.9rem;color:var(--suave)"></span></h2>
-      <p class="dica">Linhas amarelas têm preço conferido há mais de 3 dias. Confira na loja e clique em “Preço confirmado”, ou atualize o preço.</p>
+      <p class="dica">Linhas amarelas têm preço conferido há mais de 3 dias. Confira na loja e clique em “Preço confirmado”, ou atualize o preço. Ofertas sem conferência há mais de 7 dias saem do site sozinhas até você conferir.</p>
+      <button class="btn btn-peq" id="btn-conf" type="button" style="margin:6px 0">⚡ Conferência rápida</button>
+      <div id="conf-rapida" hidden style="border:2px solid var(--verde);border-radius:12px;padding:16px;margin:10px 0;background:#fff">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong id="conf-prog"></strong>
+          <button class="btn btn-claro btn-peq" id="conf-fechar" type="button">Fechar</button>
+        </div>
+        <div style="display:flex;gap:16px;margin-top:12px;align-items:flex-start;flex-wrap:wrap">
+          <img id="conf-capa" alt="" width="90" referrerpolicy="no-referrer" style="border-radius:4px">
+          <div style="flex:1;min-width:240px">
+            <div id="conf-titulo" style="font-weight:700;font-size:1.1rem"></div>
+            <div id="conf-info" style="color:var(--suave);margin:4px 0 10px"></div>
+            <a class="btn btn-claro btn-peq" id="conf-abrir" target="_blank" rel="noopener noreferrer">Abrir na loja ↗</a>
+            <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:12px">
+              <label>Preço agora (R$)<br><input id="conf-preco" inputmode="decimal" style="width:130px;font-size:1.2rem;padding:8px"></label>
+              <label>Preço de capa (R$)<br><input id="conf-capa-preco" inputmode="decimal" style="width:130px;padding:8px"></label>
+              <button class="btn btn-peq" id="conf-ok" type="button">✓ Salvar e próximo (Enter)</button>
+              <button class="btn btn-claro btn-peq" id="conf-esgotou" type="button">Esgotou / sumiu</button>
+              <button class="btn btn-claro btn-peq" id="conf-pular" type="button">Pular</button>
+            </div>
+            <div class="dica" style="margin-top:8px">Se o preço não mudou, é só apertar Enter.</div>
+          </div>
+        </div>
+      </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0">
         <input type="search" id="busca-lista" placeholder="🔎 Buscar por título, autor, editora, gênero ou ISBN" style="flex:1;min-width:240px;padding:10px 12px;font-size:1rem" autocomplete="off">
         <label style="white-space:nowrap"><input type="checkbox" id="so-alertas"> só com alerta</label>
@@ -192,8 +215,8 @@
   </main>
 
   <div id="site-footer"></div>
-  <script src="js/common.js?v=202612151921"></script>
-  <script src="js/busca-livros.js?v=202612151921"></script>
-  <script src="js/admin.js?v=202612151921"></script>
+  <script src="js/common.js?v=202612151927"></script>
+  <script src="js/busca-livros.js?v=202612151927"></script>
+  <script src="js/admin.js?v=202612151927"></script>
 </body>
 </html>

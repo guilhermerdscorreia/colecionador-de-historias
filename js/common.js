@@ -273,8 +273,14 @@
   }
 
   /* ofertas visíveis ao público: a automação marca `expirado` quando não consegue confirmar o preço */
+  var DIAS_SEM_CONFERIR = 7;   // oferta manual sem conferência há mais que isso sai do site até ser conferida
+  function ofertaParada(o) {
+    if (!o || o.monitorar || o.exemplo || !o.atualizadoEm) return false;
+    var t = new Date(o.atualizadoEm).getTime();
+    return isFinite(t) && (Date.now() - t) > DIAS_SEM_CONFERIR * 864e5;
+  }
   function getOfertasPublicas() {
-    return getOfertas().filter(function (o) { return !o.expirado; });
+    return getOfertas().filter(function (o) { return !o.expirado && !ofertaParada(o); });
   }
 
   function saveOfertas(lista) {
@@ -808,6 +814,8 @@
     getOrigem: getOrigem,
     getOfertas: getOfertas,
     getOfertasPublicas: getOfertasPublicas,
+    ofertaParada: ofertaParada,
+    DIAS_SEM_CONFERIR: DIAS_SEM_CONFERIR,
     saveOfertas: saveOfertas,
     resetOfertas: resetOfertas,
     getConfig: getConfig,
