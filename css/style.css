@@ -582,3 +582,10 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .chip-preco-btn, .chip-seta { -webkit-appearance: none; appearance: none; margin: 0; border-radius: 0; box-shadow: none; }
 /* item escolhido continua legível ao passar o mouse ou com foco */
 .preco-menu [aria-checked="true"]:hover, .preco-menu [aria-checked="true"]:focus-visible { background: var(--verde-esc, #173B2A); color: #fff; }
+
+/* "Ver mais ofertas" */
+.ver-mais { display: flex; justify-content: center; margin: 22px 0 6px; }
+.ver-mais[hidden] { display: none; }
+.btn-ver-mais { background: #fff; color: var(--tinta); border: 2px solid #111; box-shadow: 4px 4px 0 #111; padding: 12px 26px; font-weight: 700; }
+.btn-ver-mais:hover { background: #F6D32D; }
+.btn-ver-mais:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #111; }

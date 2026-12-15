@@ -106,7 +106,12 @@
     renderChips(); renderGrade();
   }
 
-  function renderGrade() {
+  /* mostra 12 ofertas por vez (fecha certinho em 4, 3 ou 2 colunas); qualquer mudança de filtro volta para as 12 primeiras */
+  var POR_VEZ = 12;
+  var mostrando = POR_VEZ;
+  function renderGrade(mais) {
+    var antes = mostrando;
+    mostrando = mais ? mostrando + POR_VEZ : POR_VEZ;
     var lista = ordenar(filtrar(), estado.ordem);
     var filtrando = estado.genero !== 'Todos' || !!estado.teto || estado.q.trim() !== '';
     elTitulo.textContent = estado.q.trim() ? 'Resultados da busca' : (filtrando ? 'Ofertas filtradas' : 'Todas as ofertas');
@@ -123,7 +128,14 @@
           (filtrando ? '<button type="button" class="btn btn-verde" id="btn-limpar-filtros" style="margin-top:12px">Limpar filtros</button>' : 'Tente outro termo de busca.') + '</div>'
         : '<div class="vazio" style="grid-column:1/-1"><strong>Estamos garimpando as primeiras ofertas</strong>Volte em breve ou entre no nosso canal para ser avisado quando elas chegarem.</div>';
     } else {
-      elGrade.innerHTML = lista.map(cardHTML).join('');
+      elGrade.innerHTML = lista.slice(0, mostrando).map(cardHTML).join('');
+    }
+    var restantes = Math.max(0, lista.length - mostrando);
+    document.getElementById('ver-mais').hidden = !restantes;
+    document.getElementById('btn-ver-mais').textContent = 'Ver mais ofertas (' + restantes + (restantes === 1 ? ' restante)' : ' restantes)');
+    if (mais) {   // leva o foco para a primeira oferta nova (teclado e leitor de tela)
+      var novo = elGrade.children[antes] && elGrade.children[antes].querySelector('a');
+      if (novo) novo.focus({ preventScroll: true });
     }
     C.marcarBotoes(elGrade);
     document.getElementById('destaques').hidden = filtrando || !document.getElementById('grade-destaques').children.length;
@@ -216,6 +228,7 @@
   });
 
   elQ.addEventListener('input', function () { estado.q = elQ.value; renderGrade(); });
+  document.getElementById('btn-ver-mais').addEventListener('click', function () { renderGrade(true); });
 
   document.getElementById('form-busca').addEventListener('submit', function (e) {
     e.preventDefault();
