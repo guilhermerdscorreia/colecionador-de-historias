@@ -403,17 +403,21 @@
           for (var k = 0; k < tot; k++) if (!(vert ? claro(lin, k) : claro(k, lin))) n++;
           return n / tot;
         }
-        var topo = 0; while (topo < h * 0.25 && escuros(topo, false) < 0.02) topo++;
-        var base = h - 1; while (base > h * 0.75 && escuros(base, false) < 0.02) base--;
-        var esq = 0; while (esq < w * 0.25 && escuros(esq, true) < 0.02) esq++;
-        var dir = w - 1; while (dir > w * 0.75 && escuros(dir, true) < 0.02) dir--;
+        // anda da borda para dentro até a linha ser "livro" (maioria escura); a faixa pulada tem que ser quase toda margem lisa
+        function aparar(inicio, passo, limite, vert) {
+          var k = inicio, lisas = 0, puladas = 0;
+          while (Math.abs(k - inicio) < limite && escuros(k, vert) < 0.6) { if (escuros(k, vert) < 0.02) lisas++; puladas++; k += passo; }
+          if (Math.abs(k - inicio) >= limite) return null;              // não achou a borda do livro
+          if (puladas && lisas < puladas * 0.6) return null;            // não era margem lisa (ex.: capa de fundo branco)
+          return puladas ? k + passo * Math.max(2, Math.round((vert ? w : h) * 0.015)) : k;   // apara ~1,5% a mais: some a sombra/serrilhado da foto
+        }
+        var topo = aparar(0, 1, h * 0.25, false), base = aparar(h - 1, -1, h * 0.25, false);
+        var esq = aparar(0, 1, w * 0.25, true), dir = aparar(w - 1, -1, w * 0.25, true);
+        if (topo === null || base === null || esq === null || dir === null) return;
         var corta = topo + (h - 1 - base) + esq + (w - 1 - dir);
         if (corta < 4) return;                                  // sem margem
-        // borda nítida: logo depois da margem, a maior parte da linha/coluna já é livro
-        var nitida = (topo === 0 || escuros(topo, false) > 0.6) && (base === h - 1 || escuros(base, false) > 0.6) &&
-                     (esq === 0 || escuros(esq, true) > 0.6) && (dir === w - 1 || escuros(dir, true) > 0.6);
         var prop = (dir - esq + 1) / (base - topo + 1);
-        if (!nitida || prop < 0.5 || prop > 0.85) return;      // não parece um livro: não mexe
+        if (prop < 0.5 || prop > 0.85) return;                  // não parece um livro: não mexe
         var sx = Math.round(esq / esc), sy = Math.round(topo / esc);
         var sw = Math.round((dir - esq + 1) / esc), sh = Math.round((base - topo + 1) / esc);
         var c2 = document.createElement('canvas'); c2.width = sw; c2.height = sh;
