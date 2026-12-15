@@ -204,9 +204,21 @@ function pedirSenha(msg) {
     'cache-control': 'no-store', 'content-type': 'text/plain; charset=utf-8'
   } });
 }
+// limite de tentativas de senha erradas por IP (em memória): dificulta quem tenta adivinhar a senha
+const ERROS_SENHA = new Map();
+const MAX_ERROS = 10, JANELA_ERROS = 15 * 60 * 1000;
+const SEGURANCA_PAINEL = {
+  'x-frame-options': 'DENY',
+  'content-security-policy': "frame-ancestors 'none'",
+  'referrer-policy': 'no-referrer',
+  'x-content-type-options': 'nosniff'
+};
 async function painel(request, env) {
   const senha = env.ADMIN_SENHA;
   if (!senha) return env.ASSETS.fetch(request);   // ainda sem senha cadastrada: abre como antes
+  const ip = request.headers.get('cf-connecting-ip') || 'x', agora = Date.now();
+  const erros = (ERROS_SENHA.get(ip) || []).filter((t) => t > agora - JANELA_ERROS);
+  if (erros.length >= MAX_ERROS) return new Response('Muitas tentativas erradas. Tente de novo em 15 minutos.', { status: 429, headers: { 'retry-after': '900', 'cache-control': 'no-store', 'content-type': 'text/plain; charset=utf-8' } });
   const auth = request.headers.get('authorization') || '';
   let ok = false;
   if (auth.startsWith('Basic ')) {
@@ -215,9 +227,13 @@ async function painel(request, env) {
       ok = iguais(txt.slice(txt.indexOf(':') + 1), senha);
     } catch (e) { ok = false; }
   }
-  if (!ok) return pedirSenha();
+  if (!ok) {
+    if (auth) { erros.push(agora); ERROS_SENHA.set(ip, erros); if (ERROS_SENHA.size > 5000) ERROS_SENHA.clear(); }
+    return pedirSenha();
+  }
   const r = await env.ASSETS.fetch(request);
   const h = new Headers(r.headers);
+  for (const k in SEGURANCA_PAINEL) h.set(k, SEGURANCA_PAINEL[k]);
   h.set('cache-control', 'no-store');
   h.set('x-robots-tag', 'noindex, nofollow');
   return new Response(r.body, { status: r.status, headers: h });
