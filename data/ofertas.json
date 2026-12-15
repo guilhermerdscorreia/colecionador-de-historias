@@ -21,7 +21,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxowhuj57ru",
@@ -61,8 +62,8 @@
     "menorPreco": 46.37,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_806447-MLA116386908364_092026-F.webp",
-    "capaAproximada": false,
+    "capaUrl": "https://covers.openlibrary.org/b/id/7438034-L.jpg",
+    "capaAproximada": true,
     "atualizadoEm": "2026-12-15T16:10:22.204Z",
     "destaque": false,
     "preVenda": "",
@@ -94,7 +95,7 @@
     "aviso": "",
     "monitorar": false,
     "capaNaoEncontrada": 105,
-    "capaTentativaEm": "2026-12-15T18:17:57.314Z"
+    "capaTentativaEm": "2026-12-15T18:23:23.979Z"
   },
   {
     "id": "o-mxowe4jgl1b",
