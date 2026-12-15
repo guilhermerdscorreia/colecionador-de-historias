@@ -1145,6 +1145,34 @@
     setInterval(avisar, AO_VIVO_INTERVALO);
     document.addEventListener('visibilitychange', avisar);
   }
+  /* ---------- contagem de cliques em "Ver oferta" (só o código da oferta, sem dado pessoal) ---------- */
+  function iniciarCliques() {
+    if (IS_LOCAL || /admin\.html$/.test(location.pathname)) return;
+    var porLink = null;
+    function idDoLink(href) {
+      if (!porLink) {
+        porLink = {};
+        getOfertasPublicas().forEach(function (o) { porLink[linkFinal(o)] = o.id; });
+      }
+      return porLink[href];
+    }
+    function registrar(e) {
+      if (e.type === 'auxclick' && e.button !== 1) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[rel~="sponsored"]') : null;
+      if (!a) return;
+      var id = idDoLink(a.getAttribute('href'));
+      if (!id) return;
+      var corpo = JSON.stringify({ id: id });
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon('/api/clique', new Blob([corpo], { type: 'application/json' }))) return;
+      } catch (er) { /* usa o fetch abaixo */ }
+      fetch('/api/clique', { method: 'POST', headers: { 'content-type': 'application/json' }, body: corpo, keepalive: true }).catch(function () {});
+    }
+    document.addEventListener('click', registrar, true);
+    document.addEventListener('auxclick', registrar, true);
+  }
+  ready().then(iniciarCliques);
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarAoVivo);
   else iniciarAoVivo();
 

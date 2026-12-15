@@ -12,11 +12,15 @@
   "durable_objects": {
     "bindings": [
       { "name": "PRESENCA", "class_name": "Presenca" },
-      { "name": "PEDIDOS", "class_name": "Pedidos" }
+      { "name": "PEDIDOS", "class_name": "Pedidos" },
+      { "name": "ESTATISTICAS", "class_name": "Estatisticas" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Presenca"] },
-    { "tag": "v2", "new_sqlite_classes": ["Pedidos"] }
-  ]
+    { "tag": "v2", "new_sqlite_classes": ["Pedidos"] },
+    { "tag": "v3", "new_sqlite_classes": ["Estatisticas"] }
+  ],
+  // histórico de preços: grava o preço de cada oferta publicada a cada 6 horas
+  "triggers": { "crons": ["17 */6 * * *"] }
 }

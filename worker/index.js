@@ -63,6 +63,67 @@ export class Pedidos extends DurableObject {
   }
 }
 
+// Estatísticas: cliques em "Ver oferta" (por oferta e por dia) e histórico de preços.
+// O histórico é gravado pelo agendamento (cron) do Worker, lendo o data/ofertas.json publicado.
+// Nenhum dado pessoal é gravado.
+const LIMITE_CLIQUES_HORA = 60;
+function hojeSP() { return new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10); }
+export class Estatisticas extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS cliques (id TEXT NOT NULL, dia TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (id, dia))');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS precos (id TEXT NOT NULL, dia TEXT NOT NULL, preco REAL NOT NULL, PRIMARY KEY (id, dia))');
+    this.porIp = new Map();
+  }
+  registrarPrecos(ofertas) {
+    const dia = hojeSP();
+    let n = 0;
+    for (const o of ofertas) {
+      const id = String(o && o.id || '').slice(0, 80), p = Number(o && o.precoAtual);
+      if (!id || !(p > 0) || o.expirado || o.exemplo) continue;
+      // guarda o menor preço visto no dia
+      this.sql.exec('INSERT INTO precos (id, dia, preco) VALUES (?, ?, ?) ON CONFLICT(id, dia) DO UPDATE SET preco = MIN(preco, excluded.preco)', id, dia, p);
+      n++;
+    }
+    this.sql.exec("DELETE FROM precos WHERE dia < date('now', '-400 days')");
+    this.sql.exec("DELETE FROM cliques WHERE dia < date('now', '-120 days')");
+    return n;
+  }
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === '/interno/precos') {
+      const ofertas = await request.json();
+      return Response.json({ gravados: this.registrarPrecos(Array.isArray(ofertas) ? ofertas : []) });
+    }
+    if (request.method === 'POST') {
+      let corpo = {};
+      try { corpo = await request.json(); } catch (e) { /* corpo inválido */ }
+      const id = String(corpo.id || '').slice(0, 80);
+      if (!/^[\w.-]{1,80}$/.test(id)) return Response.json({ ok: false }, { status: 400 });
+      const ip = request.headers.get('cf-connecting-ip') || 'x', agora = Date.now();
+      const lista = (this.porIp.get(ip) || []).filter((t) => t > agora - 3600000);
+      if (lista.length >= LIMITE_CLIQUES_HORA) return Response.json({ ok: false }, { status: 429 });
+      lista.push(agora); this.porIp.set(ip, lista);
+      if (this.porIp.size > 5000) this.porIp.clear();
+      this.sql.exec('INSERT INTO cliques (id, dia, n) VALUES (?, ?, 1) ON CONFLICT(id, dia) DO UPDATE SET n = n + 1', id, hojeSP());
+      return Response.json({ ok: true });
+    }
+    // GET: resumo para o painel (cliques em 7 e 30 dias; menor preço em 30 dias e dias de histórico)
+    const dias = (n) => new Date(Date.now() - 3 * 3600000 - n * 86400000).toISOString().slice(0, 10);
+    const out = { cliques7: {}, cliques30: {}, precos: {} };
+    for (const r of this.sql.exec('SELECT id, SUM(n) AS t FROM cliques WHERE dia >= ? GROUP BY id', dias(6)).toArray()) out.cliques7[r.id] = r.t;
+    for (const r of this.sql.exec('SELECT id, SUM(n) AS t FROM cliques WHERE dia >= ? GROUP BY id', dias(29)).toArray()) out.cliques30[r.id] = r.t;
+    for (const r of this.sql.exec('SELECT id, MIN(preco) AS min30, COUNT(*) AS dias, MIN(dia) AS desde FROM precos WHERE dia >= ? GROUP BY id', dias(29)).toArray()) {
+      out.precos[r.id] = { min30: r.min30, dias: r.dias, desde: r.desde };
+    }
+    if (url.searchParams.get('id')) {
+      out.historico = this.sql.exec('SELECT dia, preco FROM precos WHERE id = ? ORDER BY dia', url.searchParams.get('id')).toArray();
+    }
+    return Response.json(out);
+  }
+}
+
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 
 export default {
@@ -72,6 +133,17 @@ export default {
       if (request.method !== 'GET' && request.method !== 'POST') return new Response(null, { status: 405 });
       const stub = env.PRESENCA.get(env.PRESENCA.idFromName('site'));
       return stub.fetch(request);
+    }
+    if (url.pathname === '/api/clique' || url.pathname === '/api/estatisticas') {
+      if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
+      if (url.pathname === '/api/clique' && request.method !== 'POST') return new Response(null, { status: 405, headers: CORS });
+      if (url.pathname === '/api/estatisticas' && request.method !== 'GET') return new Response(null, { status: 405, headers: CORS });
+      const stub = env.ESTATISTICAS.get(env.ESTATISTICAS.idFromName('site'));
+      const r = await stub.fetch(request);
+      const h = new Headers(r.headers);
+      for (const k in CORS) h.set(k, CORS[k]);
+      h.set('cache-control', 'no-store');
+      return new Response(r.body, { status: r.status, headers: h });
     }
     if (url.pathname === '/api/pedidos') {
       if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
@@ -84,5 +156,14 @@ export default {
       return new Response(r.body, { status: r.status, headers: h });
     }
     return env.ASSETS.fetch(request);
+  },
+
+  // a cada 6 horas: guarda o preço atual de cada oferta publicada (histórico de preços)
+  async scheduled(evento, env, ctx) {
+    const r = await env.ASSETS.fetch(new Request('https://colecionadordelivros.com.br/data/ofertas.json'));
+    if (!r.ok) return;
+    const ofertas = await r.json();
+    const stub = env.ESTATISTICAS.get(env.ESTATISTICAS.idFromName('site'));
+    await stub.fetch(new Request('https://interno/interno/precos', { method: 'POST', body: JSON.stringify(ofertas) }));
   }
 };

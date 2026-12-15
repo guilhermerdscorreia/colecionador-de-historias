@@ -75,6 +75,16 @@
   }
 
   /* ---------- lista ---------- */
+  /* estatísticas do site publicado (cliques e histórico de preços), mostradas como etiquetas na lista */
+  var estatisticas = null;
+  function carregarEstatisticas() {
+    var dom = (C.getConfig().dominio || '').replace(/\/+$/, '');
+    if (!dom) return;
+    fetch(dom + '/api/estatisticas', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d) { estatisticas = d; renderLista(); } }).catch(function () {});
+  }
+  setTimeout(carregarEstatisticas, 1500);
+
   function renderLista() {
     atualizarListaSeries();
     $('total').textContent = '(' + ofertas.length + ')';
@@ -91,6 +101,17 @@
       if (o.destaque) badges.push('<span class="badge">destaque</span>');
       if (o.aviso) badges.push('<span class="badge alerta" title="Aviso mostrado no site">⚠ ' + esc(o.aviso) + '</span>');
       if (o.serie) badges.push('<span class="badge" title="Série">' + esc(o.serie) + '</span>');
+      var est = estatisticas;
+      if (est) {
+        var c7 = (est.cliques7 && est.cliques7[o.id]) || 0, c30 = (est.cliques30 && est.cliques30[o.id]) || 0;
+        badges.push('<span class="badge" title="Cliques em “Ver oferta” no site: ' + c7 + ' nos últimos 7 dias, ' + c30 + ' nos últimos 30">👆 ' + c7 + ' em 7 dias</span>');
+        var hp = est.precos && est.precos[o.id];
+        if (hp && hp.dias >= 2) {
+          var menor = o.precoAtual <= hp.min30;
+          badges.push('<span class="badge' + (menor ? ' ok' : '') + '" title="Histórico desde ' + esc(C.dataBR(hp.desde)) + ' (' + hp.dias + ' dias com registro)">' +
+            (menor ? 'menor preço em 30 dias' : 'mín. 30 dias: ' + C.brl(hp.min30)) + '</span>');
+        }
+      }
       if (!o.capaUrl) badges.push(o.capaPequena
         ? '<span class="badge alerta" title="A capa encontrada era pequena demais e ficaria borrada. O site mostra a capa gerada até aparecer uma melhor.">capa recusada (baixa resolução)</span>'
         : '<span class="badge alerta">sem capa</span>');
