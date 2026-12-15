@@ -498,3 +498,54 @@ a.ao-vivo { text-decoration: none; }
   .filtros { width: 100%; }
   .ordem { justify-content: flex-end; }
 }
+
+/* ===================== responsividade (celular, tablet e PC) ===================== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: hidden; }
+/* o carrossel rola por dentro e nunca alarga a página */
+.carrossel { width: 100%; max-width: 100%; min-width: 0; contain: inline-size; }
+/* textos só para leitor de tela dentro do carrossel ficavam "soltos" e alargavam a página no celular */
+.carrossel, .card { position: relative; }
+
+/* contêiner centralizado */
+.wrap { width: min(1200px, 100% - 40px); max-width: 1200px; margin-inline: auto; }
+@media (max-width: 640px) { .wrap { width: calc(100% - 24px); } }
+
+/* grade de ofertas: 4 colunas no PC, 3 no tablet, 2 no celular (nunca maior que a tela) */
+.grade { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 1024px) { .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (max-width: 640px) { .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+
+/* card: mesma altura na linha, botões sempre alinhados na base */
+.card { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; height: 100%; }
+.card-corpo { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
+.card-titulo, .card-autor { overflow-wrap: anywhere; }
+.preco-linha { flex-wrap: wrap; row-gap: 0; column-gap: 8px; }
+.card-acoes { margin-top: auto; padding-top: 10px; align-items: stretch; }
+.card-acoes .btn, .card-acoes .btn-colecao { height: 38px; min-height: 38px; }
+.card-acoes .btn { white-space: nowrap; padding: 0 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.card-acoes .btn-colecao { width: 38px; min-width: 38px; padding: 0; }
+.card .btn { margin-top: 0; }
+
+@media (max-width: 640px) {
+  .card-capa { padding: 10px 10px 8px; }
+  .card-corpo { padding: 10px 10px 12px; gap: 3px; }
+  .card-titulo { font-size: .98rem; }
+  .card-autor { font-size: .82rem; }
+  .preco { font-size: 1.1rem; }
+  .preco-velho { font-size: .78rem; }
+  .card-meta { flex-direction: column; align-items: flex-start; gap: 4px; font-size: .74rem; }
+  .card-acoes { gap: 6px; }
+  .card-acoes .btn { font-size: .82rem; padding: 0 8px; }
+  .card-acoes .btn, .card-acoes .btn-colecao { height: 36px; min-height: 36px; }
+  .card-acoes .btn-colecao { width: 36px; min-width: 36px; }
+  .aviso-oferta { font-size: .7rem; }
+  .selo-edicao { font-size: .62rem; }
+}
+
+/* oferta do dia e mascote: empilhados no celular, sem cortes */
+@media (max-width: 640px) {
+  .spot-row { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .spot-oferta { min-width: 0; }
+  .spot-titulo { overflow-wrap: anywhere; }
+}
