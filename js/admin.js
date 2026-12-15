@@ -137,6 +137,7 @@
         '<td class="acoes-cel"><button class="btn btn-claro btn-peq" data-a="editar" data-id="' + esc(o.id) + '">Editar</button> ' +
         '<button class="btn btn-claro btn-peq" data-a="confirmar" data-id="' + esc(o.id) + '" title="Conferi na loja e o preço continua o mesmo">Preço confirmado</button> ' +
         '<button class="btn btn-claro btn-peq btn-wa" data-a="whatsapp" data-id="' + esc(o.id) + '" title="Copia o post pronto para colar no canal do WhatsApp">📋 WhatsApp</button> ' +
+        '<button class="btn btn-claro btn-peq" data-a="story" data-id="' + esc(o.id) + '" title="Baixa a arte 1080x1920 para os Stories do Instagram e copia o link para o adesivo">🖼️ Story</button> ' +
         '<button class="btn btn-perigo btn-peq" data-a="excluir" data-id="' + esc(o.id) + '">Excluir</button></td></tr>';
     }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--suave);padding:24px">' + (filtrando ? 'Nenhum livro encontrado nessa busca.' : 'Nenhuma oferta cadastrada. Use o cadastro rápido por ISBN acima.') + '</td></tr>';
     if (filtrando) {
@@ -156,6 +157,7 @@
     var acao = b.getAttribute('data-a');
     if (acao === 'editar') preencher(o);
     else if (acao === 'whatsapp') copiarPostWhatsApp(o, b);
+    else if (acao === 'story') gerarStory(o, b);
     else if (acao === 'confirmar') {
       o.atualizadoEm = new Date().toISOString();
       persistir();
@@ -198,6 +200,115 @@
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(texto).then(ok, function () { window.prompt('Copie o post:', texto); });
     } else { window.prompt('Copie o post:', texto); }
+  }
+
+  /* ---------- arte para Stories (1080x1920) ---------- */
+  var COR = { verde: '#1E4D3A', verdeEsc: '#163A2C', creme: '#F7F0E1', vinho: '#7B2438', ouro: '#E6CD96' };
+  function carregarImagem(src) {
+    return new Promise(function (ok) {
+      if (!src) return ok(null);
+      var i = new Image(); i.crossOrigin = 'anonymous';
+      i.onload = function () { ok(i.naturalWidth > 40 ? i : null); }; i.onerror = function () { ok(null); };
+      i.src = src;
+    });
+  }
+  function quebrarLinhas(ctx, texto, largura, max) {
+    var palavras = String(texto || '').split(/\s+/), linhas = [], atual = '';
+    palavras.forEach(function (p) {
+      var t = atual ? atual + ' ' + p : p;
+      if (ctx.measureText(t).width > largura && atual) { linhas.push(atual); atual = p; } else atual = t;
+    });
+    if (atual) linhas.push(atual);
+    if (linhas.length > max) { linhas = linhas.slice(0, max); linhas[max - 1] = linhas[max - 1].replace(/\s*\S*$/, '') + '…'; }
+    return linhas;
+  }
+  function retArred(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function desenharLogo(ctx, cx, cy, h) {
+    var f = h / 246;
+    function P(x, y) { return [cx + (x - 299) * f, cy + (y - 304) * f]; }
+    ctx.fillStyle = COR.creme;
+    var a = P(176, 181), b = P(266, 427); ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+    ctx.beginPath(); [P(299, 181), P(362, 181), P(422, 427), P(360, 427)].forEach(function (q, i) { i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.fill();
+    var c = P(430, 181); ctx.fillStyle = COR.vinho; ctx.beginPath(); ctx.arc(c[0], c[1], 43 * f, 0, Math.PI * 2); ctx.fill();
+  }
+  async function gerarStory(o, botao) {
+    var antes = botao.textContent; botao.textContent = 'Gerando…'; botao.disabled = true;
+    try {
+      try { await Promise.all(['700 64px "Playfair Display"', '900 64px "Playfair Display"', '400 40px Inter', '700 40px Inter'].map(function (f) { return document.fonts.load(f); })); } catch (e) {}
+      var cfg = C.getConfig();
+      var dominio = (cfg.dominio || 'https://colecionadordelivros.com.br').replace(/\/$/, '');
+      var W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var ctx = cv.getContext('2d');
+      var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, COR.verde); g.addColorStop(1, COR.verdeEsc);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(247,240,225,.06)'; ctx.lineWidth = 40;
+      [[960, 260, 260], [120, 1500, 320]].forEach(function (k) { ctx.beginPath(); ctx.arc(k[0], k[1], k[2], 0, Math.PI * 2); ctx.stroke(); });
+      // topo: logo + nome
+      desenharLogo(ctx, 200, 170, 90);
+      ctx.fillStyle = COR.creme; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      ctx.font = '700 46px "Playfair Display", Georgia, serif'; ctx.fillText('Colecionador de Livros', 280, 172);
+      // capa
+      var src = '';
+      try { if (o.capaUrl && /^https?:/.test(o.capaUrl)) src = dominio + '/capa?u=' + encodeURIComponent(o.capaUrl); } catch (e) {}
+      var img = await carregarImagem(src);
+      if (!img && o.isbn) img = await carregarImagem(dominio + '/capa?u=' + encodeURIComponent('https://covers.openlibrary.org/b/isbn/' + o.isbn + '-L.jpg?default=false'));
+      var bx = 190, by = 300, bw = 700, bh = 900, cw, ch;
+      if (img) { var r = Math.min(bw / img.naturalWidth, bh / img.naturalHeight); cw = img.naturalWidth * r; ch = img.naturalHeight * r; }
+      else { cw = 600; ch = 880; }
+      var cx = (W - cw) / 2, cy = by + (bh - ch) / 2;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20;
+      ctx.fillStyle = COR.creme; retArred(ctx, cx, cy, cw, ch, 14); ctx.fill(); ctx.restore();
+      ctx.save(); retArred(ctx, cx, cy, cw, ch, 14); ctx.clip();
+      if (img) ctx.drawImage(img, cx, cy, cw, ch);
+      else {
+        ctx.fillStyle = COR.vinho; ctx.fillRect(cx, cy, cw, ch);
+        ctx.fillStyle = COR.creme; ctx.textAlign = 'center'; ctx.font = '700 64px "Playfair Display", Georgia, serif';
+        quebrarLinhas(ctx, o.titulo, cw - 100, 6).forEach(function (l, i, arr) { ctx.fillText(l, W / 2, cy + ch / 2 - (arr.length - 1) * 40 + i * 80); });
+        ctx.font = '400 38px Inter, sans-serif'; ctx.fillStyle = COR.ouro; if (o.autor) ctx.fillText(o.autor, W / 2, cy + ch - 90);
+      }
+      ctx.restore();
+      // selo de desconto
+      var d = C.pct(o);
+      if (d > 0) {
+        ctx.fillStyle = COR.vinho; ctx.beginPath(); ctx.arc(cx + cw - 10, cy + 10, 105, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = COR.creme; ctx.lineWidth = 6; ctx.stroke();
+        ctx.fillStyle = COR.creme; ctx.textAlign = 'center'; ctx.font = '900 70px "Playfair Display", Georgia, serif'; ctx.fillText('-' + d + '%', cx + cw - 10, cy + 14);
+      }
+      // título e autor
+      ctx.textAlign = 'center'; ctx.fillStyle = COR.creme;
+      ctx.font = '700 60px "Playfair Display", Georgia, serif';
+      var y = 1290, lt = quebrarLinhas(ctx, o.titulo, 940, 2);
+      lt.forEach(function (l) { ctx.fillText(l, W / 2, y); y += 72; });
+      if (o.autor) { ctx.font = '400 38px Inter, sans-serif'; ctx.fillStyle = 'rgba(247,240,225,.8)'; ctx.fillText(quebrarLinhas(ctx, o.autor, 940, 1)[0], W / 2, y + 4); y += 60; }
+      // preço
+      y += 40;
+      if (o.precoCapa > o.precoAtual) {
+        ctx.font = '400 44px Inter, sans-serif'; ctx.fillStyle = 'rgba(247,240,225,.7)';
+        var de = 'de ' + C.brl(o.precoCapa), wde = ctx.measureText(de).width; ctx.fillText(de, W / 2, y);
+        ctx.strokeStyle = 'rgba(247,240,225,.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(W / 2 - wde / 2 + 50, y + 2); ctx.lineTo(W / 2 + wde / 2, y + 2); ctx.stroke();
+        y += 95;
+      }
+      ctx.font = '900 120px "Playfair Display", Georgia, serif'; ctx.fillStyle = COR.ouro; ctx.fillText(C.brl(o.precoAtual), W / 2, y);
+      // espaço do adesivo de link
+      var ly = 1700;
+      ctx.setLineDash([16, 12]); ctx.strokeStyle = 'rgba(247,240,225,.55)'; ctx.lineWidth = 4;
+      retArred(ctx, 240, ly - 60, 600, 120, 60); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = COR.creme; ctx.font = '700 40px Inter, sans-serif'; ctx.fillText('👆 Toque no link', W / 2, ly);
+      ctx.font = '400 28px Inter, sans-serif'; ctx.fillStyle = 'rgba(247,240,225,.65)';
+      ctx.fillText(o.loja + ' · preço sujeito a alteração' + (o.loja === 'Amazon' ? ' · link de afiliado' : ''), W / 2, 1830);
+      var blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'story-' + C.semAcento(o.titulo).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) + '.png';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+      var link = dominio + '/livro?id=' + encodeURIComponent(o.id);
+      try { await navigator.clipboard.writeText(link); } catch (e) {}
+      mostrar($('msg-lista'), 'Arte de "' + o.titulo + '" baixada' + (img ? '' : ' (sem foto da capa: usei a capa desenhada)') + '. O link do livro foi copiado: no Story, use o adesivo "Link" e cole. ' + link);
+    } catch (e) {
+      mostrar($('msg-lista'), 'Não consegui gerar a arte: ' + e.message, 'erro');
+    } finally { botao.textContent = antes; botao.disabled = false; }
   }
 
   /* ---------- procurar capas que faltam ---------- */
