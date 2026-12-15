@@ -1,5 +1,29 @@
 [
   {
+    "id": "o-mxp0wf6d5x8",
+    "titulo": "Memórias do subsolo",
+    "autor": "Fiódor Dostoiévski, Maria Vragova",
+    "editora": "Principis",
+    "genero": "Clássicos",
+    "serie": "",
+    "edicao": "",
+    "isbn": "9786550974114",
+    "asin": "6550974119",
+    "idLoja": "",
+    "precoCapa": 19.9,
+    "precoAtual": 10.53,
+    "menorPreco": 10.53,
+    "loja": "Amazon",
+    "link": "",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_800565-MLB120239034901_102026-F-memorias-do-subsolo--obra-classica-de-flodor-dostoievski.webp",
+    "capaAproximada": false,
+    "atualizadoEm": "2026-12-15T18:16:34.262Z",
+    "destaque": false,
+    "preVenda": "",
+    "aviso": "",
+    "monitorar": false
+  },
+  {
     "id": "o-mxowhuj57ru",
     "titulo": "Duna",
     "autor": "Frank Herbert",
@@ -70,8 +94,7 @@
     "aviso": "",
     "monitorar": false,
     "capaNaoEncontrada": 105,
-    "capaTentativaEm": "2026-12-15T16:35:31.677Z",
-    "capaVerificada": 5
+    "capaTentativaEm": "2026-12-15T18:17:57.314Z"
   },
   {
     "id": "o-mxowe4jgl1b",
