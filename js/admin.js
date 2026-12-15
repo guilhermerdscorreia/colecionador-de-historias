@@ -208,20 +208,47 @@
 
   /* ---------- revisar categorias (só sugere; você escolhe o que aplicar) ---------- */
   var sugestoes = [];
+  /* gêneros amplos: se a base de livros indicar um mais específico, o painel sugere a troca */
+  var GENEROS_AMPLOS = ['Não-ficção', 'Literatura e ficção', ''];
+  var revisando = false;
   $('btn-revisar').addEventListener('click', function () {
+    if (revisando) return;
     sugestoes = [];
+    var porIsbn = [];
     ofertas.forEach(function (o) {
       var f = C.generoForte(o.titulo, o.autor, o.editora);
-      if (f && f.genero !== o.genero && o.sugestaoRecusada !== f.genero) sugestoes.push({ id: o.id, titulo: o.titulo, atual: o.genero, genero: f.genero, motivo: f.motivo });
+      if (f) {
+        if (f.genero !== o.genero && o.sugestaoRecusada !== f.genero) sugestoes.push({ id: o.id, titulo: o.titulo, atual: o.genero, genero: f.genero, motivo: f.motivo });
+        return;
+      }
+      if (o.isbn && (GENEROS_AMPLOS.indexOf(o.genero || '') !== -1 || o.genero === 'Suspense')) porIsbn.push(o);
     });
-    if (!sugestoes.length) { $('revisao').hidden = true; mostrar($('msg-lista'), 'Nenhuma mudança de categoria sugerida.'); return; }
-    $('revisao-corpo').innerHTML = sugestoes.map(function (s, i) {
-      return '<tr><td><input type="checkbox" checked data-sug="' + i + '" aria-label="Aplicar"></td>' +
-        '<td>' + esc(s.titulo) + '</td><td>' + esc(s.atual || '—') + '</td><td><strong>' + esc(s.genero) + '</strong></td>' +
-        '<td><small>' + esc(s.motivo) + '</small></td></tr>';
-    }).join('');
-    $('revisao').hidden = false;
-    $('revisao').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    var btn = $('btn-revisar'), msg = $('msg-lista'), feitos = 0;
+    revisando = true; btn.disabled = true;
+    var seq = Promise.resolve();
+    porIsbn.forEach(function (o) {
+      seq = seq.then(function () {
+        mostrar(msg, 'Consultando a categoria nas bases de livros: ' + (++feitos) + ' de ' + porIsbn.length + '...', 'fixo');
+        return C.generoPorIsbn(o.isbn).then(function (g) {
+          if (!g || g === o.genero || g === o.sugestaoRecusada) return;
+          if (o.genero === 'Suspense' && g !== 'Terror') return;          // de Suspense, só separa o que é terror
+          if (GENEROS_AMPLOS.indexOf(g) !== -1 && o.genero) return;      // não troca amplo por amplo
+          sugestoes.push({ id: o.id, titulo: o.titulo, atual: o.genero, genero: g, motivo: 'categoria nas bases de livros (pelo ISBN)' });
+        });
+      });
+    });
+    seq.then(function () {
+      revisando = false; btn.disabled = false;
+      if (!sugestoes.length) { $('revisao').hidden = true; mostrar(msg, 'Nenhuma mudança de categoria sugerida.'); return; }
+      msg.hidden = true;
+      $('revisao-corpo').innerHTML = sugestoes.map(function (s, i) {
+        return '<tr><td><input type="checkbox" checked data-sug="' + i + '" aria-label="Aplicar"></td>' +
+          '<td>' + esc(s.titulo) + '</td><td>' + esc(s.atual || '—') + '</td><td><strong>' + esc(s.genero) + '</strong></td>' +
+          '<td><small>' + esc(s.motivo) + '</small></td></tr>';
+      }).join('');
+      $('revisao').hidden = false;
+      $('revisao').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
   });
 
   $('revisao-aplicar').addEventListener('click', function () {

@@ -1004,6 +1004,16 @@
     }
   }
 
+  /* gênero sugerido pelas bases de livros a partir do ISBN (Google Books primeiro, depois BrasilAPI) */
+  function generoPorIsbn(isbn) {
+    var limpo = String(isbn || '').replace(/[^0-9Xx]/g, '');
+    if (limpo.length < 10) return Promise.resolve('');
+    return buscarGoogleBooks(limpo).then(function (g) {
+      if (g && g.genero) return g.genero;
+      return buscarBrasilApi(limpo).then(function (b) { return (b && b.genero) || ''; });
+    }).catch(function () { return ''; });
+  }
+
   function consultarIsbn(isbn) {
     var limpo = String(isbn || '').replace(/[^0-9Xx]/g, '');
     if (limpo.length < 10) return Promise.resolve(null);
@@ -1082,6 +1092,7 @@
     mapearGenero: mapearGenero,
     generoForte: generoForte,
     consultarIsbn: consultarIsbn,
+    generoPorIsbn: generoPorIsbn,
     amostras: amostras,
     configPadrao: configPadrao,
     ready: ready,
