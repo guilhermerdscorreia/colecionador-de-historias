@@ -344,6 +344,13 @@
     return url;
   }
 
+  /* no site publicado, as capas passam pela cópia guardada no Cloudflare (/capa): mais rápido e sem baixar duas vezes */
+  function viaCache(url) {
+    if (!url || IS_LOCAL || location.protocol === 'file:' || /^data:/.test(url)) return url;
+    if (!/^https?:\/\/(covers\.openlibrary\.org|books\.google\.com|books\.googleusercontent\.com|http2\.mlstatic\.com|down-[a-z0-9-]+\.img\.susercontent\.com)\//.test(url)) return url;
+    return '/capa?u=' + encodeURIComponent(url);
+  }
+
   function capaHTML(o) {
     var reserva = urlCapaOpenLibrary(o.isbn);
     var grande = capaGrande(o.capaUrl);
@@ -352,8 +359,8 @@
       var alts = [];
       if (grande && grande !== o.capaUrl) alts.push(o.capaUrl);          // se a versão grande falhar, usa a original
       if (o.capaUrl && reserva && reserva !== o.capaUrl) alts.push(reserva);
-      var alt = alts.length ? ' data-alt="' + esc(alts.join('|')) + '"' : '';
-      return '<img class="capa-img" src="' + esc(src) + '"' + alt + ' alt="Capa de ' + esc(o.titulo) +
+      var alt = alts.length ? ' data-alt="' + esc(alts.map(viaCache).join('|')) + '"' : '';
+      return '<img class="capa-img" src="' + esc(viaCache(src)) + '"' + alt + ' alt="Capa de ' + esc(o.titulo) +
         '" loading="lazy" referrerpolicy="no-referrer" onload="CDH.capaCarregou(this)" onerror="CDH.capaFalhou(this)">' +
         capaGeradaHTML(o, true);
     }
@@ -387,9 +394,10 @@
     img.setAttribute('data-recorte', '1');
     var src = img.currentSrc || img.src;
     if (!src || src.indexOf('data:') === 0) return;
-    var t = new Image();
-    t.crossOrigin = 'anonymous';
-    t.onload = function () {
+    var mesmaOrigem = src.indexOf(location.origin + '/') === 0;
+    var t = mesmaOrigem ? img : new Image();
+    if (!mesmaOrigem) t.crossOrigin = 'anonymous';
+    var analisar = function () {
       try {
         var W = t.naturalWidth, H = t.naturalHeight;
         var esc = Math.min(1, 400 / Math.max(W, H));          // analisa uma versão reduzida (rápido)
@@ -438,7 +446,7 @@
         img.src = c2.toDataURL('image/jpeg', 0.9);
       } catch (e) { /* imagem sem permissão de leitura: fica como está */ }
     };
-    t.src = src;
+    if (mesmaOrigem) analisar(); else { t.onload = analisar; t.src = src; }
   }
 
   function capaFalhou(img) {

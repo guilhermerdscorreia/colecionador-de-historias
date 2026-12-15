@@ -124,11 +124,37 @@ export class Estatisticas extends DurableObject {
   }
 }
 
+// Capas: guarda no Cloudflare uma cópia das imagens das fontes permitidas (carrega rápido e sem depender da fonte).
+const HOSTS_CAPA = /^(covers\.openlibrary\.org|archive\.org|[a-z0-9-]+\.us\.archive\.org|books\.google\.com|books\.googleusercontent\.com|http2\.mlstatic\.com|down-[a-z0-9-]+\.img\.susercontent\.com)$/;
+const UM_MES = 30 * 24 * 3600;
+async function servirCapa(request, ctx) {
+  const url = new URL(request.url);
+  let alvo;
+  try { alvo = new URL(url.searchParams.get('u') || ''); } catch (e) { return new Response('capa inválida', { status: 400 }); }
+  if (!/^https?:$/.test(alvo.protocol) || !HOSTS_CAPA.test(alvo.hostname)) return new Response('fonte não permitida', { status: 400 });
+  alvo.protocol = 'https:';
+  const cache = caches.default;
+  const chave = new Request(url.toString(), { method: 'GET' });
+  const guardada = await cache.match(chave);
+  if (guardada) return guardada;
+  const r = await fetch(alvo.toString(), { redirect: 'follow', cf: { cacheTtl: UM_MES, cacheEverything: true } });
+  const tipo = r.headers.get('content-type') || '';
+  if (!r.ok || !/^image\//.test(tipo)) return new Response('capa indisponível', { status: 404, headers: { 'cache-control': 'public, max-age=3600' } });
+  const resp = new Response(r.body, { headers: {
+    'content-type': tipo,
+    'cache-control': 'public, max-age=' + UM_MES + ', immutable',
+    'access-control-allow-origin': '*'
+  } });
+  ctx.waitUntil(cache.put(chave, resp.clone()));
+  return resp;
+}
+
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/capa') return servirCapa(request, ctx);
     if (url.pathname === '/api/ao-vivo') {
       if (request.method !== 'GET' && request.method !== 'POST') return new Response(null, { status: 405 });
       const stub = env.PRESENCA.get(env.PRESENCA.idFromName('site'));

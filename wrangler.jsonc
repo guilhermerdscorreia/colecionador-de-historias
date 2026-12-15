@@ -7,7 +7,7 @@
   "assets": {
     "directory": "./_site",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/capa"]
   },
   "durable_objects": {
     "bindings": [
