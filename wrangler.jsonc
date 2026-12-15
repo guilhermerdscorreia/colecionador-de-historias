@@ -1,5 +1,5 @@
 // Configuração do Cloudflare (Workers). O site é a pasta _site, montada pelo comando de build do painel do Cloudflare.
-// O código em worker/ roda para /api/*, /capa e a página de livro (prévia nas redes); o resto é servido direto como arquivo estático.
+// O código em worker/ roda para /api/*, /capa, o painel (/admin, protegido por senha) e a página de livro (prévia nas redes); o resto é servido direto como arquivo estático.
 {
   "name": "colecionador-de-historias",
   "main": "worker/index.js",
@@ -7,7 +7,7 @@
   "assets": {
     "directory": "./_site",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/capa", "/livro.html", "/livro"]
+    "run_worker_first": ["/api/*", "/capa", "/livro.html", "/livro", "/admin", "/admin.html", "/admin/*"]
   },
   "durable_objects": {
     "bindings": [

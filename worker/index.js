@@ -191,11 +191,44 @@ async function paginaLivro(request, env) {
   return new Response(nova.body, { status: 200, headers: h });
 }
 
+// Painel: pede senha (Basic Auth). A senha fica só no Cloudflare, no segredo ADMIN_SENHA do Worker.
+function iguais(a, b) {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) d |= (x[i] || 0) ^ (y[i] || 0);
+  return d === 0;
+}
+function pedirSenha(msg) {
+  return new Response(msg || 'Painel protegido. Digite a senha.', { status: 401, headers: {
+    'www-authenticate': 'Basic realm="Painel do Colecionador de Livros", charset="UTF-8"',
+    'cache-control': 'no-store', 'content-type': 'text/plain; charset=utf-8'
+  } });
+}
+async function painel(request, env) {
+  const senha = env.ADMIN_SENHA;
+  if (!senha) return env.ASSETS.fetch(request);   // ainda sem senha cadastrada: abre como antes
+  const auth = request.headers.get('authorization') || '';
+  let ok = false;
+  if (auth.startsWith('Basic ')) {
+    try {
+      const txt = new TextDecoder().decode(Uint8Array.from(atob(auth.slice(6)), (c) => c.charCodeAt(0)));
+      ok = iguais(txt.slice(txt.indexOf(':') + 1), senha);
+    } catch (e) { ok = false; }
+  }
+  if (!ok) return pedirSenha();
+  const r = await env.ASSETS.fetch(request);
+  const h = new Headers(r.headers);
+  h.set('cache-control', 'no-store');
+  h.set('x-robots-tag', 'noindex, nofollow');
+  return new Response(r.body, { status: r.status, headers: h });
+}
+
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/admin' || url.pathname === '/admin.html' || url.pathname.startsWith('/admin/')) return painel(request, env);
     if (url.pathname === '/capa') return servirCapa(request, ctx);
     if (url.pathname === '/livro.html' || url.pathname === '/livro') return paginaLivro(request, env);
     if (url.pathname === '/api/ao-vivo') {
