@@ -158,8 +158,8 @@
       githubRepo: '',
       githubBranch: 'main',
       tagAmazon: '',
-      mlMattTool: '',
-      mlMattWord: 'colecionador',
+      mlMattTool: '20762185',            // ID de afiliado do Mercado Livre (matt_tool)
+      mlMattWord: 'guilhermerdscorreia', // etiqueta de afiliado do Mercado Livre (matt_word)
       whatsapp: '',
       telegram: '',
       instagram: ''
@@ -191,6 +191,7 @@
     [base, extra].forEach(function (src) {
       if (!src || typeof src !== 'object') return;
       for (var k in src) {
+        if (k === 'mlMattWord' && src[k] === 'colecionador') continue;   // etiqueta provisória antiga: usa a real
         if (src[k] !== undefined && src[k] !== null && src[k] !== '') r[k] = src[k];
       }
     });
