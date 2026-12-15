@@ -94,6 +94,7 @@
     "autor": "Editora Garnier",
     "editora": "Editora Garnier",
     "genero": "Clássicos",
+    "serie": "",
     "isbn": "9786584956193",
     "asin": "6584956199",
     "idLoja": "",
@@ -102,13 +103,13 @@
     "menorPreco": 18.48,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://books.google.com/books/content?id=m3Wn519KafkC&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
-    "capaAproximada": true,
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_843789-MLA117885578081_092026-F.webp",
+    "capaAproximada": false,
     "atualizadoEm": "2026-12-15T00:02:55.702Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxnxtzkmuxi",
