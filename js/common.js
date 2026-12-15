@@ -519,8 +519,6 @@
       '<a href="series.html">Séries</a>' +
       '<a href="index.html#lancamentos">Lançamentos</a>' +
       '<a href="guias.html">Guias</a>' +
-      '<a class="rede-mob" data-rede="whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>Canal no WhatsApp</a>' +
-      '<a class="rede-mob" data-rede="telegram" href="#" target="_blank" rel="noopener noreferrer" hidden>Canal no Telegram</a>' +
       '<a href="sobre.html">Quem somos</a>' +
       '<a href="transparencia.html">Transparência</a>' +
       '</nav></details></div>' +
