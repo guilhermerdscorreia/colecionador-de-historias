@@ -686,6 +686,7 @@
     var c = C.getConfig();
     var saida = {};
     Object.keys(C.configPadrao()).forEach(function (k) { saida[k] = c[k] == null ? '' : c[k]; });
+    saida.nomeSite = C.configPadrao().nomeSite;   // o nome do site vem do código (não do rascunho antigo)
     saida.githubRepo = $('gh-repo').value.trim();
     saida.githubBranch = $('gh-branch').value.trim() || 'main';
     return saida;
