@@ -442,3 +442,39 @@ a.chip { text-decoration: none; display: inline-block; }
   .hero-inner { order: 1; padding: 28px 0 10px; }
   .hero-img { order: 2; position: static; inset: auto; width: 100%; max-width: 640px; height: auto; margin: 0 auto; object-fit: contain; }
 }
+a.ao-vivo { text-decoration: none; }
+.ao-vivo .av-pessoas[hidden] { display: none; }
+@media (max-width: 480px) { .ao-vivo-topo .av-pessoas { display: none; } }
+
+/* selo de edição (capa dura, edição de luxo, vol. 2...) */
+.selo-edicao { display: inline-block; margin: 0 0 6px; padding: 2px 8px; border: 1.5px solid #111; border-radius: 4px; background: #fff; color: #111; font-size: .68rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.spot-oferta .selo-edicao { display: table; margin: 4px 0 10px; }
+
+/* carrossel "Acabaram de chegar" */
+.carrossel { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(190px, 220px); gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 14px; scrollbar-width: thin; }
+.carrossel > .card { scroll-snap-align: start; }
+.carrossel-setas { display: flex; gap: 8px; }
+.carrossel-setas .seta { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #111; background: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: 2px 2px 0 #111; }
+.carrossel-setas .seta:hover { background: #F6D32D; }
+@media (max-width: 760px) { .carrossel-setas { display: none; } .carrossel { grid-auto-columns: 62%; } }
+#recentes .secao-topo { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+
+/* perguntas frequentes */
+.faq details { background: #fff; border: 1px solid var(--borda, #e6dcc6); border-radius: 10px; margin: 0 0 10px; padding: 0 18px; }
+.faq summary { cursor: pointer; padding: 14px 0; font-weight: 700; list-style: none; position: relative; padding-right: 28px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; position: absolute; right: 0; top: 10px; font-size: 1.4rem; font-weight: 400; }
+.faq details[open] summary::after { content: '−'; }
+.faq details p { margin: 0 0 16px; color: #3b3a35; line-height: 1.55; }
+
+/* "Não achou? Peça um livro" */
+.pedir { margin: 34px 0; padding: 24px 26px; background: #fff; border: 2px solid #111; border-radius: 12px; box-shadow: 5px 5px 0 #111; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 10px 28px; align-items: center; }
+.pedir h2 { margin: 0 0 6px; font-size: 1.5rem; }
+.pedir p { margin: 0; color: #3b3a35; }
+.pedir-form { display: flex; gap: 10px; }
+.pedir-form input { flex: 1; min-width: 0; padding: 12px 14px; border: 1.5px solid #111; border-radius: 8px; font: inherit; }
+.pedir-msg { grid-column: 1 / -1; font-weight: 600; color: #1E4D3A; }
+@media (max-width: 760px) { .pedir { grid-template-columns: minmax(0, 1fr); } .pedir-form { flex-direction: column; } }
+.ao-vivo { white-space: nowrap; }
+@media (max-width: 480px) { .ao-vivo-topo .av-rot { display: none; } }
+.carrossel .card-acoes .btn { white-space: nowrap; }

@@ -309,6 +309,7 @@
     $('f-editora').value = o.editora || '';
     $('f-genero').value = o.genero;
     $('f-serie').value = o.serie || '';
+    $('f-edicao').value = o.edicao || '';
     $('f-loja').value = o.loja;
     $('f-capa-preco').value = o.precoCapa || '';
     $('f-preco').value = o.precoAtual;
@@ -346,6 +347,7 @@
       editora: $('f-editora').value.trim(),
       genero: $('f-genero').value,
       serie: $('f-serie').value.trim(),
+      edicao: $('f-edicao').value.trim(),
       isbn: isbn,
       asin: asin,
       idLoja: $('f-idloja').value.trim(),
@@ -723,6 +725,35 @@
   }
 
   $('form-gh').addEventListener('submit', function (e) { e.preventDefault(); publicar(false); });
+
+  /* ---------- pedidos dos leitores (lidos do site publicado) ---------- */
+  var KEY_PEDIDOS_OK = 'cdh_pedidos_ok_v1';
+  function pedidosAtendidos() { try { return JSON.parse(localStorage.getItem(KEY_PEDIDOS_OK) || '{}'); } catch (e) { return {}; } }
+  function carregarPedidos() {
+    var msg = $('msg-pedidos'), tab = $('tab-pedidos');
+    var dom = (C.getConfig().dominio || '').replace(/\/+$/, '');
+    if (!dom) { mostrar(msg, 'Preencha o "Endereço do site" em Configurações para ver os pedidos.', 'fixo'); return; }
+    mostrar(msg, 'Buscando pedidos...', 'fixo');
+    fetch(dom + '/api/pedidos', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      var ok = pedidosAtendidos();
+      var lista = ((d && d.pedidos) || []).filter(function (p) { return !ok[C.semAcento(p.texto).toLowerCase()]; });
+      lista.sort(function (a, b) { return b.vezes - a.vezes || b.ultimo - a.ultimo; });
+      if (!lista.length) { tab.hidden = true; mostrar(msg, 'Nenhum pedido novo por enquanto.', 'fixo'); return; }
+      msg.hidden = true; tab.hidden = false;
+      $('tbody-pedidos').innerHTML = lista.map(function (p) {
+        return '<tr><td>' + esc(p.texto) + '</td><td>' + p.vezes + '</td><td>' + esc(new Date(p.ultimo).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</td>' +
+          '<td><button class="btn btn-claro" style="padding:6px 12px;font-size:.85rem" type="button" data-pedido="' + esc(p.texto) + '">Atendido</button></td></tr>';
+      }).join('');
+    }).catch(function () { mostrar(msg, 'Não consegui buscar os pedidos agora (o site está no ar?).', 'erro'); });
+  }
+  $('btn-pedidos').addEventListener('click', carregarPedidos);
+  $('tbody-pedidos').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pedido]'); if (!b) return;
+    var ok = pedidosAtendidos(); ok[C.semAcento(b.getAttribute('data-pedido')).toLowerCase()] = 1;
+    localStorage.setItem(KEY_PEDIDOS_OK, JSON.stringify(ok));
+    b.closest('tr').remove();
+  });
+  carregarPedidos();
 
   /* ---------- publicação automática ---------- */
   function autoLigado() { return localStorage.getItem(KEY_AUTOPUB) !== '0'; }

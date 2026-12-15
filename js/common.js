@@ -467,7 +467,7 @@
       '<header class="topo"><div class="wrap topo-in">' +
       '<a class="logo" href="index.html" aria-label="Colecionador de Livros — página inicial">' + LOGO_SVG +
       '<span class="logo-txt">Colecionador<br>de Livros</span></a>' +
-      '<span class="ao-vivo ao-vivo-topo" data-ao-vivo hidden><i aria-hidden="true"></i>AO VIVO · <b>0</b></span>' +
+      '<a class="ao-vivo ao-vivo-topo" href="index.html#ofertas" data-ao-vivo hidden><i aria-hidden="true"></i>AO VIVO · <b class="av-ofertas">0</b><span class="av-rot">&nbsp;ofertas</span><span class="av-pessoas" hidden> · <b>0</b>&nbsp;online</span></a>' +
       '<nav class="nav" aria-label="Principal">' +
       '<a href="index.html#ofertas">Ofertas</a>' +
       '<a href="series.html">Séries</a>' +
@@ -1101,10 +1101,21 @@
     });
   }
 
-  /* ---------- "ao vivo": visitantes ativos de verdade (contados pelo Worker do Cloudflare em /api/ao-vivo) ---------- */
-  var AO_VIVO_MIN = 3;               // abaixo disso o selo fica escondido
+  /* ---------- "ao vivo": ofertas no ar (sempre) + pessoas navegando agora (só a partir de 3) ----------
+     As pessoas são contadas pelo Worker do Cloudflare em /api/ao-vivo, com um código aleatório por aba. */
+  var AO_VIVO_MIN = 3;               // abaixo disso a parte "online" fica escondida
   var AO_VIVO_INTERVALO = 60000;     // cada aba avisa que está aberta a cada 60 s (só enquanto visível)
   function iniciarAoVivo() {
+    ready().then(function () {
+      var n = getOfertasPublicas().length;
+      var els = document.querySelectorAll('[data-ao-vivo]');
+      for (var k = 0; k < els.length; k++) {
+        var b = els[k].querySelector('.av-ofertas');
+        if (b) b.textContent = n.toLocaleString('pt-BR');
+        els[k].hidden = !n;
+        els[k].title = n + (n === 1 ? ' oferta no ar agora' : ' ofertas no ar agora');
+      }
+    });
     if (IS_LOCAL || /admin\.html$/.test(location.pathname)) return;
     var id = '';
     try { id = sessionStorage.getItem('cdh_aba') || ''; } catch (e) { /* sem storage */ }
@@ -1114,13 +1125,11 @@
     }
     var ultimo = 0;
     function mostrar(n) {
-      var els = document.querySelectorAll('[data-ao-vivo]');
+      var els = document.querySelectorAll('[data-ao-vivo] .av-pessoas');
       for (var k = 0; k < els.length; k++) {
-        var el = els[k];
-        el.hidden = !(n >= AO_VIVO_MIN);
-        var num = el.querySelector('b');
+        els[k].hidden = !(n >= AO_VIVO_MIN);
+        var num = els[k].querySelector('b');
         if (num) num.textContent = n.toLocaleString('pt-BR');
-        el.title = n + (n === 1 ? ' pessoa navegando' : ' pessoas navegando') + ' no site agora';
       }
     }
     function avisar() {
@@ -1130,7 +1139,7 @@
       fetch('/api/ao-vivo?id=' + id, { method: 'POST', cache: 'no-store', keepalive: true })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) { if (d && typeof d.ativos === 'number') mostrar(d.ativos); })
-        .catch(function () { /* sem contador: o selo continua escondido */ });
+        .catch(function () { /* sem contador: só a parte de ofertas aparece */ });
     }
     avisar();
     setInterval(avisar, AO_VIVO_INTERVALO);

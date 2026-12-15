@@ -58,6 +58,7 @@
       '<div class="livro-capa">' + C.capaHTML(o) + '</div>' +
       '<div class="livro-info">' +
       '<span class="livro-genero">' + esc(o.genero) + (o.preVenda ? ' · Pré-venda' : '') + '</span>' +
+      (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
       '<h1>' + esc(o.titulo) + '</h1>' +
       '<p class="livro-autor">por ' + esc(o.autor) + '</p>' +
       '<div class="caixa-preco">' +

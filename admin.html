@@ -66,6 +66,7 @@
           <div class="campo"><label for="f-titulo">Título *</label><input id="f-titulo" required></div>
           <div class="campo"><label for="f-autor">Autor *</label><input id="f-autor" required></div>
           <div class="campo"><label for="f-editora">Editora</label><input id="f-editora"></div>
+          <div class="campo"><label for="f-edicao">Edição (opcional, vira um selo)</label><input id="f-edicao" maxlength="30" list="lista-edicoes" placeholder="ex.: Capa dura, Edição de luxo, Vol. 2"><datalist id="lista-edicoes"><option value="Capa dura"><option value="Edição de luxo"><option value="Edição especial"><option value="Edição de bolso"><option value="Capa almofadada"><option value="Com brindes"></datalist></div>
           <div class="campo"><label for="f-serie">Série (opcional)</label><input id="f-serie" list="lista-series" placeholder="ex.: Harry Potter"><datalist id="lista-series"></datalist></div>
           <div class="campo"><label for="f-genero">Gênero *</label><select id="f-genero" required></select></div>
           <div class="campo"><label for="f-loja">Loja *</label>
@@ -121,6 +122,17 @@
     </section>
 
     <!-- ===== Publicar ===== -->
+    <section class="painel" id="sec-pedidos">
+      <h2>Pedidos dos leitores</h2>
+      <p class="dica">Livros que os visitantes pediram em "Não achou? Peça um livro". Os mais pedidos são boas ideias de próximas ofertas.</p>
+      <div class="acoes"><button class="btn btn-claro" type="button" id="btn-pedidos">Atualizar pedidos</button></div>
+      <div id="msg-pedidos" class="msg" hidden></div>
+      <div class="tabela-wrap"><table class="tabela-admin" id="tab-pedidos" hidden>
+        <thead><tr><th>Livro pedido</th><th>Vezes</th><th>Último pedido</th><th></th></tr></thead>
+        <tbody id="tbody-pedidos"></tbody>
+      </table></div>
+    </section>
+
     <section class="painel" id="sec-publicar">
       <h2>Publicar no site</h2>
       <p class="dica">O site público lê os arquivos <code>data/ofertas.json</code> e <code>data/config.json</code> do repositório no GitHub. O botão abaixo grava os dois arquivos direto lá, sem precisar instalar nada, e o site é atualizado em poucos minutos.</p>

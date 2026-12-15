@@ -19,6 +19,7 @@
       (o.preVenda ? '<span class="tag-pre">Pré-venda</span>' : '') +
       '</a>' +
       '<div class="card-corpo">' +
+      (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
       '<h3 class="card-titulo"><a href="' + esc(href) + '">' + esc(o.titulo) + '</a></h3>' +
       '<p class="card-autor">' + esc(o.autor) + '</p>' +
       '<div class="preco-linha"><strong class="preco">' + C.brl(o.precoAtual) + '</strong>' +

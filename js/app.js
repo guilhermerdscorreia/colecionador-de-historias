@@ -26,6 +26,7 @@
       (o.preVenda ? '<span class="tag-pre">Pré-venda</span>' : '') +
       '</a>' +
       '<div class="card-corpo">' +
+      (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
       '<h3 class="card-titulo"><a href="' + esc(href) + '">' + esc(o.titulo) + '</a></h3>' +
       '<p class="card-autor">' + esc(o.autor) + '</p>' +
       '<div class="preco-linha"><strong class="preco">' + C.brl(o.precoAtual) + '</strong>' +
@@ -180,6 +181,7 @@
       return (b.destaque ? 1 : 0) - (a.destaque ? 1 : 0) || C.pct(b) - C.pct(a);
     });
     var o = candidatos[0];
+    idSpot = o.id;
     var p = C.pct(o);
     var href = 'livro.html?id=' + encodeURIComponent(o.id);
     var estrela = p > 0
@@ -193,6 +195,7 @@
       '<div class="spot-info">' +
       '<div class="spot-kicker"><span class="spot-badge">' + (o.preVenda ? 'PRÉ-VENDA EM DESTAQUE' : 'OFERTA DO DIA') + '</span><span class="spot-when">' + esc(C.quando(o.atualizadoEm)) + '</span></div>' +
       '<span class="spot-meta">' + esc(o.editora || o.autor) + ' · ' + esc(o.loja) + '</span>' +
+      (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
       '<h2 class="spot-titulo"><a href="' + esc(href) + '">' + esc(o.titulo) + '</a></h2>' +
       '<p class="spot-autor">' + esc(o.autor) + '</p>' +
       '<div class="spot-preco"><strong>' + C.brl(o.precoAtual) + '</strong>' + precoAntigo + '</div>' +
@@ -201,11 +204,54 @@
       C.botaoColecaoHTML(o, true) + '</div></div>';
   }
 
+  var idSpot = null;
+  /* carrossel "Acabaram de chegar": a ordem do arquivo é a de cadastro (as novas entram no começo) */
+  function renderRecentes() {
+    var sec = document.getElementById('recentes');
+    if (!sec) return;
+    var l = todas.filter(function (o) { return o.id !== idSpot && !o.preVenda; }).slice(0, 10);
+    sec.hidden = l.length < 4;
+    var el = document.getElementById('carrossel-recentes');
+    el.innerHTML = l.map(cardHTML).join('');
+    var setas = sec.querySelectorAll('.seta');
+    for (var i = 0; i < setas.length; i++) {
+      setas[i].onclick = function () {
+        var card = el.querySelector('.card');
+        var passo = card ? card.getBoundingClientRect().width + 18 : 240;
+        el.scrollBy({ left: passo * 2 * Number(this.getAttribute('data-dir')), behavior: 'smooth' });
+      };
+    }
+  }
+
+  /* "Não achou? Peça um livro": envia só o texto, sem dados pessoais */
+  (function () {
+    var form = document.getElementById('form-pedir');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var campo = document.getElementById('pedir-texto'), msg = document.getElementById('pedir-msg');
+      var texto = campo.value.trim();
+      if (texto.length < 3) return;
+      var btn = form.querySelector('button'); btn.disabled = true;
+      var base = C.IS_LOCAL ? (C.getConfig().dominio || '') : '';
+      fetch(base + '/api/pedidos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ texto: texto }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (d) {
+          msg.hidden = false;
+          if (d && d.ok) { msg.textContent = 'Pedido anotado! Quando aparecer uma boa oferta de "' + texto + '", ela entra aqui e nos canais.'; campo.value = ''; }
+          else msg.textContent = (d && d.erro) || 'Não deu para enviar agora. Tente de novo em instantes.';
+        })
+        .catch(function () { msg.hidden = false; msg.textContent = 'Não deu para enviar agora. Tente de novo em instantes.'; })
+        .then(function () { btn.disabled = false; });
+    });
+  })();
+
   function iniciar() {
     todas = C.getOfertasPublicas();
     var vazio = document.getElementById('aviso-vazio');
     if (vazio) vazio.hidden = todas.length > 0 || !C.IS_LOCAL;
     renderSpotlight();
+    renderRecentes();
     renderDestaques();
     renderChips();
     renderGrade();

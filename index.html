@@ -23,6 +23,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+    {"@type":"Question","name":"O Colecionador de Livros é gratuito?","acceptedAnswer":{"@type":"Answer","text":"Sim. Você não paga nada para usar o site nem para entrar nos canais. Quando você compra por um dos nossos links, a loja nos paga uma pequena comissão, sem custo extra para você."}},
+    {"@type":"Question","name":"O preço mostrado é garantido?","acceptedAnswer":{"@type":"Answer","text":"Não. Os preços mudam o tempo todo nas lojas. Mostramos quando cada oferta foi conferida pela última vez, mas o preço que vale é sempre o da loja no momento da compra."}},
+    {"@type":"Question","name":"Por que o preço na loja está diferente?","acceptedAnswer":{"@type":"Answer","text":"A promoção pode ter acabado, o estoque pode ter mudado de vendedor ou o desconto pode depender de uma condição, como pagamento no Pix, assinatura Prime ou cupom."}},
+    {"@type":"Question","name":"Como vocês escolhem as ofertas?","acceptedAnswer":{"@type":"Answer","text":"Procuramos livros com desconto de verdade, comparando com o preço que eles costumam ter, e não só com o preço de referência da loja. Ofertas que acabam saem do site."}},
+    {"@type":"Question","name":"Como recebo as ofertas no celular?","acceptedAnswer":{"@type":"Answer","text":"Entre no nosso canal do WhatsApp ou do Telegram. É só leitura e você sai quando quiser."}}
+  ]}
+  </script>
 </head>
 <body>
   <div id="site-header"></div>
@@ -63,6 +72,20 @@
       </div>
     </section>
 
+    <section class="secao" id="recentes" hidden aria-label="Ofertas mais recentes">
+      <div class="secao-topo">
+        <div>
+          <h2 class="secao-tit">Acabaram de chegar</h2>
+          <p class="secao-sub">As últimas ofertas que a Corujinha garimpou.</p>
+        </div>
+        <div class="carrossel-setas">
+          <button type="button" class="seta" data-dir="-1" aria-label="Ver anteriores">‹</button>
+          <button type="button" class="seta" data-dir="1" aria-label="Ver próximas">›</button>
+        </div>
+      </div>
+      <div class="carrossel" id="carrossel-recentes" tabindex="0"></div>
+    </section>
+
     <section class="secao" id="destaques" hidden>
       <div class="secao-topo"><h2 class="secao-tit">Ofertas do dia</h2></div>
       <div class="grade" id="grade-destaques"></div>
@@ -89,6 +112,19 @@
       <div class="grade" id="grade"></div>
     </section>
 
+    <section class="pedir" id="pedir" aria-labelledby="pedir-tit">
+      <div>
+        <h2 id="pedir-tit">Não achou? Peça um livro</h2>
+        <p>Diga qual livro você quer. A Corujinha fica de olho e, quando aparecer uma boa oferta, ela entra no site e nos canais.</p>
+      </div>
+      <form id="form-pedir" class="pedir-form">
+        <label class="sr-only" for="pedir-texto">Livro que você procura</label>
+        <input id="pedir-texto" maxlength="120" placeholder="Título e autor (ex.: Duna, Frank Herbert)" autocomplete="off" required>
+        <button type="submit" class="btn btn-tinta">Pedir</button>
+      </form>
+      <p class="pedir-msg" id="pedir-msg" role="status" hidden></p>
+    </section>
+
     <section class="secao" id="lancamentos" hidden>
       <div class="secao-topo">
         <div>
@@ -105,6 +141,16 @@
         <p>Entre no nosso canal e seja avisado das melhores promoções de livros antes de acabarem. Grátis, e você sai quando quiser.</p>
       </div>
       <div class="canais-btns" id="canais-btns"></div>
+    </section>
+
+    <section class="secao faq" id="faq">
+      <div class="secao-topo"><h2 class="secao-tit">Perguntas frequentes</h2></div>
+      <details><summary>O Colecionador de Livros é gratuito?</summary><p>Sim. Você não paga nada para usar o site nem para entrar nos canais. Quando você compra por um dos nossos links, a loja nos paga uma pequena comissão, sem custo extra para você.</p></details>
+      <details><summary>O preço mostrado é garantido?</summary><p>Não. Os preços mudam o tempo todo nas lojas. Mostramos quando cada oferta foi conferida pela última vez, mas o preço que vale é sempre o da loja no momento da compra.</p></details>
+      <details><summary>Por que o preço na loja está diferente?</summary><p>A promoção pode ter acabado, o estoque pode ter mudado de vendedor ou o desconto pode depender de uma condição, como pagamento no Pix, assinatura Prime ou cupom. Quando sabemos de uma condição, ela aparece no aviso amarelo da oferta.</p></details>
+      <details><summary>Como vocês escolhem as ofertas?</summary><p>Procuramos livros com desconto de verdade, comparando com o preço que eles costumam ter, e não só com o "De" que a loja mostra. Ofertas que acabam saem do site.</p></details>
+      <details><summary>Como recebo as ofertas no celular?</summary><p>Entre no nosso canal do WhatsApp ou do Telegram. É só leitura, ninguém vê seu número, e você sai quando quiser.</p></details>
+      <details><summary>Não achei o livro que eu queria. E agora?</summary><p>Use o "Pedir um livro" logo acima. A gente fica de olho e, quando aparecer uma boa oferta, ela entra no site e nos canais.</p></details>
     </section>
   </main>
 
