@@ -50,5 +50,3 @@ jobs:
             git push || (git pull --rebase origin main && git push)
             echo "mudou=true" >> "$GITHUB_OUTPUT"
           fi
-
-  # Commits feitos pelo próprio robô não disparam outros workflows, por isso a publicação é chamada aqui.
