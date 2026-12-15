@@ -1,5 +1,27 @@
 [
   {
+    "id": "o-mxowhuj57ru",
+    "titulo": "Duna",
+    "autor": "Frank Herbert",
+    "editora": "Editora Aleph",
+    "genero": "Ficção científica",
+    "isbn": "9788576573135",
+    "asin": "857657313X",
+    "idLoja": "",
+    "precoCapa": 109.9,
+    "precoAtual": 75.16,
+    "menorPreco": 75.16,
+    "loja": "Amazon",
+    "link": "",
+    "capaUrl": "https://covers.openlibrary.org/b/id/10368109-L.jpg",
+    "capaAproximada": false,
+    "atualizadoEm": "2026-12-15T16:13:15.857Z",
+    "destaque": false,
+    "preVenda": "",
+    "monitorar": false,
+    "capaVerificada": 5
+  },
+  {
     "id": "o-mxowe4jg19w",
     "titulo": "Confissões de Santo Agostinho - Edição Luxo",
     "autor": "Editora Garnier",
@@ -43,7 +65,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxowe4jgl1b",
@@ -111,7 +134,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxowe4jgdgo",
