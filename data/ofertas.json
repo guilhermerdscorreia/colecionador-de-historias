@@ -27,6 +27,8 @@
     "autor": "Camelot Editora, Paulo Houch",
     "editora": "Camelot Editora",
     "genero": "Autoajuda",
+    "serie": "",
+    "edicao": "",
     "isbn": "9786560950702",
     "asin": "6560950700",
     "idLoja": "",
@@ -35,14 +37,13 @@
     "menorPreco": 21.26,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_798913-MLA118815402075_102026-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-15T16:10:22.204Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaNaoEncontrada": 105,
-    "capaTentativaEm": "2026-12-15T16:10:32.539Z"
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxowe4jgl1b",
@@ -94,6 +95,8 @@
     "autor": "Camila Fernandes Carmocini, Virginia Evans",
     "editora": "Editora Arqueiro Ltda",
     "genero": "Romance",
+    "serie": "",
+    "edicao": "",
     "isbn": "9788530602017",
     "asin": "8530602013",
     "idLoja": "",
@@ -102,14 +105,13 @@
     "menorPreco": 47.11,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_642913-MLA111555461938_062026-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-15T16:10:22.204Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaNaoEncontrada": 105,
-    "capaTentativaEm": "2026-12-15T16:10:41.613Z"
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxowe4jgdgo",
