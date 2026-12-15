@@ -563,10 +563,33 @@
     $('form-titulo').textContent = 'Editar oferta';
     $('btn-cancelar').hidden = false;
     $('btn-salvar').textContent = 'Atualizar oferta';
-    $('sec-oferta').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    abrirAba('sec-oferta');
   }
 
-  $('btn-cancelar').addEventListener('click', limparForm);
+  $('btn-cancelar').addEventListener('click', function () { var id = $('f-id').value; limparForm(); if (id) { abrirAba('sec-lista'); destacarLinha(id); } });
+
+  /* ---------- abas: uma seção por vez, sem rolar a página inteira ---------- */
+  var ABAS = ['sec-lote', 'sec-oferta', 'sec-lista', 'sec-pedidos', 'sec-publicar', 'sec-config'];
+  function abrirAba(id) {
+    if (ABAS.indexOf(id) === -1) id = 'sec-lista';
+    ABAS.forEach(function (a) { var el = $(a); if (el) el.hidden = a !== id; });
+    document.querySelectorAll('.abas-admin a').forEach(function (a) {
+      if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  function destacarLinha(id) {
+    setTimeout(function () {
+      var b = document.querySelector('#tbody [data-a=editar][data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+      var tr = b && b.closest('tr'); if (!tr) return;
+      tr.scrollIntoView({ block: 'center' }); tr.classList.remove('linha-destaque'); void tr.offsetWidth; tr.classList.add('linha-destaque');
+    }, 60);
+  }
+  document.querySelectorAll('.abas-admin a').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); abrirAba(a.getAttribute('href').slice(1)); });
+  });
+  abrirAba((location.hash || '').slice(1) || 'sec-lista');
 
   $('form-oferta').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -621,6 +644,7 @@
     if (!dados.capaUrl && !dados.semCapa) procurarCapas(true);
     mostrar($('msg-form'), existente ? 'Oferta atualizada!' : 'Oferta cadastrada!');
     limparForm();
+    if (existente) { abrirAba('sec-lista'); destacarLinha(dados.id); mostrar($('msg-lista'), '“' + dados.titulo + '” atualizado.'); }
   });
 
   /* capa preenchida automaticamente a partir do título (pode ser de outra edição) */

@@ -501,6 +501,7 @@ a.ao-vivo { text-decoration: none; }
 /* ===================== responsividade (celular, tablet e PC) ===================== */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { max-width: 100%; overflow-x: hidden; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }   /* clip não quebra o position: sticky */
 /* o carrossel rola por dentro e nunca alarga a página */
 .carrossel { width: 100%; max-width: 100%; min-width: 0; contain: inline-size; }
 /* textos só para leitor de tela dentro do carrossel ficavam "soltos" e alargavam a página no celular */
@@ -637,3 +638,11 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .canais-btns { width: 100%; flex-direction: column; }
   .canal-btn { width: 100%; justify-content: flex-start; }
 }
+
+/* painel: abas fixas no topo e uma seção por vez */
+.abas-admin { position: sticky; top: 0; z-index: 15; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; background: var(--creme, #F6EFE2); padding: 8px 0; margin: 10px 0 18px; }
+.abas-admin .chip[aria-current="page"] { background: var(--verde); border-color: var(--verde); color: #fff; }
+.abas-admin .chip { white-space: nowrap; flex: none; }
+.busca-lista-barra { position: sticky; top: 52px; z-index: 14; background: #fff; padding: 8px 0; }
+.linha-destaque td { animation: piscaLinha 2.2s ease; }
+@keyframes piscaLinha { 0%, 40% { background: #FFF1B8; } 100% { background: transparent; } }
