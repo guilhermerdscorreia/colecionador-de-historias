@@ -89,6 +89,13 @@
     atualizarListaSeries();
     $('total').textContent = '(' + ofertas.length + ')';
     var ord = ofertas.slice().sort(function (a, b) { return new Date(b.atualizadoEm) - new Date(a.atualizadoEm); });
+    var termos = C.semAcento($('busca-lista') ? $('busca-lista').value : '').split(/\s+/).filter(Boolean);
+    var soAlerta = $('so-alertas') && $('so-alertas').checked;
+    if (termos.length) ord = ord.filter(function (o) {
+      var txt = C.semAcento([o.titulo, o.autor, o.editora, o.genero, o.serie, o.loja, o.isbn, o.asin].join(' '));
+      return termos.every(function (t) { return txt.indexOf(t) !== -1 || txt.replace(/[^0-9a-z ]/g, '').indexOf(t) !== -1; });
+    });
+    var filtrando = termos.length || soAlerta;
     $('tbody').innerHTML = ord.length ? ord.map(function (o) {
       var p = C.pct(o);
       var velha = !o.monitorar && horasDesde(o.atualizadoEm) > HORAS_VELHA;
@@ -118,6 +125,7 @@
       else if (o.capaAproximada) badges.push('<span class="badge alerta" title="Capa encontrada pelo título: pode ser de outra edição. Confira e, se precisar, troque a URL da capa.">capa de outra edição?</span>');
       var sus = C.autorSuspeito(o.autor, o.editora);
       if (sus) badges.push('<span class="badge alerta" title="Confira o autor em Editar: o campo está vazio ou tem nome de editora.">' + sus + '</span>');
+      if (soAlerta && !badges.some(function (b) { return /badge (alerta|erro)/.test(b); })) return '';
       if (!badges.length) badges.push('<span class="badge ok">ok</span>');
       var mini = o.capaUrl ? '<img src="' + esc(o.capaUrl) + '" alt="" width="32" style="float:left;margin-right:8px;border-radius:3px" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
       return '<tr' + (velha ? ' class="velha"' : '') + '><td>' + mini + '<strong>' + esc(o.titulo) + '</strong><br><small style="color:var(--suave)">' +
@@ -129,9 +137,15 @@
         '<button class="btn btn-claro btn-peq" data-a="confirmar" data-id="' + esc(o.id) + '" title="Conferi na loja e o preço continua o mesmo">Preço confirmado</button> ' +
         '<button class="btn btn-claro btn-peq btn-wa" data-a="whatsapp" data-id="' + esc(o.id) + '" title="Copia o post pronto para colar no canal do WhatsApp">📋 WhatsApp</button> ' +
         '<button class="btn btn-perigo btn-peq" data-a="excluir" data-id="' + esc(o.id) + '">Excluir</button></td></tr>';
-    }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--suave);padding:24px">Nenhuma oferta cadastrada. Use o cadastro rápido por ISBN acima.</td></tr>';
+    }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--suave);padding:24px">' + (filtrando ? 'Nenhum livro encontrado nessa busca.' : 'Nenhuma oferta cadastrada. Use o cadastro rápido por ISBN acima.') + '</td></tr>';
+    if (filtrando) {
+      if (!$('tbody').textContent.trim()) $('tbody').innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--suave);padding:24px">Nenhum livro encontrado nessa busca.</td></tr>';
+      $('total').textContent = '(' + $('tbody').querySelectorAll('tr [data-a=editar]').length + ' de ' + ofertas.length + ')';
+    }
   }
 
+  $('busca-lista').addEventListener('input', renderLista);
+  $('so-alertas').addEventListener('change', renderLista);
   $('tbody').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-a]');
     if (!b) return;
