@@ -163,6 +163,8 @@
   }
 
   function mesclarLivro(base, extra) {
+    if (base) base.autor = C.limparAutor(base.autor, base.editora);
+    if (extra) extra.autor = C.limparAutor(extra.autor, extra.editora);
     if (!base) return extra;
     if (!extra) return base;
     return {
@@ -394,8 +396,10 @@
     var limpo = String(isbn || '').replace(/[^0-9Xx]/g, '');
     if (limpo.length < 10) return Promise.resolve(null);
     return buscarBrasilApi(limpo).then(function (res) {
+      if (res) res.autor = C.limparAutor(res.autor, res.editora);
       if (res && res.capaUrl && res.autor) return res;
       return buscarOpenLibrary(limpo).then(function (ol) {
+        if (res) res.autor = C.limparAutor(res.autor, res.editora);
         var comb = mesclarLivro(res, ol);
         if (comb && comb.capaUrl && comb.autor) return comb;
         return buscarGoogleBooks(limpo).then(function (gb) {

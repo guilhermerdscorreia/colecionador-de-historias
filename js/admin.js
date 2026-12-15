@@ -116,6 +116,8 @@
         ? '<span class="badge alerta" title="A capa encontrada era pequena demais e ficaria borrada. O site mostra a capa gerada até aparecer uma melhor.">capa recusada (baixa resolução)</span>'
         : '<span class="badge alerta">sem capa</span>');
       else if (o.capaAproximada) badges.push('<span class="badge alerta" title="Capa encontrada pelo título: pode ser de outra edição. Confira e, se precisar, troque a URL da capa.">capa de outra edição?</span>');
+      var sus = C.autorSuspeito(o.autor, o.editora);
+      if (sus) badges.push('<span class="badge alerta" title="Confira o autor em Editar: o campo está vazio ou tem nome de editora.">' + sus + '</span>');
       if (!badges.length) badges.push('<span class="badge ok">ok</span>');
       var mini = o.capaUrl ? '<img src="' + esc(o.capaUrl) + '" alt="" width="32" style="float:left;margin-right:8px;border-radius:3px" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
       return '<tr' + (velha ? ' class="velha"' : '') + '><td>' + mini + '<strong>' + esc(o.titulo) + '</strong><br><small style="color:var(--suave)">' +
@@ -395,6 +397,10 @@
     var isbn = $('f-isbn').value.replace(/[^0-9Xx]/g, '');
     var link = $('f-link').value.trim();
     if (C.ehLinkDeImagem(link)) { mostrar($('msg-form'), 'O link da oferta deve ser a página do produto na loja, não o endereço de uma imagem. A imagem vai no campo de capa.', 'erro'); return; }
+    var autorDigitado = $('f-autor').value.trim();
+    var autorLimpo = C.limparAutor(autorDigitado, $('f-editora').value);
+    if (!autorLimpo) { mostrar($('msg-form'), autorDigitado ? 'O campo autor está com o nome da editora (“' + autorDigitado + '”). Coloque o nome de quem escreveu o livro.' : 'Informe o autor.', 'erro'); $('f-autor').focus(); return; }
+    $('f-autor').value = autorLimpo;
     var loja = $('f-loja').value;
     var asin = $('f-asin').value.trim().toUpperCase() || C.extrairAsin(link) || (loja === 'Amazon' ? C.isbn13Para10(isbn) : '');
     var dados = {
@@ -699,6 +705,7 @@
     'o-mxnxtzkmj4h': { de: { autor: 'Editora Garnier' }, para: { autor: 'Nicolau Maquiavel', titulo: 'O Príncipe de Maquiavel - Edição Luxo' } },
     'o-mxnh4fsk75k': { de: { autor: 'Editora Garnier' }, para: { autor: 'Sun Tzu' } },
     'o-mxngv6uhzm5': { de: { autor: 'Garnier Editora' }, para: { autor: 'Fiódor Dostoiévski' } },
+    'o-mxowe4jg19w': { de: { autor: 'Editora Garnier' }, para: { autor: 'Santo Agostinho' } },
     'o-mxnxve1maux': { de: { titulo: 'FORMAÇÃO ECONÔMICA DO BRASIL' }, para: { titulo: 'Formação Econômica do Brasil' } },
     'o-mxnxtzkmfxi': { de: { titulo: 'A ULTIMA CARTA' }, para: { titulo: 'A Última Carta' } }
   };
@@ -708,6 +715,8 @@
       var c = CORRECOES[o.id], n = o;
       if (c && Object.keys(c.de).every(function (k) { return o[k] === c.de[k]; })) { n = Object.assign({}, n, c.para); }
       if (n.link && C.ehLinkDeImagem(n.link)) { n = Object.assign({}, n, { link: '' }); }
+      var la = C.limparAutor(n.autor, n.editora);
+      if (la && la !== n.autor) { n = Object.assign({}, n, { autor: la }); }   // tira a editora que veio junto do autor
       if (n !== o) mudou = true;
       return n;
     });

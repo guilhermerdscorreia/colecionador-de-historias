@@ -61,6 +61,25 @@
     return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   }
 
+  /* tira do campo autor o que é nome de editora ("Editora Garnier", "Camelot Editora, Paulo Houch" etc.) */
+  var PADRAO_EDITORA = /\b(editora|editorial|edicoes|edições|publicacoes|livraria|ltda|eireli|s\.?a\.?$|grupo|press|publishing|books|principis|garnier|martin claret|camelot|intrinseca|rocco|sextante|arqueiro|harpercollins|companhia das letras|planeta|suma|aleph|record|darkside|globo livros|nova fronteira|panda books|pandorga|novo seculo)\b/;
+  function parteEhEditora(parte, editora) {
+    var p = semAcento(parte).trim();
+    if (!p) return true;
+    var e = semAcento(editora).trim();
+    if (e && (p === e || p.replace(/^editora\s+|\s+editora$/g, '') === e.replace(/^editora\s+|\s+editora$/g, ''))) return true;
+    return PADRAO_EDITORA.test(p);
+  }
+  function limparAutor(autor, editora) {
+    return String(autor || '').split(/\s*[,;]\s*/).filter(function (a) { return !parteEhEditora(a, editora); }).join(', ');
+  }
+  /* '' = ok; senão o motivo do alerta */
+  function autorSuspeito(autor, editora) {
+    if (!String(autor || '').trim()) return 'sem autor';
+    if (limparAutor(autor, editora) !== String(autor).trim()) return 'autor parece editora';
+    return '';
+  }
+
   function brl(n) {
     return Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
@@ -774,6 +793,8 @@
     IS_LOCAL: IS_LOCAL,
     esc: esc,
     semAcento: semAcento,
+    limparAutor: limparAutor,
+    autorSuspeito: autorSuspeito,
     brl: brl,
     pct: pct,
     slugLoja: slugLoja,
