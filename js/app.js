@@ -229,6 +229,19 @@
   elQ.addEventListener('input', function () { estado.q = elQ.value; renderGrade(); });
   document.getElementById('btn-ver-mais').addEventListener('click', function () { renderGrade(true); });
 
+  /* celular: a lupa do topo abre a busca do banner */
+  function abrirBusca(e) {
+    if (e) e.preventDefault();
+    document.body.classList.add('busca-aberta');
+    var f = document.getElementById('form-busca');
+    if (f) { f.scrollIntoView({ block: 'center' }); setTimeout(function () { elQ && elQ.focus(); }, 50); }
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.mob-busca');
+    if (a) abrirBusca(e);
+  });
+  if (/[?&]busca=1/.test(location.search)) setTimeout(abrirBusca, 300);
+
   document.getElementById('form-busca').addEventListener('submit', function (e) {
     e.preventDefault();
     estado.q = elQ.value;

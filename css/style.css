@@ -659,3 +659,59 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .lista-compacta .acoes-cel .btn { margin-left: 4px; }
 .lista-compacta .btn-ico { min-width: 34px; padding-left: 8px; padding-right: 8px; }
 @media (pointer: coarse) { .lista-compacta .btn-ico { min-width: 40px; } }
+
+/* ===== celular: topo com ícones, banner curto e oferta do dia compacta (chega mais rápido nas ofertas) ===== */
+.so-mob, .mob-ico { display: none; }
+@media (max-width: 760px) {
+  .so-mob { display: inline; }
+  .topo-in { gap: 8px; }
+  .ao-vivo-topo { display: none !important; }
+  .logo { margin-right: auto; }
+  .topo-mob { gap: 6px; }
+  .mob-ico { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; min-width: 40px; padding: 0 9px; border: 1.5px solid #111; border-radius: 10px; background: #fff; color: #111; text-decoration: none; box-shadow: 2px 2px 0 #111; font-weight: 700; font-size: .86rem; }
+  .mob-ico[hidden] { display: none; }
+  .mob-ico svg { width: 20px; height: 20px; }
+  .mob-tg { background: #2AABEE; color: #06293d; }
+  .mob-wa { background: #25D366; color: #0b2e18; }
+  .menu-mob summary { border: 1.5px solid #111; box-shadow: 2px 2px 0 #111; }
+
+  /* banner: ilustração de fundo, título e um botão */
+  .hero-banner { position: relative; min-height: 250px; display: block; background: #FAF3E0; }
+  .hero-img { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; max-width: none !important; margin: 0 !important; object-fit: cover; object-position: 72% 30%; }
+  .hero-scrim { display: block !important; background: linear-gradient(90deg, rgba(250, 243, 224, .96) 0, rgba(250, 243, 224, .85) 50%, rgba(250, 243, 224, .1) 100%) !important; }
+  .hero-inner { position: relative; z-index: 1; padding: 26px 0 24px !important; }
+  .hero-kicker .chip-paper { display: none; }
+  .hero-kicker { margin-bottom: 10px; }
+  .hero-copy h1 { font-size: 2.15rem; margin-bottom: 16px; }
+  .hero-text, .cta-row .btn-tinta { display: none; }
+  .cta-row { margin: 0; }
+  .cta-row .btn-verde { box-shadow: 3px 3px 0 #111; border: 1.5px solid #111; }
+  .hero-busca { display: none; margin-top: 16px; }
+  .busca-aberta .hero-busca { display: flex; }
+
+  /* oferta do dia: capa à esquerda, informações à direita, preço e botão embaixo */
+  .spot { padding-top: 22px; }
+  .spot-mascote { display: none; }
+  .spot-oferta { justify-items: stretch; grid-template-columns: 104px minmax(0, 1fr); gap: 14px 16px; padding: 18px 16px 18px; align-items: start; box-shadow: 7px 7px 0 var(--vinho); }
+  .spot-capa { width: 104px; }
+  .spot-capa .estrela { width: 62px; height: 62px; top: -14px; right: -18px; }
+  .spot-info { display: contents; }
+  .spot-kicker, .spot-meta, .spot-oferta .selo-edicao, .spot-titulo, .spot-autor { grid-column: 2; }
+  .spot-kicker { grid-row: 1; align-self: start; gap: 6px; }
+  .spot-oferta > .spot-capa { grid-row: 1 / span 5; }
+  .spot-badge { font-size: .66rem; padding: 3px 7px; }
+  .spot-when { font-size: .7rem; }
+  .spot-meta { margin-top: 0; font-size: .68rem; }
+  .spot-titulo { font-size: 1.2rem; margin: 0; }
+  .spot-autor { margin: 0; font-size: .86rem; }
+  .spot-preco, .spot-acoes, .spot-oferta .aviso-oferta { grid-column: 1 / -1; }
+  .spot-preco { margin: 6px 0 0; padding-top: 12px; border-top: 1px solid #333; }
+  .spot-preco strong { font-size: 2.1rem; }
+  .spot-acoes { flex-direction: column; align-items: stretch; gap: 8px; }
+  .spot-cta { text-align: center; padding: 13px 16px; }
+  .spot-oferta .btn-colecao-texto { width: 100%; }
+}
+@media (max-width: 400px) {
+  .mob-wa span { display: none; }
+  .logo-txt { font-size: .98rem; }
+}
