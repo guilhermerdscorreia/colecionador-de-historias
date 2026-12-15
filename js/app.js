@@ -336,7 +336,7 @@
         .then(function (r) { return r.json().catch(function () { return {}; }); })
         .then(function (d) {
           msg.hidden = false;
-          if (d && d.ok) { msg.textContent = 'Pedido anotado! Quando aparecer uma boa oferta de "' + texto + '", ela entra aqui e nos canais.'; campo.value = ''; }
+          if (d && d.ok) { C.lembrarPedido(texto); msg.textContent = 'Pedido anotado! Quando "' + texto + '" entrar no site, avisamos aqui neste aparelho e nos canais do WhatsApp e do Telegram.'; campo.value = ''; }
           else msg.textContent = (d && d.erro) || 'Não deu para enviar agora. Tente de novo em instantes.';
         })
         .catch(function () { msg.hidden = false; msg.textContent = 'Não deu para enviar agora. Tente de novo em instantes.'; })
@@ -356,6 +356,7 @@
     renderLancamentos();
     renderCanais();
     C.marcarBotoes();
+    C.avisarPedidosAtendidos();
   }
 
   C.ready().then(iniciar);

@@ -500,7 +500,6 @@
       '<a href="index.html#ofertas">Ofertas</a>' +
       '<a href="series.html">Séries</a>' +
       '<a href="index.html#lancamentos">Lançamentos</a>' +
-      '<a href="colecao.html">Minha coleção <span class="nav-badge" data-colecao-count hidden></span></a>' +
       '<a href="guias.html">Guias</a>' +
       '</nav>' +
       '<div class="topo-redes">' +
@@ -512,7 +511,6 @@
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>' +
       '<a class="mob-ico mob-tg" data-rede="telegram" href="#" target="_blank" rel="noopener noreferrer" aria-label="Canal no Telegram" hidden>' + TG + '</a>' +
       '<a class="mob-ico mob-wa" data-rede="whatsapp" href="#" target="_blank" rel="noopener noreferrer" aria-label="Canal no WhatsApp" hidden>' + WA + '<span>WhatsApp</span></a>' +
-      '<a class="mob-colecao" href="colecao.html">Minha coleção <span class="nav-badge" data-colecao-count hidden></span></a>' +
       '<details class="menu-mob"><summary aria-label="Abrir menu">' +
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">' +
       '<path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>' +
@@ -520,7 +518,6 @@
       '<a href="index.html#ofertas">Ofertas</a>' +
       '<a href="series.html">Séries</a>' +
       '<a href="index.html#lancamentos">Lançamentos</a>' +
-      '<a href="colecao.html">Minha coleção</a>' +
       '<a href="guias.html">Guias</a>' +
       '<a class="rede-mob" data-rede="whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>Canal no WhatsApp</a>' +
       '<a class="rede-mob" data-rede="telegram" href="#" target="_blank" rel="noopener noreferrer" hidden>Canal no Telegram</a>' +
@@ -542,7 +539,7 @@
       '<p class="rodape-desc">Ofertas de livros de todos os gêneros, garimpadas nas maiores lojas do Brasil.</p></div>' +
       '<nav class="rodape-col" aria-label="Rodapé"><span class="rodape-h">Navegue</span>' +
       '<a href="index.html#ofertas">Ofertas</a><a href="series.html">Séries</a>' +
-      '<a href="index.html#lancamentos">Lançamentos</a><a href="colecao.html">Minha coleção</a><a href="guias.html">Guias</a>' + linkAdmin + '</nav>' +
+      '<a href="index.html#lancamentos">Lançamentos</a><a href="guias.html">Guias</a>' + linkAdmin + '</nav>' +
       '<nav class="rodape-col" aria-label="Sobre"><span class="rodape-h">Sobre</span>' +
       '<a href="sobre.html">Quem somos</a><a href="transparencia.html">Transparência</a>' +
       '<a href="privacidade.html">Privacidade</a></nav>' +
@@ -567,6 +564,52 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') document.querySelectorAll('details.menu-mob[open]').forEach(function (d) { d.removeAttribute('open'); });
   });
+
+  /* ---------- pedidos de livro: casa o texto pedido com as ofertas ---------- */
+  var PALAVRAS_VAZIAS = { de: 1, da: 1, do: 1, das: 1, dos: 1, e: 1, o: 1, a: 1, os: 1, as: 1, um: 1, uma: 1, em: 1, no: 1, na: 1, livro: 1, livros: 1, volume: 1, vol: 1, the: 1, of: 1, por: 1, para: 1, com: 1 };
+  function palavrasDe(t) {
+    return semAcento(t).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 2 && !PALAVRAS_VAZIAS[w]; });
+  }
+  /* a oferta que atende um pedido: todas as palavras do pedido aparecem no título, autor ou ISBN */
+  function ofertaParaPedido(texto, lista) {
+    var ws = palavrasDe(texto);
+    if (!ws.length) return null;
+    var achadas = (lista || getOfertasPublicas()).filter(function (o) {
+      var alvo = ' ' + palavrasDe([o.titulo, o.autor, o.isbn, o.serie].join(' ')).join(' ') + ' ';
+      return ws.every(function (w) { return alvo.indexOf(' ' + w + ' ') !== -1; });
+    });
+    achadas.sort(function (a, b) { return a.precoAtual - b.precoAtual; });
+    return achadas[0] || null;
+  }
+  var KEY_MEUS_PEDIDOS = 'cdh_meus_pedidos_v1';
+  function lerMeusPedidos() { try { return JSON.parse(localStorage.getItem(KEY_MEUS_PEDIDOS) || '[]'); } catch (e) { return []; } }
+  function guardarMeusPedidos(l) { try { localStorage.setItem(KEY_MEUS_PEDIDOS, JSON.stringify(l.slice(-30))); } catch (e) {} }
+  function lembrarPedido(texto) {
+    var l = lerMeusPedidos().filter(function (p) { return semAcento(p.texto) !== semAcento(texto); });
+    l.push({ texto: texto, em: new Date().toISOString() });
+    guardarMeusPedidos(l);
+  }
+  /* mostra no topo um aviso quando um livro que esta pessoa pediu (neste aparelho) entrou no site */
+  function avisarPedidosAtendidos() {
+    var l = lerMeusPedidos(); if (!l.length || document.getElementById('aviso-pedido')) return;
+    var alvo = null, oferta = null;
+    for (var i = 0; i < l.length && !oferta; i++) {
+      if (l[i].avisado) continue;
+      var o = ofertaParaPedido(l[i].texto);
+      if (o) { alvo = l[i]; oferta = o; }
+    }
+    if (!oferta) return;
+    var href = 'livro.html?id=' + encodeURIComponent(oferta.id);
+    var d = document.createElement('div');
+    d.id = 'aviso-pedido'; d.className = 'aviso-pedido'; d.setAttribute('role', 'status');
+    d.innerHTML = '<div class="wrap aviso-pedido-in"><span>📚 <strong>O livro que você pediu chegou!</strong> ' + esc(oferta.titulo) + ' por <strong>' + brl(oferta.precoAtual) + '</strong></span>' +
+      '<a class="aviso-pedido-ver" href="' + esc(href) + '">Ver oferta →</a><button type="button" class="aviso-pedido-x" aria-label="Fechar aviso">✕</button></div>';
+    var marcar = function () { alvo.avisado = new Date().toISOString(); guardarMeusPedidos(l); d.remove(); };
+    d.querySelector('.aviso-pedido-x').addEventListener('click', marcar);
+    d.querySelector('.aviso-pedido-ver').addEventListener('click', function () { alvo.avisado = new Date().toISOString(); guardarMeusPedidos(l); });
+    var topo = document.getElementById('site-header');
+    if (topo && topo.parentNode) topo.parentNode.insertBefore(d, topo.nextSibling); else document.body.prepend(d);
+  }
 
   function aplicarRedes() {
     var cfg = getConfig();
@@ -668,6 +711,8 @@
   }
 
   function botaoColecaoHTML(o, comTexto) {
+    return '';   // "Minha coleção" foi retirada do site (ficava só no aparelho, sem sincronizar)
+    // eslint-disable-next-line no-unreachable
     return '<button type="button" class="btn-colecao' + (comTexto ? ' btn-colecao-texto' : '') +
       '" data-colecao="' + esc(o.id) + '" aria-pressed="false" title="Adicionar à minha coleção">' +
       '<span class="ic" aria-hidden="true">＋</span>' +
@@ -828,6 +873,9 @@
     getOrigem: getOrigem,
     getOfertas: getOfertas,
     getOfertasPublicas: getOfertasPublicas,
+    ofertaParaPedido: ofertaParaPedido,
+    lembrarPedido: lembrarPedido,
+    avisarPedidosAtendidos: avisarPedidosAtendidos,
     ofertaParada: ofertaParada,
     DIAS_SEM_CONFERIR: DIAS_SEM_CONFERIR,
     saveOfertas: saveOfertas,

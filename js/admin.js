@@ -1038,16 +1038,50 @@
       msg.hidden = true; tab.hidden = false;
       $('tbody-pedidos').innerHTML = lista.map(function (p) {
         return '<tr><td>' + esc(p.texto) + '</td><td>' + p.vezes + '</td><td>' + esc(new Date(p.ultimo).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</td>' +
-          '<td><button class="btn btn-claro" style="padding:6px 12px;font-size:.85rem" type="button" data-pedido="' + esc(p.texto) + '">Atendido</button></td></tr>';
+          '<td><button class="btn btn-claro" style="padding:6px 12px;font-size:.85rem" type="button" data-pedido="' + esc(p.texto) + '" title="Marca como atendido e copia o post para os canais">Atendido ✓</button></td></tr>';
       }).join('');
     }).catch(function () { mostrar(msg, 'Não consegui buscar os pedidos agora (o site está no ar?).', 'erro'); });
   }
   $('btn-pedidos').addEventListener('click', carregarPedidos);
+  /* "Atendido": se o livro já está cadastrado, copia um post "Pedido atendido!" para os canais */
+  function textoPedidoAtendido(pedido, o) {
+    var cfg = C.getConfig();
+    var dominio = (cfg.dominio || 'https://colecionadordelivros.com.br').replace(/\/$/, '');
+    var d = C.pct(o), l = [];
+    l.push('📬 *Pedido atendido!*');
+    l.push('Vocês pediram “' + pedido + '” e chegou:');
+    l.push('');
+    l.push('📚 *' + o.titulo + '*' + (o.autor ? ' — ' + o.autor : ''));
+    if (o.precoCapa > o.precoAtual) l.push('De ~' + C.brl(o.precoCapa) + '~ por *' + C.brl(o.precoAtual) + '* (-' + d + '%)');
+    else l.push('Por *' + C.brl(o.precoAtual) + '*');
+    l.push('🛒 ' + o.loja);
+    l.push('');
+    l.push('👉 ' + dominio + '/livro?id=' + encodeURIComponent(o.id));
+    l.push('');
+    l.push('Quer outro livro? Peça no site 😉');
+    return l.join('\n');
+  }
   $('tbody-pedidos').addEventListener('click', function (e) {
     var b = e.target.closest('[data-pedido]'); if (!b) return;
-    var ok = pedidosAtendidos(); ok[C.semAcento(b.getAttribute('data-pedido')).toLowerCase()] = 1;
-    localStorage.setItem(KEY_PEDIDOS_OK, JSON.stringify(ok));
-    b.closest('tr').remove();
+    var pedido = b.getAttribute('data-pedido');
+    var o = C.ofertaParaPedido(pedido, ofertas.filter(function (x) { return !x.expirado && !x.exemplo; }));
+    var concluir = function () {
+      var ok = pedidosAtendidos(); ok[C.semAcento(pedido).toLowerCase()] = 1;
+      localStorage.setItem(KEY_PEDIDOS_OK, JSON.stringify(ok));
+      b.closest('tr').remove();
+    };
+    if (!o) {
+      if (!confirm('Não achei “' + pedido + '” nas ofertas cadastradas. Marcar como atendido mesmo assim (sem post)?')) return;
+      concluir(); mostrar($('msg-pedidos') || $('msg-lista'), 'Pedido marcado como atendido.');
+      return;
+    }
+    var texto = textoPedidoAtendido(pedido, o);
+    var fim = function () {
+      concluir();
+      mostrar($('msg-pedidos') || $('msg-lista'), 'Post “Pedido atendido” de “' + o.titulo + '” copiado. Cole no canal do WhatsApp e do Telegram. Quem pediu pelo site também verá um aviso no aparelho quando voltar.');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(fim, function () { window.prompt('Copie o post:', texto); fim(); });
+    else { window.prompt('Copie o post:', texto); fim(); }
   });
   carregarPedidos();
 

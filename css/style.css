@@ -715,3 +715,10 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .mob-wa span { display: none; }
   .logo-txt { font-size: .98rem; }
 }
+
+/* aviso "o livro que você pediu chegou" */
+.aviso-pedido { background: var(--verde); color: #fff; border-bottom: 2px solid #111; }
+.aviso-pedido-in { display: flex; align-items: center; gap: 10px; padding: 10px 0; font-size: .9rem; }
+.aviso-pedido-in > span { flex: 1; min-width: 0; }
+.aviso-pedido-ver { background: #F6D32D; color: #111; font-weight: 700; text-decoration: none; padding: 7px 14px; border-radius: 6px; white-space: nowrap; }
+.aviso-pedido-x { background: transparent; border: 0; color: #fff; font-size: 1.1rem; cursor: pointer; padding: 6px 8px; }
