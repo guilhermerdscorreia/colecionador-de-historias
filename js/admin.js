@@ -359,6 +359,7 @@
     var existente = ofertas.filter(function (x) { return x.id === id; })[0];
     var isbn = $('f-isbn').value.replace(/[^0-9Xx]/g, '');
     var link = $('f-link').value.trim();
+    if (C.ehLinkDeImagem(link)) { mostrar($('msg-form'), 'O link da oferta deve ser a página do produto na loja, não o endereço de uma imagem. A imagem vai no campo de capa.', 'erro'); return; }
     var loja = $('f-loja').value;
     var asin = $('f-asin').value.trim().toUpperCase() || C.extrairAsin(link) || (loja === 'Amazon' ? C.isbn13Para10(isbn) : '');
     var dados = {
@@ -658,6 +659,26 @@
   }
 
   /* preços atualizados pela automação depois do seu último carregamento não podem ser sobrescritos */
+  /* correções de dados aplicadas uma vez ao rascunho (só mudam o que ainda estiver com o valor errado) */
+  var CORRECOES = {
+    'o-mxnxtzkmj4h': { de: { autor: 'Editora Garnier' }, para: { autor: 'Nicolau Maquiavel', titulo: 'O Príncipe de Maquiavel - Edição Luxo' } },
+    'o-mxnh4fsk75k': { de: { autor: 'Editora Garnier' }, para: { autor: 'Sun Tzu' } },
+    'o-mxngv6uhzm5': { de: { autor: 'Garnier Editora' }, para: { autor: 'Fiódor Dostoiévski' } },
+    'o-mxnxve1maux': { de: { titulo: 'FORMAÇÃO ECONÔMICA DO BRASIL' }, para: { titulo: 'Formação Econômica do Brasil' } },
+    'o-mxnxtzkmfxi': { de: { titulo: 'A ULTIMA CARTA' }, para: { titulo: 'A Última Carta' } }
+  };
+  function aplicarCorrecoes(lista) {
+    var mudou = false;
+    var r = lista.map(function (o) {
+      var c = CORRECOES[o.id], n = o;
+      if (c && Object.keys(c.de).every(function (k) { return o[k] === c.de[k]; })) { n = Object.assign({}, n, c.para); }
+      if (n.link && C.ehLinkDeImagem(n.link)) { n = Object.assign({}, n, { link: '' }); }
+      if (n !== o) mudou = true;
+      return n;
+    });
+    return { lista: r, mudou: mudou };
+  }
+
   function mesclarAuto(local, remoto) {
     var mapa = {};
     remoto.forEach(function (o) { mapa[o.id] = o; });
@@ -844,6 +865,8 @@
   /* ---------- início ---------- */
   C.ready({ admin: true }).then(function () {
     ofertas = C.getOrigem() === 'exemplo' ? [] : C.getOfertas().slice();
+    var corr = aplicarCorrecoes(ofertas);
+    if (corr.mudou) { ofertas = corr.lista; C.saveOfertas(ofertas); }
     $('gh-token').value = localStorage.getItem(KEY_TOKEN) || '';
     $('c-google').value = localStorage.getItem(KEY_GOOGLE) || '';
     preencherConfig();

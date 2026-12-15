@@ -124,7 +124,7 @@
       (it.status === 'li' ? estrelasHTML(it) : '') +
       (of && it.status === 'quero'
         ? '<div class="oferta-mini"><span>Em oferta: <strong>' + C.brl(of.precoAtual) + '</strong>' + (p > 0 ? ' <b>-' + p + '%</b>' : '') + ' na ' + esc(of.loja) + '</span>' +
-        '<a class="btn btn-verde btn-peq" href="' + esc(C.linkFinal(of)) + '" target="_blank" rel="sponsored nofollow noopener">Ver oferta ↗</a></div>'
+        '<a class="btn btn-verde btn-peq" href="' + esc(C.linkFinal(of)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Ver oferta ↗</a></div>'
         : '') +
       '<button type="button" class="btn btn-perigo btn-peq" data-remover="' + esc(it.chave) + '">Remover</button>' +
       '</div></article>';

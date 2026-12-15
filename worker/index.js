@@ -1,7 +1,6 @@
 // Worker do Colecionador de Livros.
-// Serve o site (arquivos estáticos de _site) e responde só a /api/ao-vivo: contador de visitantes ativos.
-// Cada aba aberta do site manda um "estou aqui" a cada 60 s; conta quem mandou nos últimos 150 s.
-// Nada é gravado em disco e nenhum dado pessoal é guardado: só um código aleatório da aba, esquecido em minutos.
+// Serve o site (arquivos estáticos de _site) e cuida de: /api/* (pedidos, cliques e estatísticas; contador "ao vivo",
+// hoje desligado no site), /capa (cópia em cache das capas) e /livro.html (prévia de cada livro para redes sociais).
 import { DurableObject } from 'cloudflare:workers';
 
 const JANELA_MS = 150 * 1000;
@@ -149,12 +148,56 @@ async function servirCapa(request, ctx) {
   return resp;
 }
 
+// Página de cada livro: o conteúdo é montado no navegador, mas WhatsApp, Telegram e Google leem o HTML antes disso.
+// Aqui o Worker já entrega título, descrição e capa daquele livro nas tags de prévia (og:*), sem mudar o resto da página.
+const brl = (v) => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+async function paginaLivro(request, env) {
+  const resp = await env.ASSETS.fetch(request);
+  const tipo = resp.headers.get('content-type') || '';
+  if (resp.status !== 200 || !tipo.includes('text/html')) return resp;
+  const url = new URL(request.url);
+  const id = url.searchParams.get('id') || '';
+  let o = null;
+  try {
+    const r = await env.ASSETS.fetch(new Request(url.origin + '/data/ofertas.json'));
+    if (r.ok) o = (await r.json()).find((x) => x && x.id === id && !x.expirado) || null;
+  } catch (e) { o = null; }
+  if (!o) return resp;
+  const titulo = o.titulo + (o.autor ? ' — ' + o.autor : '') + ' · Colecionador de Livros';
+  const desc = 'Por ' + brl(o.precoAtual) + (o.precoCapa > o.precoAtual ? ' (preço de capa ' + brl(o.precoCapa) + ')' : '') +
+    ' na ' + (o.loja || 'loja') + '. Oferta de livro garimpada pelo Colecionador de Livros.';
+  const pagina = url.origin + '/livro.html?id=' + encodeURIComponent(o.id);
+  let capa = '';
+  try { if (o.capaUrl && HOSTS_CAPA.test(new URL(o.capaUrl).hostname)) capa = url.origin + '/capa?u=' + encodeURIComponent(o.capaUrl); } catch (e) { capa = ''; }
+  const meta = (attr, valor) => ({ element(el) { el.setAttribute(attr, valor); } });
+  let rw = new HTMLRewriter()
+    .on('title', { element(el) { el.setInnerContent(titulo); } })
+    .on('meta[name="description"]', meta('content', desc))
+    .on('meta[property="og:title"]', meta('content', titulo))
+    .on('meta[property="og:description"]', meta('content', desc))
+    .on('meta[property="og:type"]', meta('content', 'product'))
+    .on('head', { element(el) {
+      el.append('<link rel="canonical" href="' + pagina.replace(/"/g, '&quot;') + '">\n<meta property="og:url" content="' + pagina.replace(/"/g, '&quot;') + '">', { html: true });
+    } });
+  if (capa) {
+    rw = rw.on('meta[property="og:image"]', meta('content', capa))
+      .on('meta[property="og:image:width"]', { element(el) { el.remove(); } })
+      .on('meta[property="og:image:height"]', { element(el) { el.remove(); } })
+      .on('meta[name="twitter:card"]', meta('content', 'summary'));
+  }
+  const nova = rw.transform(resp);
+  const h = new Headers(nova.headers);
+  h.set('cache-control', 'public, max-age=300');
+  return new Response(nova.body, { status: 200, headers: h });
+}
+
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === '/capa') return servirCapa(request, ctx);
+    if (url.pathname === '/livro.html' || url.pathname === '/livro') return paginaLivro(request, env);
     if (url.pathname === '/api/ao-vivo') {
       if (request.method !== 'GET' && request.method !== 'POST') return new Response(null, { status: 405 });
       const stub = env.PRESENCA.get(env.PRESENCA.idFromName('site'));

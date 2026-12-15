@@ -31,7 +31,7 @@
       comparacao = '<table class="tabela-comp"><thead><tr><th>Loja</th><th>Preço</th><th></th></tr></thead><tbody>' +
         todasLojas.map(function (x) {
           return '<tr><td>' + esc(x.loja) + '</td><td><strong>' + C.brl(x.precoAtual) + '</strong></td>' +
-            '<td><a href="' + esc(C.linkFinal(x)) + '" target="_blank" rel="sponsored nofollow noopener">Ver ↗</a></td></tr>';
+            '<td><a href="' + esc(C.linkFinal(x)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Ver ↗</a></td></tr>';
         }).join('') + '</tbody></table>';
     }
 
@@ -69,7 +69,7 @@
       (o.aviso ? '<p class="aviso-oferta">⚠ ' + esc(o.aviso) + '</p>' : '') +
       '<p class="card-meta" style="margin-top:6px"><span class="loja loja-' + C.slugLoja(o.loja) + '">' + esc(o.loja) + '</span>' +
       '<span>' + esc(C.quando(o.atualizadoEm)) + '</span></p>' +
-      '<a class="btn ' + (o.preVenda ? 'btn-vinho' : 'btn-verde') + '" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener">' +
+      '<a class="btn ' + (o.preVenda ? 'btn-vinho' : 'btn-verde') + '" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' +
       (o.preVenda ? 'Garantir na ' : 'Ver oferta na ') + esc(o.loja) + ' ↗</a>' +
       C.botaoColecaoHTML(o, true) +
       '<p class="nota">O preço final é sempre o mostrado na loja no momento da compra. Você não paga nada a mais por comprar pelo nosso link.</p>' +

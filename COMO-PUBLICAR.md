@@ -1,5 +1,7 @@
 # Guia de Publicação, Cadastro e Automação — Colecionador de Livros
 
+> **Atualização (dez/2026):** o site hoje é publicado pelo **Cloudflare** (domínio colecionadordelivros.com.br), que publica sozinho a cada alteração no GitHub. As partes deste guia sobre **GitHub Pages** e envio inicial dos arquivos ficaram só como histórico.
+
 Este guia mostra o passo a passo completo para **cadastrar seus primeiros livros**, **colocar o site no ar de graça** (sem precisar instalar Git, Node ou Python), **pedir aprovação nos programas de afiliados** e **ligar as automações** que já estão prontas no projeto.
 
 ---
@@ -65,12 +67,8 @@ Esse código permite enviar o site e publicar ofertas direto pelo painel:
      * **Workflows:** mude para **`Read and write`**
 5. Role até o final, clique em **Generate token** e **copie o código gerado** (começa com `github_pat_...`). Guarde-o em local seguro — ele nunca deve ser compartilhado.
 
-### 2.3. Enviar todos os arquivos do projeto (1 clique)
-1. Na pasta do projeto no seu computador, dê dois cliques em **`enviar-projeto-github.bat`**.
-2. Quando ele pedir:
-   * Digite seu repositório no formato `seu-usuario/colecionador-de-historias` e aperte **Enter**.
-   * Cole o **Token** (botão direito na janela) e aperte **Enter**.
-3. Em poucos segundos ele enviará todos os arquivos do site e os robôs de automação em um único pacote.
+### 2.3. Enviar todos os arquivos do projeto
+Etapa já concluída: o projeto inteiro está no GitHub. O antigo `enviar-projeto-github.bat` foi removido (ele reenviaria arquivos desatualizados do computador).
 
 ### 2.4. Ativar o GitHub Pages
 1. Abra a página do seu repositório no GitHub e clique na aba **Settings** (do repositório).
@@ -179,7 +177,6 @@ Para o robô divulgar sozinho as melhores promoções do site no seu canal:
 
 * `abrir-painel.bat` — abre o painel administrativo no seu computador para cadastrar livros e publicar.
 * `abrir-site.bat` — abre o site localmente para você testar como visitante.
-* `enviar-projeto-github.bat` — envia toda a estrutura do projeto ao GitHub na primeira configuração.
 * `data/ofertas.json` — lista pública de ofertas (gravada automaticamente pelo botão *Publicar agora*).
 * `data/config.json` — configurações públicas do site, canais e tags de afiliado.
 * `data/catalogo.json` — regras da automação (desconto mínimo para postar no Telegram, limite de horas, etc.).

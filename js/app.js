@@ -34,7 +34,7 @@
       (o.aviso ? '<p class="aviso-oferta">⚠ ' + esc(o.aviso) + '</p>' : '') +
       '<p class="card-meta"><span class="loja loja-' + C.slugLoja(o.loja) + '">' + esc(o.loja) + '</span>' +
       '<span>' + esc(C.quando(o.atualizadoEm)) + '</span></p>' +
-      '<div class="card-acoes"><a class="btn btn-verde" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener">Ver oferta ↗</a>' +
+      '<div class="card-acoes"><a class="btn btn-verde" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Ver oferta ↗</a>' +
       C.botaoColecaoHTML(o, false) + '</div>' +
       '</div></article>';
   }
@@ -159,7 +159,7 @@
         '<p>' + esc(o.autor) + ' · ' + esc(o.editora) + '</p>' +
         '<span class="linha-chegada">Pré-venda · chega ' + esc(C.dataBR(o.preVenda)) + '</span></div>' +
         '<div class="linha-preco"><strong>' + C.brl(o.precoAtual) + '</strong><span>na ' + esc(o.loja) + ' · ' + esc(C.quando(o.atualizadoEm)) + '</span></div>' +
-        '<a class="btn btn-vinho" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener">Garantir ↗</a>' +
+        '<a class="btn btn-vinho" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Garantir ↗</a>' +
         '</article>';
     }).join('');
   }
@@ -168,10 +168,10 @@
     var cfg = C.getConfig();
     var html = '';
     html += cfg.whatsapp
-      ? '<a class="btn" href="' + esc(cfg.whatsapp) + '" target="_blank" rel="noopener">Canal no WhatsApp</a>'
+      ? '<a class="btn" href="' + esc(cfg.whatsapp) + '" target="_blank" rel="noopener noreferrer">Canal no WhatsApp</a>'
       : '<a class="btn" href="#" aria-disabled="true">WhatsApp (em breve)</a>';
     html += cfg.telegram
-      ? '<a class="btn" href="' + esc(cfg.telegram) + '" target="_blank" rel="noopener">Canal no Telegram</a>'
+      ? '<a class="btn" href="' + esc(cfg.telegram) + '" target="_blank" rel="noopener noreferrer">Canal no Telegram</a>'
       : '<a class="btn" href="#" aria-disabled="true">Telegram (em breve)</a>';
     document.getElementById('canais-btns').innerHTML = html;
   }
@@ -286,7 +286,7 @@
       '<p class="spot-autor">' + esc(o.autor) + '</p>' +
       '<div class="spot-preco"><strong>' + C.brl(o.precoAtual) + '</strong>' + precoAntigo + '</div>' +
       (o.aviso ? '<p class="aviso-oferta aviso-escuro">⚠ ' + esc(o.aviso) + '</p>' : '') +
-      '<div class="spot-acoes"><a class="spot-cta" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener">' + (o.preVenda ? 'Garantir na ' : 'Ver na ') + esc(o.loja) + ' ↗</a>' +
+      '<div class="spot-acoes"><a class="spot-cta" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' + (o.preVenda ? 'Garantir na ' : 'Ver na ') + esc(o.loja) + ' ↗</a>' +
       C.botaoColecaoHTML(o, true) + '</div></div>';
   }
 

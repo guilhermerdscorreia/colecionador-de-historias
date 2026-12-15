@@ -1,7 +1,7 @@
 [
   {
     "id": "o-mxnxve1maux",
-    "titulo": "FORMAÇÃO ECONÔMICA DO BRASIL",
+    "titulo": "Formação Econômica do Brasil",
     "autor": "Celso Furtado",
     "editora": "Companhia das Letras",
     "genero": "Negócios e economia",
@@ -70,8 +70,8 @@
   },
   {
     "id": "o-mxnxtzkmj4h",
-    "titulo": "O Principe de Maquiavel - Edição Luxo",
-    "autor": "Editora Garnier",
+    "titulo": "O Príncipe de Maquiavel - Edição Luxo",
+    "autor": "Nicolau Maquiavel",
     "editora": "Editora Garnier",
     "genero": "Clássicos",
     "serie": "",
@@ -140,7 +140,7 @@
   },
   {
     "id": "o-mxnxtzkmfxi",
-    "titulo": "A ULTIMA CARTA",
+    "titulo": "A Última Carta",
     "autor": "Rebecca Yarros",
     "editora": "ARQUEIRO",
     "genero": "Romance",
@@ -502,7 +502,7 @@
   {
     "id": "o-mxnh4fsk75k",
     "titulo": "A Arte da Guerra - Sun Tzu - Edição Luxo",
-    "autor": "Editora Garnier",
+    "autor": "Sun Tzu",
     "editora": "Editora Garnier",
     "genero": "Clássicos",
     "isbn": "9786584956230",
@@ -570,7 +570,7 @@
   {
     "id": "o-mxngv6uhzm5",
     "titulo": "Noites Brancas - Série Ouro",
-    "autor": "Garnier Editora",
+    "autor": "Fiódor Dostoiévski",
     "editora": "Editora Garnier",
     "genero": "Clássicos",
     "serie": "",
@@ -581,7 +581,7 @@
     "precoAtual": 17.87,
     "menorPreco": 17.87,
     "loja": "Amazon",
-    "link": "https://http2.mlstatic.com/D_NQ_NP_2X_869008-MLA113421070815_062026-F.webp",
+    "link": "",
     "capaUrl": "https://covers.openlibrary.org/b/id/15116477-L.jpg",
     "capaAproximada": true,
     "atualizadoEm": "2026-12-14T16:33:11.319Z",

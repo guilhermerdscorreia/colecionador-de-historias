@@ -7,6 +7,8 @@
   "background_color": "#F7F0E1",
   "theme_color": "#1E4D3A",
   "icons": [
+    { "src": "img/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icone-512.png", "sizes": "512x512", "type": "image/png" },
     {
       "src": "img/favicon.svg",
       "sizes": "any",
