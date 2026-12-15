@@ -476,5 +476,4 @@ a.ao-vivo { text-decoration: none; }
 .pedir-msg { grid-column: 1 / -1; font-weight: 600; color: #1E4D3A; }
 @media (max-width: 760px) { .pedir { grid-template-columns: minmax(0, 1fr); } .pedir-form { flex-direction: column; } }
 .ao-vivo { white-space: nowrap; }
-@media (max-width: 480px) { .ao-vivo-topo .av-rot { display: none; } }
 .carrossel .card-acoes .btn { white-space: nowrap; }
