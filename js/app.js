@@ -166,14 +166,13 @@
 
   function renderCanais() {
     var cfg = C.getConfig();
-    var html = '';
-    html += cfg.whatsapp
-      ? '<a class="btn" href="' + esc(cfg.whatsapp) + '" target="_blank" rel="noopener noreferrer">Canal no WhatsApp</a>'
-      : '<a class="btn" href="#" aria-disabled="true">WhatsApp (em breve)</a>';
-    html += cfg.telegram
-      ? '<a class="btn" href="' + esc(cfg.telegram) + '" target="_blank" rel="noopener noreferrer">Canal no Telegram</a>'
-      : '<a class="btn" href="#" aria-disabled="true">Telegram (em breve)</a>';
-    document.getElementById('canais-btns').innerHTML = html;
+    function botao(url, classe, icone, texto, breve) {
+      if (url) return '<a class="canal-btn ' + classe + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer"><span class="canal-ico">' + icone + '</span>' + texto + '</a>';
+      return '<span class="canal-btn canal-breve" aria-disabled="true"><span class="canal-ico">' + icone + '</span>' + breve + '</span>';
+    }
+    document.getElementById('canais-btns').innerHTML =
+      botao(cfg.whatsapp, 'canal-wa', C.ICONE_WA, 'Entrar no WhatsApp', 'WhatsApp em breve') +
+      botao(cfg.telegram, 'canal-tg', C.ICONE_TG, 'Entrar no Telegram', 'Telegram em breve');
   }
 
   document.getElementById('f-todos').addEventListener('click', function () {

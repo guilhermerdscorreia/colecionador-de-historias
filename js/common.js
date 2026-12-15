@@ -805,6 +805,8 @@
     renderHeader: renderHeader,
     renderFooter: renderFooter,
     aplicarConfigNoDOM: aplicarConfigNoDOM,
+    ICONE_WA: WA,
+    ICONE_TG: TG,
     chaveLivro: chaveLivro,
     getColecao: getColecao,
     saveColecao: saveColecao,

@@ -611,3 +611,29 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .rede-mob[hidden] { display: none; }
 @media (max-width: 1100px) { .rede span { display: none; } .rede { width: 36px; padding: 0; justify-content: center; } }
 @media (max-width: 760px) { .topo-redes { display: none; } }
+
+/* canais: faixa vinho com anéis decorativos e botões grandes (WhatsApp cheio, Telegram contornado) */
+.canais { position: relative; overflow: hidden; background: #5E0F26; color: #fff; border-radius: 18px; padding: 34px 34px; isolation: isolate; }
+.canais::before { content: ""; position: absolute; z-index: -1; right: -120px; top: 50%; width: 520px; height: 520px; transform: translateY(-50%); border-radius: 50%;
+  background: repeating-radial-gradient(circle, rgba(255, 255, 255, .07) 0 2px, transparent 2px 22px); }
+.canais::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #5E0F26 0, #5E0F26 45%, rgba(94, 15, 38, 0) 100%); }
+.canais h2 { font-size: 1.7rem; color: #fff; }
+.canais p { color: #f0d4dc; }
+.canais-btns { gap: 14px; }
+.canal-btn { display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 26px 0 8px; border-radius: 999px; font-weight: 700; font-size: 1rem; text-decoration: none; white-space: nowrap; transition: transform .12s, background .15s; }
+.canal-ico { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; flex: 0 0 auto; }
+.canal-ico svg { width: 20px; height: 20px; }
+.canal-wa { background: #25D366; color: #08301a; }
+.canal-wa .canal-ico { background: #1aa24f; color: #08301a; }
+.canal-wa:hover { background: #3be07b; transform: translateY(-2px); }
+.canal-tg { background: transparent; color: #fff; border: 1.5px solid rgba(255, 255, 255, .45); padding-right: 24px; }
+.canal-tg .canal-ico { background: rgba(255, 255, 255, .12); color: #7fd0ff; }
+.canal-tg:hover { background: rgba(255, 255, 255, .1); transform: translateY(-2px); }
+.canal-breve { background: transparent; color: rgba(255, 255, 255, .7); border: 1.5px dashed rgba(255, 255, 255, .35); padding-right: 24px; cursor: default; }
+.canal-breve .canal-ico { background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .7); }
+@media (max-width: 760px) {
+  .canais { padding: 26px 20px; }
+  .canais::after { background: linear-gradient(180deg, #5E0F26 0, #5E0F26 55%, rgba(94, 15, 38, .2) 100%); }
+  .canais-btns { width: 100%; flex-direction: column; }
+  .canal-btn { width: 100%; justify-content: flex-start; }
+}
