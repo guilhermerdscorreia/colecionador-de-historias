@@ -37,7 +37,7 @@
     "menorPreco": 46.37,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_821507-MLA113422448101_062026-F.webp",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_806447-MLA116386908364_092026-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-15T16:10:22.204Z",
     "destaque": false,
@@ -68,7 +68,8 @@
     "preVenda": "",
     "aviso": "",
     "monitorar": false,
-    "capaVerificada": 5
+    "capaNaoEncontrada": 105,
+    "capaTentativaEm": "2026-12-15T16:35:31.677Z"
   },
   {
     "id": "o-mxowe4jgl1b",
