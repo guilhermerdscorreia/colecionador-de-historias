@@ -477,3 +477,24 @@ a.ao-vivo { text-decoration: none; }
 @media (max-width: 760px) { .pedir { grid-template-columns: minmax(0, 1fr); } .pedir-form { flex-direction: column; } }
 .ao-vivo { white-space: nowrap; }
 .carrossel .card-acoes .btn { white-space: nowrap; }
+
+/* barra de filtros compacta: Todos · Até R$ 30 · categoria (uma linha) */
+.filtros { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
+.filtros .chip { white-space: nowrap; flex: 0 0 auto; }
+.filtro-cat { font: inherit; font-size: .88rem; color: var(--tinta); background: var(--papel); border: 1px solid var(--linha); border-radius: 999px;
+  padding: 7px 34px 7px 14px; cursor: pointer; min-width: 0; max-width: 260px; text-overflow: ellipsis;
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23333' stroke-width='1.8'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 13px center; }
+.filtro-cat:hover { border-color: var(--verde); }
+.filtro-cat.ativo { background-color: var(--verde); border-color: var(--verde); color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E"); }
+.filtro-cat.ativo option { color: var(--tinta); background: #fff; }
+@media (max-width: 760px) {
+  .barra { flex-direction: column; align-items: stretch; gap: 10px; }
+  .filtros { gap: 6px; }
+  .filtros .chip { padding: 7px 11px; font-size: .84rem; }
+  .filtro-cat { flex: 1 1 0; width: 0; max-width: none; font-size: .84rem; padding-left: 12px; }
+  .filtros { width: 100%; }
+  .ordem { justify-content: flex-end; }
+}

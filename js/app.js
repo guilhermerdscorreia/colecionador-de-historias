@@ -63,19 +63,34 @@
     });
   }
 
+  /* barra de filtros: "Todos" (limpa tudo), "Até R$ 30" (liga/desliga) e o seletor de categoria; os dois filtros se combinam (E) */
   function renderChips() {
-    var itens = [{ k: 'Todos', n: todas.length }, { k: 'ate30', n: todas.filter(function (o) { return o.precoAtual <= 30; }).length }];
+    var ate30 = function (o) { return o.precoAtual <= 30; };
+    var base = estado.ate30 ? todas.filter(ate30) : todas;   // as contagens das categorias respeitam o "Até R$ 30"
+    var sel = document.getElementById('f-cat');
+    var opcoes = ['<option value="Todos">Todas as categorias (' + base.length + ')</option>'];
     C.GENEROS.forEach(function (g) {
-      var n = todas.filter(function (o) { return o.genero === g; }).length;
-      if (n > 0) itens.push({ k: g, n: n });
+      var total = todas.filter(function (o) { return o.genero === g; }).length;
+      if (!total) return;                                        // só categorias que existem nas ofertas
+      var n = base.filter(function (o) { return o.genero === g; }).length;
+      opcoes.push('<option value="' + esc(g) + '">' + esc(g) + ' (' + n + ')</option>');
     });
-    elChips.innerHTML = itens.map(function (i) {
-      var rotulo = i.k === 'ate30' ? 'Até R$ 30' : i.k;
-      var ativo = i.k === 'ate30' ? estado.ate30 : (!estado.ate30 && estado.genero === i.k) || (estado.genero === i.k && i.k !== 'Todos');
-      if (i.k === 'Todos') ativo = estado.genero === 'Todos' && !estado.ate30;
-      return '<button type="button" class="chip" data-k="' + esc(i.k) + '" aria-pressed="' + ativo + '">' +
-        esc(rotulo) + '<small>' + i.n + '</small></button>';
-    }).join('');
+    sel.innerHTML = opcoes.join('');
+    sel.value = estado.genero;
+    if (sel.value !== estado.genero) { estado.genero = 'Todos'; sel.value = 'Todos'; }
+    sel.classList.toggle('ativo', estado.genero !== 'Todos');
+    var noGenero = estado.genero === 'Todos' ? todas : todas.filter(function (o) { return o.genero === estado.genero; });
+    var b30 = document.getElementById('f-ate30');
+    b30.setAttribute('aria-pressed', String(estado.ate30));
+    b30.innerHTML = 'Até R$ 30<small>' + noGenero.filter(ate30).length + '</small>';
+    var bT = document.getElementById('f-todos');
+    bT.setAttribute('aria-pressed', String(estado.genero === 'Todos' && !estado.ate30));
+    bT.innerHTML = 'Todos<small>' + todas.length + '</small>';
+  }
+
+  function limparFiltros() {
+    estado.genero = 'Todos'; estado.ate30 = false;
+    renderChips(); renderGrade();
   }
 
   function renderGrade() {
@@ -84,8 +99,15 @@
     elTitulo.textContent = estado.q.trim() ? 'Resultados da busca' : (filtrando ? 'Ofertas filtradas' : 'Todas as ofertas');
     elContagem.textContent = lista.length + (lista.length === 1 ? ' oferta encontrada' : ' ofertas encontradas');
     if (!lista.length) {
+      var partes = [];
+      if (estado.genero !== 'Todos') partes.push('em ' + estado.genero);
+      if (estado.ate30) partes.push('até R$ 30');
+      var msgVazio = estado.q.trim()
+        ? 'Nenhuma oferta encontrada para "' + esc(estado.q.trim()) + '"' + (partes.length ? ' ' + esc(partes.join(' ')) : '') + '.'
+        : 'Nenhuma oferta encontrada' + (partes.length ? ' ' + esc(partes.join(' ')) : '') + ' agora.';
       elGrade.innerHTML = todas.length
-        ? '<div class="vazio" style="grid-column:1/-1"><strong>Nenhum livro por aqui ainda</strong>Tente outro gênero ou termo de busca.</div>'
+        ? '<div class="vazio" style="grid-column:1/-1"><strong>' + msgVazio + '</strong>' +
+          (filtrando ? '<button type="button" class="btn btn-verde" id="btn-limpar-filtros" style="margin-top:12px">Limpar filtros</button>' : 'Tente outro termo de busca.') + '</div>'
         : '<div class="vazio" style="grid-column:1/-1"><strong>Estamos garimpando as primeiras ofertas</strong>Volte em breve ou entre no nosso canal para ser avisado quando elas chegarem.</div>';
     } else {
       elGrade.innerHTML = lista.map(cardHTML).join('');
@@ -129,13 +151,22 @@
     document.getElementById('canais-btns').innerHTML = html;
   }
 
-  elChips.addEventListener('click', function (e) {
-    var b = e.target.closest('.chip');
-    if (!b) return;
-    var k = b.getAttribute('data-k');
-    if (k === 'ate30') { estado.ate30 = !estado.ate30; }
-    else { estado.genero = k; if (k === 'Todos') estado.ate30 = false; }
+  document.getElementById('f-todos').addEventListener('click', function () {
+    if (estado.q.trim()) { estado.q = ''; elQ.value = ''; }
+    limparFiltros();
+  });
+  document.getElementById('f-ate30').addEventListener('click', function () {
+    estado.ate30 = !estado.ate30;          // liga/desliga, mantendo a categoria
     renderChips(); renderGrade();
+  });
+  document.getElementById('f-cat').addEventListener('change', function (e) {
+    estado.genero = e.target.value;        // mantém o "Até R$ 30" como estiver
+    renderChips(); renderGrade();
+  });
+  elGrade.addEventListener('click', function (e) {
+    if (e.target.id !== 'btn-limpar-filtros') return;
+    if (estado.q.trim()) { estado.q = ''; elQ.value = ''; }
+    limparFiltros();
   });
 
   document.getElementById('ordem').addEventListener('change', function (e) {

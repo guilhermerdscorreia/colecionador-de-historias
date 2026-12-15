@@ -99,7 +99,12 @@
         </div>
       </div>
       <div class="barra">
-        <div class="chips" id="chips" role="group" aria-label="Filtrar por gênero"></div>
+        <div class="filtros" id="chips" role="group" aria-label="Filtrar ofertas">
+          <button type="button" class="chip" id="f-todos" aria-pressed="true">Todos</button>
+          <button type="button" class="chip" id="f-ate30" aria-pressed="false">Até R$ 30</button>
+          <label class="sr-only" for="f-cat">Categoria</label>
+          <select id="f-cat" class="filtro-cat"><option value="Todos">Todas as categorias</option></select>
+        </div>
         <label class="ordem">Ordenar por
           <select id="ordem">
             <option value="populares">Populares</option>
