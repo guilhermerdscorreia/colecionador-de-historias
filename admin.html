@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612151934">
+  <link rel="stylesheet" href="css/style.css?v=202612151951">
 </head>
 <body>
   <div id="site-header"></div>
@@ -96,7 +96,7 @@
     <!-- ===== Lista ===== -->
     <section class="painel" id="sec-lista">
       <h2>Ofertas cadastradas <span id="total" style="font-family:var(--sans);font-size:.9rem;color:var(--suave)"></span></h2>
-      <p class="dica">Linhas amarelas têm preço conferido há mais de 3 dias. Confira na loja e clique em “Preço confirmado”, ou atualize o preço. Ofertas sem conferência há mais de 7 dias saem do site sozinhas até você conferir.</p>
+      <p class="dica">Botões: ✏️ editar · ✓ preço confirmado · 📋 post do WhatsApp · 🖼️ arte do Story · 🗑 excluir. Linhas amarelas têm preço conferido há mais de 3 dias. Confira na loja e clique em “Preço confirmado”, ou atualize o preço. Ofertas sem conferência há mais de 7 dias saem do site sozinhas até você conferir.</p>
       <button class="btn btn-peq" id="btn-conf" type="button" style="margin:6px 0">⚡ Conferência rápida</button>
       <div id="conf-rapida" hidden style="border:2px solid var(--verde);border-radius:12px;padding:16px;margin:10px 0;background:#fff">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
@@ -125,8 +125,8 @@
         <label style="white-space:nowrap"><input type="checkbox" id="so-alertas"> só com alerta</label>
       </div>
       <div class="tabela-wrap">
-        <table class="tabela-admin">
-          <thead><tr><th>Título</th><th>Gênero</th><th>Loja</th><th>Preço</th><th>Desc.</th><th>Situação</th><th></th></tr></thead>
+        <table class="tabela-admin lista-compacta">
+          <thead><tr><th>Livro</th><th>Loja</th><th>Preço</th><th>Situação</th><th></th></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
       </div>
@@ -216,8 +216,8 @@
   </main>
 
   <div id="site-footer"></div>
-  <script src="js/common.js?v=202612151934"></script>
-  <script src="js/busca-livros.js?v=202612151934"></script>
-  <script src="js/admin.js?v=202612151934"></script>
+  <script src="js/common.js?v=202612151951"></script>
+  <script src="js/busca-livros.js?v=202612151951"></script>
+  <script src="js/admin.js?v=202612151951"></script>
 </body>
 </html>

@@ -129,20 +129,20 @@
       if (sus) badges.push('<span class="badge alerta" title="Confira o autor em Editar: o campo está vazio ou tem nome de editora.">' + sus + '</span>');
       if (soAlerta && !badges.some(function (b) { return /badge (alerta|erro)/.test(b); })) return '';
       if (!badges.length) badges.push('<span class="badge ok">ok</span>');
-      var mini = o.capaUrl ? '<img src="' + esc(o.capaUrl) + '" alt="" width="32" style="float:left;margin-right:8px;border-radius:3px" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
-      return '<tr' + (velha ? ' class="velha"' : '') + '><td>' + mini + '<strong>' + esc(o.titulo) + '</strong><br><small style="color:var(--suave)">' +
-        esc(o.autor) + ' · ' + esc(C.quando(o.atualizadoEm)) + '</small></td>' +
-        '<td>' + esc(o.genero) + '</td><td>' + esc(o.loja) + '</td>' +
-        '<td>' + C.brl(o.precoAtual) + '</td><td>' + (p ? '-' + p + '%' : '—') + '</td>' +
+      var mini = o.capaUrl ? '<img src="' + esc(o.capaUrl) + '" alt="" width="26" height="38" class="mini-capa" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">' : '<span class="mini-capa"></span>';
+      return '<tr' + (velha ? ' class="velha"' : '') + '><td><div class="cel-livro">' + mini + '<div class="cel-txt"><strong title="' + esc(o.titulo) + '">' + esc(o.titulo) + '</strong>' +
+        '<small title="' + esc(o.autor) + '">' + esc(o.autor) + ' · ' + esc(o.genero) + ' · ' + esc(C.quando(o.atualizadoEm)) + '</small></div></div></td>' +
+        '<td>' + esc(o.loja) + '</td>' +
+        '<td><strong>' + C.brl(o.precoAtual) + '</strong>' + (p ? ' <small style="color:var(--suave)">-' + p + '%</small>' : '') + '</td>' +
         '<td>' + badges.join(' ') + '</td>' +
-        '<td class="acoes-cel"><button class="btn btn-claro btn-peq" data-a="editar" data-id="' + esc(o.id) + '">Editar</button> ' +
-        '<button class="btn btn-claro btn-peq" data-a="confirmar" data-id="' + esc(o.id) + '" title="Conferi na loja e o preço continua o mesmo">Preço confirmado</button> ' +
-        '<button class="btn btn-claro btn-peq btn-wa" data-a="whatsapp" data-id="' + esc(o.id) + '" title="Copia o post pronto para colar no canal do WhatsApp">📋 WhatsApp</button> ' +
-        '<button class="btn btn-claro btn-peq" data-a="story" data-id="' + esc(o.id) + '" title="Baixa a arte 1080x1920 para os Stories do Instagram e copia o link para o adesivo">🖼️ Story</button> ' +
-        '<button class="btn btn-perigo btn-peq" data-a="excluir" data-id="' + esc(o.id) + '">Excluir</button></td></tr>';
-    }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--suave);padding:24px">' + (filtrando ? 'Nenhum livro encontrado nessa busca.' : 'Nenhuma oferta cadastrada. Use o cadastro rápido por ISBN acima.') + '</td></tr>';
+        '<td class="acoes-cel"><button class="btn btn-claro btn-peq" data-a="editar" data-id="' + esc(o.id) + '" title="Editar">✏️ Editar</button>' +
+        '<button class="btn btn-claro btn-peq btn-ico" data-a="confirmar" data-id="' + esc(o.id) + '" title="Preço confirmado: conferi na loja e o preço continua o mesmo">✓</button>' +
+        '<button class="btn btn-claro btn-peq btn-ico btn-wa" data-a="whatsapp" data-id="' + esc(o.id) + '" title="Copiar post para o WhatsApp">📋</button>' +
+        '<button class="btn btn-claro btn-peq btn-ico" data-a="story" data-id="' + esc(o.id) + '" title="Baixar arte para o Story do Instagram">🖼️</button>' +
+        '<button class="btn btn-perigo btn-peq btn-ico" data-a="excluir" data-id="' + esc(o.id) + '" title="Excluir">🗑</button></td></tr>';
+    }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--suave);padding:24px">' + (filtrando ? 'Nenhum livro encontrado nessa busca.' : 'Nenhuma oferta cadastrada. Use o cadastro rápido por ISBN acima.') + '</td></tr>';
     if (filtrando) {
-      if (!$('tbody').textContent.trim()) $('tbody').innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--suave);padding:24px">Nenhum livro encontrado nessa busca.</td></tr>';
+      if (!$('tbody').textContent.trim()) $('tbody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--suave);padding:24px">Nenhum livro encontrado nessa busca.</td></tr>';
       $('total').textContent = '(' + $('tbody').querySelectorAll('tr [data-a=editar]').length + ' de ' + ofertas.length + ')';
     }
   }

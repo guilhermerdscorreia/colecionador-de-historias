@@ -646,3 +646,16 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .busca-lista-barra { position: sticky; top: 52px; z-index: 14; background: #fff; padding: 8px 0; }
 .linha-destaque td { animation: piscaLinha 2.2s ease; }
 @keyframes piscaLinha { 0%, 40% { background: #FFF1B8; } 100% { background: transparent; } }
+
+/* lista do painel compacta: uma linha por livro */
+.lista-compacta td { padding-top: 6px; padding-bottom: 6px; vertical-align: middle; }
+.lista-compacta .cel-livro { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 460px; }
+.lista-compacta .mini-capa { flex: none; width: 26px; height: 38px; object-fit: cover; border-radius: 3px; background: var(--linha); }
+.lista-compacta .cel-txt { min-width: 0; display: flex; flex-direction: column; }
+.lista-compacta .cel-txt strong, .lista-compacta .cel-txt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lista-compacta .cel-txt small { color: var(--suave); font-size: .78rem; }
+.lista-compacta td:nth-child(2), .lista-compacta td:nth-child(3) { white-space: nowrap; }
+.lista-compacta .acoes-cel { white-space: nowrap; text-align: right; }
+.lista-compacta .acoes-cel .btn { margin-left: 4px; }
+.lista-compacta .btn-ico { min-width: 34px; padding-left: 8px; padding-right: 8px; }
+@media (pointer: coarse) { .lista-compacta .btn-ico { min-width: 40px; } }
