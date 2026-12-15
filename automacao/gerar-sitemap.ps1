@@ -12,9 +12,9 @@ $hoje = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd', $script:Inv)
 $esc = [System.Security.SecurityElement]
 
 $paginas = @(
-    @('', 'daily', '1.0'), @('colecao.html', 'weekly', '0.8'), @('guias.html', 'weekly', '0.8'), @('series.html', 'weekly', '0.8'),
-    @('guia-livro-barato.html', 'monthly', '0.7'), @('guia-onde-comprar.html', 'monthly', '0.7'), @('guia-qual-edicao.html', 'monthly', '0.7'),
-    @('sobre.html', 'monthly', '0.5'), @('transparencia.html', 'monthly', '0.5'), @('privacidade.html', 'monthly', '0.5')
+    @('', 'daily', '1.0'), @('colecao', 'weekly', '0.8'), @('guias', 'weekly', '0.8'), @('series', 'weekly', '0.8'),
+    @('guia-livro-barato', 'monthly', '0.7'), @('guia-onde-comprar', 'monthly', '0.7'), @('guia-qual-edicao', 'monthly', '0.7'),
+    @('sobre', 'monthly', '0.5'), @('transparencia', 'monthly', '0.5'), @('privacidade', 'monthly', '0.5')
 )
 $xml = New-Object System.Text.StringBuilder
 [void]$xml.AppendLine('<?xml version="1.0" encoding="UTF-8"?>')
@@ -26,7 +26,7 @@ foreach ($p in $paginas) {
 $n = 0
 foreach ($o in $ofertas) {
     if ([bool](Get-Prop $o 'expirado' $false) -or [bool](Get-Prop $o 'exemplo' $false)) { continue }
-    $loc = $esc::Escape(($dominio + '/livro.html?id=' + [Uri]::EscapeDataString([string]$o.id)))
+    $loc = $esc::Escape(($dominio + '/livro?id=' + [Uri]::EscapeDataString([string]$o.id)))
     $mod = (ConvertTo-DataUtc (Get-Prop $o 'atualizadoEm' '')).ToString('yyyy-MM-dd', $script:Inv)
     [void]$xml.AppendLine(('  <url><loc>{0}</loc><lastmod>{1}</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>' -f $loc, $mod))
     $n++
@@ -34,6 +34,6 @@ foreach ($o in $ofertas) {
 [void]$xml.AppendLine('</urlset>')
 [System.IO.File]::WriteAllText((Join-Path $Raiz 'sitemap.xml'), $xml.ToString(), $script:Utf8)
 
-$robots = "User-agent: *`nAllow: /`nDisallow: /admin.html`nDisallow: /automacao/`n`nSitemap: $dominio/sitemap.xml`n"
+$robots = "User-agent: *`nAllow: /`nDisallow: /admin`nDisallow: /automacao/`n`nSitemap: $dominio/sitemap.xml`n"
 [System.IO.File]::WriteAllText((Join-Path $Raiz 'robots.txt'), $robots, $script:Utf8)
 Write-Log ("Sitemap gerado: {0} páginas fixas + {1} livros." -f $paginas.Count, $n)

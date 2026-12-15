@@ -166,7 +166,7 @@ async function paginaLivro(request, env) {
   const titulo = o.titulo + (o.autor ? ' — ' + o.autor : '') + ' · Colecionador de Livros';
   const desc = 'Por ' + brl(o.precoAtual) + (o.precoCapa > o.precoAtual ? ' (preço de capa ' + brl(o.precoCapa) + ')' : '') +
     ' na ' + (o.loja || 'loja') + '. Oferta de livro garimpada pelo Colecionador de Livros.';
-  const pagina = url.origin + '/livro.html?id=' + encodeURIComponent(o.id);
+  const pagina = url.origin + '/livro?id=' + encodeURIComponent(o.id);
   let capa = '';
   try { if (o.capaUrl && HOSTS_CAPA.test(new URL(o.capaUrl).hostname)) capa = url.origin + '/capa?u=' + encodeURIComponent(o.capaUrl); } catch (e) { capa = ''; }
   const meta = (attr, valor) => ({ element(el) { el.setAttribute(attr, valor); } });

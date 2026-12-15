@@ -194,7 +194,7 @@ if ($pronto) {
     Test-Caso 'sitemap.xml é um XML válido' $xmlOk
     Test-Caso 'Contém 10 páginas fixas + 3 livros visíveis (ocultos ficam de fora)' ($urls -eq 13) ("encontrei $urls")
     $robots = Get-Content -LiteralPath (Join-Path $tmp 'robots.txt') -Raw
-    Test-Caso 'robots.txt bloqueia o painel e aponta o sitemap' ($robots -match 'Disallow: /admin.html' -and $robots -match 'Sitemap: https://')
+    Test-Caso 'robots.txt bloqueia o painel e aponta o sitemap' ($robots -match 'Disallow: /admin' -and $robots -match 'Sitemap: https://')
 
     # ---------- 6. Telegram ----------
     Out-Linha ''
