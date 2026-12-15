@@ -71,6 +71,7 @@
     "autor": "Ryan Holiday, Stephen Hanselman, Maria Luiza X. de A. Borges",
     "editora": "Intrínseca",
     "genero": "Política, filosofia e sociedade",
+    "serie": "",
     "isbn": "9786555605556",
     "asin": "6555605553",
     "idLoja": "",
@@ -79,14 +80,13 @@
     "menorPreco": 43.6,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_946641-MLB115083250737_072026-F-diario-estoico-366-licoes-sobre-sabedoria-perseveranca.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-15T00:02:55.702Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaNaoEncontrada": 105,
-    "capaTentativaEm": "2026-12-15T00:03:00.211Z"
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxnxtzkmj4h",
@@ -139,6 +139,7 @@
     "autor": "Carolina Selvatici, Valérie Perrin",
     "editora": "Intrínseca",
     "genero": "Romance",
+    "serie": "",
     "isbn": "9786555602302",
     "asin": "6555602309",
     "idLoja": "",
@@ -147,14 +148,13 @@
     "menorPreco": 47.4,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_975452-MLA111713776525_052026-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-15T00:02:55.702Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaNaoEncontrada": 105,
-    "capaTentativaEm": "2026-12-15T00:03:07.549Z"
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxnxtzkmfxi",
@@ -340,6 +340,7 @@
     "autor": "Sumiko Arai, Erika Tanaka",
     "editora": "NewPOP Editora",
     "genero": "Romance",
+    "serie": "",
     "isbn": "9788583626459",
     "asin": "8583626456",
     "idLoja": "",
@@ -348,14 +349,13 @@
     "menorPreco": 32.06,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_615803-MLA107176890587_022026-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-14T20:21:11.550Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaNaoEncontrada": 105,
-    "capaTentativaEm": "2026-12-14T23:22:18.522Z"
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxnpwu0u8zy",
@@ -382,9 +382,10 @@
   {
     "id": "o-mxnpwu0up0d",
     "titulo": "Mãe, me conta a sua história?",
-    "autor": "",
+    "autor": "Vliet, Elma Van",
     "editora": "Editora Sextante",
     "genero": "História",
+    "serie": "",
     "isbn": "9788543106700",
     "asin": "8543106702",
     "idLoja": "",
@@ -393,14 +394,13 @@
     "menorPreco": 53.86,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_833182-MLU72522559360_102023-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-14T20:21:11.550Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaNaoEncontrada": 105,
-    "capaTentativaEm": "2026-12-14T23:22:21.330Z"
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxnpwu0u1v5",
@@ -408,6 +408,7 @@
     "autor": "Lynn Painter, Alessandra Esteche",
     "editora": "Intrínseca",
     "genero": "Romance",
+    "serie": "",
     "isbn": "9788551014158",
     "asin": "8551014153",
     "idLoja": "",
@@ -416,14 +417,13 @@
     "menorPreco": 51.67,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_606947-MLU78999855738_092024-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-14T20:21:11.550Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaNaoEncontrada": 105,
-    "capaTentativaEm": "2026-12-14T23:22:24.958Z"
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxnhnel91sz",
@@ -573,14 +573,13 @@
     "menorPreco": 11.43,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://books.google.com/books/content?id=Pg3U0AEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_963346-MLB90884915528_082025-F-de-quanta-terra-precisa-um-homem-e-outras-historias-liev-tolstoi-ensinamentos-atemporais-sobre-vida-natureza-e-valores-da-existencia-humana.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-14T23:22:18.511Z",
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "monitorar": false
   },
   {
     "id": "o-mxngv6uhzm5",
