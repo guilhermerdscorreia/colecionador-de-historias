@@ -4,7 +4,8 @@
     "titulo": "FORMAÇÃO ECONÔMICA DO BRASIL",
     "autor": "Celso Furtado",
     "editora": "Companhia das Letras",
-    "genero": "Não-ficção",
+    "genero": "Negócios e economia",
+    "serie": "",
     "isbn": "9788535909524",
     "asin": "8535909524",
     "idLoja": "",
@@ -18,8 +19,8 @@
     "atualizadoEm": "2026-12-15T00:04:01.114Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxnxve1mi67",
