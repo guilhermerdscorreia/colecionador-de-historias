@@ -434,3 +434,11 @@ a.chip { text-decoration: none; display: inline-block; }
 /* aviso da oferta (ex.: "Entrega após o Natal") */
 .aviso-oferta { display: inline-block; margin: 4px 0 6px; padding: 4px 9px; background: #FFF4D6; border: 1px solid #E8C14A; color: #6B4A00; border-radius: 6px; font-size: .76rem; font-weight: 600; line-height: 1.3; }
 .aviso-escuro { background: rgba(246, 211, 45, .14); border-color: rgba(246, 211, 45, .6); color: #F6D32D; font-size: .82rem; margin: 2px 0 12px; }
+
+/* celular e tablet: texto, botões e busca em cima; a ilustração inteira logo abaixo, sem degradê */
+@media (max-width: 900px) {
+  .hero-banner { flex-direction: column; align-items: stretch; min-height: 0; background: #F5F2E8; }
+  .hero-scrim { display: none; }
+  .hero-inner { order: 1; padding: 28px 0 10px; }
+  .hero-img { order: 2; position: static; inset: auto; width: 100%; max-width: 640px; height: auto; margin: 0 auto; object-fit: contain; }
+}
