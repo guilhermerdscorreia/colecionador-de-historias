@@ -2,21 +2,38 @@
 (function () {
   'use strict';
 
+  /* gêneros do site, inspirados nos departamentos de livros da Amazon (ficção primeiro, depois não-ficção) */
   var GENEROS = [
-    'Fantasia', 'Romance', 'Suspense', 'Ficção científica', 'Clássicos',
-    'Autoajuda', 'Não-ficção', 'Infantojuvenil', 'Box e coleções'
+    'Fantasia', 'Ficção científica', 'Terror', 'Romance', 'Suspense', 'Literatura e ficção', 'Clássicos', 'Poesia',
+    'HQs e mangás', 'Infantojuvenil', 'Box e coleções',
+    'Autoajuda', 'Biografias', 'História', 'Negócios e economia', 'Política, filosofia e sociedade', 'Ciências',
+    'Religião e espiritualidade', 'Saúde e bem-estar', 'Culinária', 'Arte e fotografia', 'Estudos e idiomas', 'Não-ficção'
   ];
 
   var PALETAS = {
     'Fantasia': ['#2F5D46', '#16301F'],
+    'Ficção científica': ['#1F5F6B', '#0C2A31'],
+    'Terror': ['#3A1F24', '#120A0C'],
     'Romance': ['#8A2B43', '#4A1223'],
     'Suspense': ['#26354F', '#101826'],
-    'Ficção científica': ['#1F5F6B', '#0C2A31'],
+    'Literatura e ficção': ['#6B4A2B', '#33220F'],
     'Clássicos': ['#7A5A2B', '#3D2B10'],
-    'Autoajuda': ['#B5651D', '#6B3410'],
-    'Não-ficção': ['#4A4A52', '#202024'],
+    'Poesia': ['#6E5A8A', '#33284A'],
+    'HQs e mangás': ['#B23A2E', '#5C1510'],
     'Infantojuvenil': ['#3B7D8C', '#1B3F4A'],
-    'Box e coleções': ['#5B3A6B', '#2A1633']
+    'Box e coleções': ['#5B3A6B', '#2A1633'],
+    'Autoajuda': ['#B5651D', '#6B3410'],
+    'Biografias': ['#5A6B4A', '#2A331F'],
+    'História': ['#8A5A3B', '#43281A'],
+    'Negócios e economia': ['#2E4A6B', '#132233'],
+    'Política, filosofia e sociedade': ['#4A3B5A', '#211A29'],
+    'Ciências': ['#2F6B5D', '#12332B'],
+    'Religião e espiritualidade': ['#7A6A3B', '#3B3219'],
+    'Saúde e bem-estar': ['#3B7A5A', '#173B2A'],
+    'Culinária': ['#A8562E', '#552813'],
+    'Arte e fotografia': ['#6B2E5A', '#33122A'],
+    'Estudos e idiomas': ['#3B5A8A', '#1A2A43'],
+    'Não-ficção': ['#4A4A52', '#202024']
   };
 
   var KEY_OFERTAS = 'cdh_ofertas_v1';
@@ -632,22 +649,41 @@
     var forte = generoForte(titulo, autor, editora);
     if (forte) return forte.genero;
     var t = semAcento((categorias || []).join(' ') + ' ' + (titulo || ''));
+    // a ordem importa: as regras mais específicas vêm antes ("romance" em português também quer dizer "novel")
     var regras = [
       ['box e colecoes', 'Box e coleções'], ['box ', 'Box e coleções'], ['trilogia', 'Box e coleções'], ['colecao', 'Box e coleções'],
+      ['comics', 'HQs e mangás'], ['graphic novel', 'HQs e mangás'], ['manga', 'HQs e mangás'], ['quadrinhos', 'HQs e mangás'], [' hq', 'HQs e mangás'],
+      ['horror', 'Terror'], ['terror', 'Terror'],
+      ['science fiction', 'Ficção científica'], ['ficcao cientifica', 'Ficção científica'], ['distopia', 'Ficção científica'], ['dystopia', 'Ficção científica'],
       ['fantasy', 'Fantasia'], ['fantasia', 'Fantasia'], ['magia', 'Fantasia'], ['dragao', 'Fantasia'], ['dragoes', 'Fantasia'],
-      ['science fiction', 'Ficção científica'], ['ficcao cientifica', 'Ficção científica'], ['distopia', 'Ficção científica'],
-      ['thriller', 'Suspense'], ['mystery', 'Suspense'], ['crime', 'Suspense'], ['suspense', 'Suspense'], ['policial', 'Suspense'], ['terror', 'Suspense'], ['horror', 'Suspense'],
-      ['romance', 'Romance'], ['love', 'Romance'], ['amor', 'Romance'],
-      ['self-help', 'Autoajuda'], ['autoajuda', 'Autoajuda'], ['auto-ajuda', 'Autoajuda'], ['desenvolvimento pessoal', 'Autoajuda'], ['habito', 'Autoajuda'],
+      ['thriller', 'Suspense'], ['mystery', 'Suspense'], ['crime', 'Suspense'], ['suspense', 'Suspense'], ['policial', 'Suspense'], ['misterio', 'Suspense'],
+      ['poetry', 'Poesia'], ['poesia', 'Poesia'], ['poemas', 'Poesia'],
       ['juvenile', 'Infantojuvenil'], ['children', 'Infantojuvenil'], ['young adult', 'Infantojuvenil'], ['infantojuvenil', 'Infantojuvenil'], ['infantil', 'Infantojuvenil'], ['juvenil', 'Infantojuvenil'],
-      ['classic', 'Clássicos'], ['classico', 'Clássicos'], ['literary', 'Clássicos'], ['literatura brasileira', 'Clássicos'],
-      ['history', 'Não-ficção'], ['historia', 'Não-ficção'], ['biography', 'Não-ficção'], ['biografia', 'Não-ficção'],
-      ['business', 'Não-ficção'], ['negocios', 'Não-ficção'], ['financas', 'Não-ficção'], ['economia', 'Não-ficção'],
-      ['science', 'Não-ficção'], ['ciencia', 'Não-ficção'], ['nonfiction', 'Não-ficção'], ['nao-ficcao', 'Não-ficção'],
-      ['psychology', 'Não-ficção'], ['psicologia', 'Não-ficção'], ['filosofia', 'Não-ficção']
+      ['self-help', 'Autoajuda'], ['autoajuda', 'Autoajuda'], ['auto-ajuda', 'Autoajuda'], ['desenvolvimento pessoal', 'Autoajuda'], ['habito', 'Autoajuda'],
+      ['biography', 'Biografias'], ['autobiography', 'Biografias'], ['biografia', 'Biografias'], ['memorias', 'Biografias'], ['memoir', 'Biografias'],
+      ['business', 'Negócios e economia'], ['economics', 'Negócios e economia'], ['negocios', 'Negócios e economia'], ['economia', 'Negócios e economia'],
+      ['financas', 'Negócios e economia'], ['finance', 'Negócios e economia'], ['investimento', 'Negócios e economia'], ['empreendedor', 'Negócios e economia'],
+      ['religion', 'Religião e espiritualidade'], ['religiao', 'Religião e espiritualidade'], ['espiritualidade', 'Religião e espiritualidade'],
+      ['spirituality', 'Religião e espiritualidade'], ['biblia', 'Religião e espiritualidade'], ['bible', 'Religião e espiritualidade'], ['cristianismo', 'Religião e espiritualidade'],
+      ['cooking', 'Culinária'], ['culinaria', 'Culinária'], ['receitas', 'Culinária'], ['gastronomia', 'Culinária'],
+      ['health', 'Saúde e bem-estar'], ['saude', 'Saúde e bem-estar'], ['medicine', 'Saúde e bem-estar'], ['medicina', 'Saúde e bem-estar'], ['nutricao', 'Saúde e bem-estar'], ['fitness', 'Saúde e bem-estar'],
+      ['philosophy', 'Política, filosofia e sociedade'], ['filosofia', 'Política, filosofia e sociedade'], ['political', 'Política, filosofia e sociedade'],
+      ['politica', 'Política, filosofia e sociedade'], ['social science', 'Política, filosofia e sociedade'], ['sociologia', 'Política, filosofia e sociedade'],
+      ['ciencias sociais', 'Política, filosofia e sociedade'], ['antropologia', 'Política, filosofia e sociedade'],
+      ['history', 'História'], ['historia', 'História'],
+      ['art', 'Arte e fotografia'], ['photography', 'Arte e fotografia'], ['fotografia', 'Arte e fotografia'], ['music', 'Arte e fotografia'], ['musica', 'Arte e fotografia'], ['cinema', 'Arte e fotografia'], ['design', 'Arte e fotografia'],
+      ['language arts', 'Estudos e idiomas'], ['foreign language', 'Estudos e idiomas'], ['education', 'Estudos e idiomas'], ['educacao', 'Estudos e idiomas'],
+      ['dicionario', 'Estudos e idiomas'], ['gramatica', 'Estudos e idiomas'], ['idiomas', 'Estudos e idiomas'], ['vestibular', 'Estudos e idiomas'], ['concurso', 'Estudos e idiomas'],
+      ['science', 'Ciências'], ['ciencia', 'Ciências'], ['mathematics', 'Ciências'], ['matematica', 'Ciências'], ['nature', 'Ciências'], ['astronomia', 'Ciências'],
+      ['romance', 'Romance'], ['love', 'Romance'], ['amor', 'Romance'],
+      ['classic', 'Clássicos'], ['classico', 'Clássicos'],
+      ['fiction', 'Literatura e ficção'], ['ficcao', 'Literatura e ficção'], ['literatura', 'Literatura e ficção'], ['literary', 'Literatura e ficção'], ['contos', 'Literatura e ficção'], ['short stories', 'Literatura e ficção'],
+      ['nonfiction', 'Não-ficção'], ['nao-ficcao', 'Não-ficção'], ['psychology', 'Não-ficção'], ['psicologia', 'Não-ficção']
     ];
     for (var i = 0; i < regras.length; i++) {
-      if (t.indexOf(semAcento(regras[i][0])) !== -1) return regras[i][1];
+      // procura a palavra no começo de uma palavra (evita "art" casar com "heart" ou "party")
+      var termo = semAcento(regras[i][0]).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (new RegExp('(^|[^a-z0-9])' + termo).test(t)) return regras[i][1];
     }
     return '';
   }
@@ -1032,6 +1068,7 @@
 
   window.CDH = {
     GENEROS: GENEROS,
+    PALETAS: PALETAS,
     IS_LOCAL: IS_LOCAL,
     esc: esc,
     semAcento: semAcento,

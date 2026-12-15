@@ -55,24 +55,7 @@
 
   function novoId() { return 'o-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 
-  function mapearGenero(categorias, titulo) {
-    var t = C.semAcento((categorias || []).join(' ') + ' ' + (titulo || ''));
-    var regras = [
-      ['Box e colecoes', 'Box e coleções'], ['fantasy', 'Fantasia'], ['fantasia', 'Fantasia'],
-      ['science fiction', 'Ficção científica'], ['ficcao cientifica', 'Ficção científica'],
-      ['thriller', 'Suspense'], ['mystery', 'Suspense'], ['crime', 'Suspense'], ['suspense', 'Suspense'],
-      ['romance', 'Romance'], ['love', 'Romance'],
-      ['self-help', 'Autoajuda'], ['autoajuda', 'Autoajuda'],
-      ['juvenile', 'Infantojuvenil'], ['children', 'Infantojuvenil'], ['young adult', 'Infantojuvenil'],
-      ['classic', 'Clássicos'], ['literary', 'Clássicos'],
-      ['history', 'Não-ficção'], ['biography', 'Não-ficção'], ['business', 'Não-ficção'], ['science', 'Não-ficção'],
-      ['nonfiction', 'Não-ficção'], ['psychology', 'Não-ficção']
-    ];
-    for (var i = 0; i < regras.length; i++) {
-      if (t.indexOf(C.semAcento(regras[i][0])) !== -1) return regras[i][1];
-    }
-    return '';
-  }
+  function mapearGenero(categorias, titulo) { return C.mapearGenero(categorias, titulo); }
 
   /* ---------- status ---------- */
   function renderStatus() {

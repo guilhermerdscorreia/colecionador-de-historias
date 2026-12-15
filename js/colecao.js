@@ -9,11 +9,8 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var STATUS = { quero: 'Quero ler', lendo: 'Lendo', li: 'Lido' };
-  var CORES = {
-    'Fantasia': '#2F5D46', 'Romance': '#8A2B43', 'Suspense': '#26354F', 'Ficção científica': '#1F5F6B',
-    'Clássicos': '#7A5A2B', 'Autoajuda': '#B5651D', 'Não-ficção': '#4A4A52', 'Infantojuvenil': '#3B7D8C',
-    'Box e coleções': '#5B3A6B'
-  };
+  var CORES = {};
+  Object.keys(C.PALETAS).forEach(function (g) { CORES[g] = C.PALETAS[g][0]; });
   var filtro = 'todos';
 
   $('l-genero').innerHTML = C.GENEROS.map(function (g) { return '<option>' + esc(g) + '</option>'; }).join('');
