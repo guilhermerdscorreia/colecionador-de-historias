@@ -558,6 +558,16 @@
   }
 
   /* botões de WhatsApp e Telegram no topo: só aparecem quando o link do canal estiver configurado */
+  /* menu do celular (☰): fecha ao tocar fora dele, ao escolher um item ou com Esc */
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.menu-mob[open]').forEach(function (d) {
+      if (!d.contains(e.target) || (e.target.closest && e.target.closest('.menu-mob-painel a'))) d.removeAttribute('open');
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.querySelectorAll('details.menu-mob[open]').forEach(function (d) { d.removeAttribute('open'); });
+  });
+
   function aplicarRedes() {
     var cfg = getConfig();
     document.querySelectorAll('[data-rede]').forEach(function (a) {
