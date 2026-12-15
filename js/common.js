@@ -1103,6 +1103,7 @@
 
   /* ---------- "ao vivo": ofertas no ar (sempre) + pessoas navegando agora (só a partir de 3) ----------
      As pessoas são contadas pelo Worker do Cloudflare em /api/ao-vivo, com um código aleatório por aba. */
+  var AO_VIVO_PESSOAS = false;       // contador de pessoas online: desligado por enquanto (mude para true para religar)
   var AO_VIVO_MIN = 3;               // abaixo disso a parte "online" fica escondida
   var AO_VIVO_INTERVALO = 60000;     // cada aba avisa que está aberta a cada 60 s (só enquanto visível)
   function iniciarAoVivo() {
@@ -1116,7 +1117,7 @@
         els[k].title = n + (n === 1 ? ' oferta no ar agora' : ' ofertas no ar agora');
       }
     });
-    if (IS_LOCAL || /admin\.html$/.test(location.pathname)) return;
+    if (!AO_VIVO_PESSOAS || IS_LOCAL || /admin\.html$/.test(location.pathname)) return;
     var id = '';
     try { id = sessionStorage.getItem('cdh_aba') || ''; } catch (e) { /* sem storage */ }
     if (!id) {
