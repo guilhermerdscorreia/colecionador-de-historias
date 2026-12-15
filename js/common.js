@@ -375,7 +375,53 @@
 
   /* imagem que "carrega" mas é um pixel vazio também conta como falha */
   function capaCarregou(img) {
-    if (img.naturalWidth && img.naturalWidth < LARGURA_MIN_CAPA) capaFalhou(img);   // pequena demais: tenta a próxima ou usa a capa gerada
+    if (img.naturalWidth && img.naturalWidth < LARGURA_MIN_CAPA) { capaFalhou(img); return; }   // pequena demais: tenta a próxima ou usa a capa gerada
+    recortarMargem(img);
+  }
+
+  /* Fotos de produto (ex.: Mercado Livre) às vezes trazem o livro com margem branca em volta.
+     Detecta a margem lisa e clara e mostra só o livro. Só recorta quando a borda do livro é nítida
+     (assim uma capa de fundo branco não é cortada) e quando a imagem permite leitura (CORS). */
+  function recortarMargem(img) {
+    if (img.getAttribute('data-recorte')) return;
+    img.setAttribute('data-recorte', '1');
+    var src = img.currentSrc || img.src;
+    if (!src || src.indexOf('data:') === 0) return;
+    var t = new Image();
+    t.crossOrigin = 'anonymous';
+    t.onload = function () {
+      try {
+        var W = t.naturalWidth, H = t.naturalHeight;
+        var esc = Math.min(1, 400 / Math.max(W, H));          // analisa uma versão reduzida (rápido)
+        var w = Math.max(1, Math.round(W * esc)), h = Math.max(1, Math.round(H * esc));
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        var x = c.getContext('2d'); x.drawImage(t, 0, 0, w, h);
+        var d = x.getImageData(0, 0, w, h).data;
+        function claro(px, py) { var i = (py * w + px) * 4; return d[i] > 232 && d[i + 1] > 232 && d[i + 2] > 232; }
+        function escuros(lin, vert) {          // fração de pixels não claros numa linha (ou coluna)
+          var n = 0, tot = vert ? h : w;
+          for (var k = 0; k < tot; k++) if (!(vert ? claro(lin, k) : claro(k, lin))) n++;
+          return n / tot;
+        }
+        var topo = 0; while (topo < h * 0.25 && escuros(topo, false) < 0.02) topo++;
+        var base = h - 1; while (base > h * 0.75 && escuros(base, false) < 0.02) base--;
+        var esq = 0; while (esq < w * 0.25 && escuros(esq, true) < 0.02) esq++;
+        var dir = w - 1; while (dir > w * 0.75 && escuros(dir, true) < 0.02) dir--;
+        var corta = topo + (h - 1 - base) + esq + (w - 1 - dir);
+        if (corta < 4) return;                                  // sem margem
+        // borda nítida: logo depois da margem, a maior parte da linha/coluna já é livro
+        var nitida = (topo === 0 || escuros(topo, false) > 0.6) && (base === h - 1 || escuros(base, false) > 0.6) &&
+                     (esq === 0 || escuros(esq, true) > 0.6) && (dir === w - 1 || escuros(dir, true) > 0.6);
+        var prop = (dir - esq + 1) / (base - topo + 1);
+        if (!nitida || prop < 0.5 || prop > 0.85) return;      // não parece um livro: não mexe
+        var sx = Math.round(esq / esc), sy = Math.round(topo / esc);
+        var sw = Math.round((dir - esq + 1) / esc), sh = Math.round((base - topo + 1) / esc);
+        var c2 = document.createElement('canvas'); c2.width = sw; c2.height = sh;
+        c2.getContext('2d').drawImage(t, sx, sy, sw, sh, 0, 0, sw, sh);
+        img.src = c2.toDataURL('image/jpeg', 0.9);
+      } catch (e) { /* imagem sem permissão de leitura: fica como está */ }
+    };
+    t.src = src;
   }
 
   function capaFalhou(img) {
