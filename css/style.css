@@ -580,3 +580,5 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .filtros .chip.chip-preco { padding: 0; }
 /* botões internos da pílula de preço sem o visual padrão do navegador */
 .chip-preco-btn, .chip-seta { -webkit-appearance: none; appearance: none; margin: 0; border-radius: 0; box-shadow: none; }
+/* item escolhido continua legível ao passar o mouse ou com foco */
+.preco-menu [aria-checked="true"]:hover, .preco-menu [aria-checked="true"]:focus-visible { background: var(--verde-esc, #173B2A); color: #fff; }
