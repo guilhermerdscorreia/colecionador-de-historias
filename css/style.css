@@ -549,3 +549,32 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .spot-oferta { min-width: 0; }
   .spot-titulo { overflow-wrap: anywhere; }
 }
+
+/* pílula de preço com menu de faixas */
+.preco-filtro { position: relative; flex: 0 0 auto; }
+.chip-preco { display: inline-flex; align-items: stretch; padding: 0; overflow: hidden; }
+.chip-preco-btn, .chip-seta { border: 0; background: transparent; color: inherit; font: inherit; font-size: .88rem; cursor: pointer; white-space: nowrap; }
+.chip-preco-btn { padding: 7px 6px 7px 14px; }
+.chip-preco-btn small { color: var(--suave); margin-left: 4px; }
+.chip-seta { padding: 0 11px 0 7px; border-left: 1px solid var(--linha); font-size: .8rem; color: var(--suave); }
+.chip-preco[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }
+.chip-preco[aria-pressed="true"] small { color: #cfe3d8; }
+.chip-preco[aria-pressed="true"] .chip-seta { border-left-color: rgba(255, 255, 255, .35); color: #fff; }
+.chip-preco-btn:focus-visible, .chip-seta:focus-visible { outline: 2px solid var(--vinho); outline-offset: -2px; }
+.chip-preco:hover { border-color: var(--verde); }
+@media (max-width: 760px) { .chip-preco-btn { padding: 7px 4px 7px 11px; font-size: .84rem; } .chip-seta { padding: 0 9px 0 6px; } }
+.preco-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 220px; background: #fff; border: 1px solid var(--linha); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .14); padding: 6px; }
+.preco-menu[hidden] { display: none; }
+.preco-menu [data-teto] { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 8px 10px; border: 0; background: none; font: inherit; font-size: .9rem; color: var(--tinta); border-radius: 8px; cursor: pointer; text-align: left; }
+.preco-menu [data-teto] small { color: var(--suave); }
+.preco-menu [data-teto]:hover, .preco-menu [data-teto]:focus-visible { background: #F0F6F2; outline: none; }
+.preco-menu [aria-checked="true"] { background: var(--verde); color: #fff; }
+.preco-menu [aria-checked="true"] small { color: #cfe3d8; }
+.preco-outro { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; border-top: 1px solid var(--linha); margin-top: 6px; padding: 10px 8px 4px; font-size: .85rem; }
+.preco-outro label { color: var(--suave); }
+.preco-outro-campo { display: inline-flex; align-items: center; gap: 4px; }
+.preco-outro input { width: 72px; padding: 6px 8px; border: 1px solid var(--linha); border-radius: 8px; font: inherit; font-size: .85rem; }
+.preco-outro .btn { padding: 6px 12px; font-size: .82rem; }
+@media (max-width: 640px) { .preco-menu { min-width: 230px; } }
+@media (max-width: 420px) { #f-todos small { display: none; } .filtros .chip#f-todos { padding: 7px 10px; } }
+.filtros .chip.chip-preco { padding: 0; }

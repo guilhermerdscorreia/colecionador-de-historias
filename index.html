@@ -101,7 +101,25 @@
       <div class="barra">
         <div class="filtros" id="chips" role="group" aria-label="Filtrar ofertas">
           <button type="button" class="chip" id="f-todos" aria-pressed="true">Todos</button>
-          <button type="button" class="chip" id="f-ate30" aria-pressed="false">Até R$ 30</button>
+          <div class="preco-filtro" id="preco-filtro">
+            <div class="chip chip-preco" id="chip-preco">
+              <button type="button" class="chip-preco-btn" id="f-ate30" aria-pressed="false"><span id="f-preco-rot">Até R$ 30</span><small id="f-preco-n"></small></button>
+              <button type="button" class="chip-seta" id="f-preco-seta" aria-label="Escolher outra faixa de preço" aria-haspopup="true" aria-expanded="false">▾</button>
+            </div>
+            <div class="preco-menu" id="preco-menu" role="menu" hidden>
+              <button type="button" role="menuitemradio" data-teto="30">Até R$ 30</button>
+              <button type="button" role="menuitemradio" data-teto="50">Até R$ 50</button>
+              <button type="button" role="menuitemradio" data-teto="75">Até R$ 75</button>
+              <button type="button" role="menuitemradio" data-teto="100">Até R$ 100</button>
+              <button type="button" role="menuitemradio" data-teto="150">Até R$ 150</button>
+              <button type="button" role="menuitemradio" data-teto="0">Qualquer preço</button>
+              <form class="preco-outro" id="preco-outro">
+                <label for="preco-outro-v">Outro valor:</label>
+                <span class="preco-outro-campo">R$ <input id="preco-outro-v" type="number" inputmode="decimal" min="1" step="1" placeholder="___"></span>
+                <button type="submit" class="btn btn-verde">Aplicar</button>
+              </form>
+            </div>
+          </div>
           <label class="sr-only" for="f-cat">Categoria</label>
           <select id="f-cat" class="filtro-cat"><option value="Todos">Todas as categorias</option></select>
         </div>

@@ -8,7 +8,7 @@
   C.renderFooter(document.getElementById('site-footer'));
 
   var todas = [];
-  var estado = { genero: 'Todos', ate30: false, q: '', ordem: 'populares' };
+  var estado = { genero: 'Todos', teto: 0, ultimoTeto: 30, q: '', ordem: 'populares' };   // teto 0 = sem limite de preço
 
   var elChips = document.getElementById('chips');
   var elGrade = document.getElementById('grade');
@@ -54,7 +54,7 @@
     var q = C.semAcento(estado.q.trim());
     return todas.filter(function (o) {
       if (estado.genero !== 'Todos' && o.genero !== estado.genero) return false;
-      if (estado.ate30 && !(o.precoAtual <= 30)) return false;
+      if (estado.teto && !(o.precoAtual <= estado.teto)) return false;
       if (q) {
         var alvo = C.semAcento([o.titulo, o.autor, o.editora, o.isbn, o.genero].join(' '));
         if (alvo.indexOf(q) === -1) return false;
@@ -64,9 +64,11 @@
   }
 
   /* barra de filtros: "Todos" (limpa tudo), "Até R$ 30" (liga/desliga) e o seletor de categoria; os dois filtros se combinam (E) */
+  function rotuloTeto(t) { return 'Até ' + C.brl(t).replace(',00', ''); }
+
   function renderChips() {
-    var ate30 = function (o) { return o.precoAtual <= 30; };
-    var base = estado.ate30 ? todas.filter(ate30) : todas;   // as contagens das categorias respeitam o "Até R$ 30"
+    var noTeto = function (t) { return function (o) { return o.precoAtual <= t; }; };
+    var base = estado.teto ? todas.filter(noTeto(estado.teto)) : todas;   // as contagens das categorias respeitam o teto de preço
     var sel = document.getElementById('f-cat');
     var opcoes = ['<option value="Todos">Todas as categorias (' + base.length + ')</option>'];
     C.GENEROS.forEach(function (g) {
@@ -80,28 +82,39 @@
     if (sel.value !== estado.genero) { estado.genero = 'Todos'; sel.value = 'Todos'; }
     sel.classList.toggle('ativo', estado.genero !== 'Todos');
     var noGenero = estado.genero === 'Todos' ? todas : todas.filter(function (o) { return o.genero === estado.genero; });
-    var b30 = document.getElementById('f-ate30');
-    b30.setAttribute('aria-pressed', String(estado.ate30));
-    b30.innerHTML = 'Até R$ 30<small>' + noGenero.filter(ate30).length + '</small>';
+    // pílula de preço: ativa mostra o teto escolhido; neutra mostra o atalho "Até R$ 30"
+    var tetoMostrado = estado.teto || 30;
+    var bP = document.getElementById('f-ate30');
+    bP.setAttribute('aria-pressed', String(!!estado.teto));
+    document.getElementById('chip-preco').setAttribute('aria-pressed', String(!!estado.teto));
+    document.getElementById('f-preco-rot').textContent = rotuloTeto(tetoMostrado);
+    document.getElementById('f-preco-n').textContent = noGenero.filter(noTeto(tetoMostrado)).length;
+    var itens = document.querySelectorAll('#preco-menu [data-teto]');
+    for (var i = 0; i < itens.length; i++) {
+      var t = Number(itens[i].getAttribute('data-teto'));
+      itens[i].setAttribute('aria-checked', String(t === estado.teto));
+      var n = t ? noGenero.filter(noTeto(t)).length : noGenero.length;
+      itens[i].innerHTML = esc(t ? rotuloTeto(t) : 'Qualquer preço') + '<small>' + n + '</small>';
+    }
     var bT = document.getElementById('f-todos');
-    bT.setAttribute('aria-pressed', String(estado.genero === 'Todos' && !estado.ate30));
+    bT.setAttribute('aria-pressed', String(estado.genero === 'Todos' && !estado.teto));
     bT.innerHTML = 'Todos<small>' + todas.length + '</small>';
   }
 
   function limparFiltros() {
-    estado.genero = 'Todos'; estado.ate30 = false;
+    estado.genero = 'Todos'; estado.teto = 0;
     renderChips(); renderGrade();
   }
 
   function renderGrade() {
     var lista = ordenar(filtrar(), estado.ordem);
-    var filtrando = estado.genero !== 'Todos' || estado.ate30 || estado.q.trim() !== '';
+    var filtrando = estado.genero !== 'Todos' || !!estado.teto || estado.q.trim() !== '';
     elTitulo.textContent = estado.q.trim() ? 'Resultados da busca' : (filtrando ? 'Ofertas filtradas' : 'Todas as ofertas');
     elContagem.textContent = lista.length + (lista.length === 1 ? ' oferta encontrada' : ' ofertas encontradas');
     if (!lista.length) {
       var partes = [];
       if (estado.genero !== 'Todos') partes.push('em ' + estado.genero);
-      if (estado.ate30) partes.push('até R$ 30');
+      if (estado.teto) partes.push(rotuloTeto(estado.teto).toLowerCase());
       var msgVazio = estado.q.trim()
         ? 'Nenhuma oferta encontrada para "' + esc(estado.q.trim()) + '"' + (partes.length ? ' ' + esc(partes.join(' ')) : '') + '.'
         : 'Nenhuma oferta encontrada' + (partes.length ? ' ' + esc(partes.join(' ')) : '') + ' agora.';
@@ -155,12 +168,41 @@
     if (estado.q.trim()) { estado.q = ''; elQ.value = ''; }
     limparFiltros();
   });
-  document.getElementById('f-ate30').addEventListener('click', function () {
-    estado.ate30 = !estado.ate30;          // liga/desliga, mantendo a categoria
+  /* pílula de preço: o texto liga/desliga (padrão "Até R$ 30"); a seta ▾ abre o menu de faixas */
+  var menuPreco = document.getElementById('preco-menu');
+  var setaPreco = document.getElementById('f-preco-seta');
+  function abrirMenuPreco(abrir) {
+    menuPreco.hidden = !abrir;
+    setaPreco.setAttribute('aria-expanded', String(abrir));
+    if (abrir) { var at = menuPreco.querySelector('[aria-checked="true"]') || menuPreco.querySelector('[data-teto]'); at.focus(); }
+  }
+  function aplicarTeto(t) {
+    estado.teto = t > 0 ? Math.round(t * 100) / 100 : 0;
+    if (estado.teto) estado.ultimoTeto = estado.teto;
+    abrirMenuPreco(false);
     renderChips(); renderGrade();
+  }
+  document.getElementById('f-ate30').addEventListener('click', function () {
+    aplicarTeto(estado.teto ? 0 : 30);     // liga com "Até R$ 30" (padrão) ou desliga, mantendo a categoria
+  });
+  setaPreco.addEventListener('click', function () { abrirMenuPreco(menuPreco.hidden); });
+  menuPreco.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-teto]');
+    if (b) aplicarTeto(Number(b.getAttribute('data-teto')));
+  });
+  document.getElementById('preco-outro').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = parseFloat(String(document.getElementById('preco-outro-v').value).replace(',', '.'));
+    if (v > 0) { aplicarTeto(v); document.getElementById('preco-outro-v').value = ''; }
+  });
+  document.addEventListener('click', function (e) {
+    if (!menuPreco.hidden && !e.target.closest('#preco-filtro')) abrirMenuPreco(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !menuPreco.hidden) { abrirMenuPreco(false); setaPreco.focus(); }
   });
   document.getElementById('f-cat').addEventListener('change', function (e) {
-    estado.genero = e.target.value;        // mantém o "Até R$ 30" como estiver
+    estado.genero = e.target.value;        // mantém o teto de preço como estiver
     renderChips(); renderGrade();
   });
   elGrade.addEventListener('click', function (e) {
