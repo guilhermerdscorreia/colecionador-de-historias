@@ -404,12 +404,25 @@
           return n / tot;
         }
         // anda da borda para dentro até a linha ser "livro" (maioria escura); a faixa pulada tem que ser quase toda margem lisa
+        // linha de sombra: cinza neutro e uniforme (a sombra que a foto do produto deixa embaixo/do lado do livro)
+        function sombra(lin, vert) {
+          var tot = vert ? h : w, soma = 0, soma2 = 0, sat = 0, ini = Math.round(tot * 0.2), fim = Math.round(tot * 0.8);
+          for (var k = ini; k < fim; k++) {
+            var i = ((vert ? k : lin) * w + (vert ? lin : k)) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+            var l = (r + g + b) / 3; soma += l; soma2 += l * l; sat += Math.max(r, g, b) - Math.min(r, g, b);
+          }
+          var n = fim - ini, m = soma / n, dp = Math.sqrt(Math.max(0, soma2 / n - m * m));
+          return m > 70 && dp < 14 && sat / n < 14;
+        }
         function aparar(inicio, passo, limite, vert) {
           var k = inicio, lisas = 0, puladas = 0;
           while (Math.abs(k - inicio) < limite && escuros(k, vert) < 0.6) { if (escuros(k, vert) < 0.02) lisas++; puladas++; k += passo; }
           if (Math.abs(k - inicio) >= limite) return null;              // não achou a borda do livro
           if (puladas && lisas < puladas * 0.6) return null;            // não era margem lisa (ex.: capa de fundo branco)
-          return puladas ? k + passo * Math.max(2, Math.round((vert ? w : h) * 0.015)) : k;   // apara ~1,5% a mais: some a sombra/serrilhado da foto
+          if (!puladas) return k;
+          var maxSombra = Math.round((vert ? w : h) * 0.06), s = 0;
+          while (s < maxSombra && sombra(k, vert)) { k += passo; s++; } // pula a sombra cinza
+          return k + passo * Math.max(2, Math.round((vert ? w : h) * 0.01));   // e apara mais ~1% (serrilhado)
         }
         var topo = aparar(0, 1, h * 0.25, false), base = aparar(h - 1, -1, h * 0.25, false);
         var esq = aparar(0, 1, w * 0.25, true), dir = aparar(w - 1, -1, w * 0.25, true);
