@@ -477,7 +477,6 @@
       '<a href="index.html#lancamentos">Lançamentos</a>' +
       '<a href="colecao.html">Minha coleção <span class="nav-badge" data-colecao-count hidden></span></a>' +
       '<a href="guias.html">Guias</a>' +
-      '<a href="index.html#canais">Canais</a>' +
       '</nav>' +
       '<div class="topo-redes">' +
       '<a class="rede rede-wa" data-rede="whatsapp" href="#" target="_blank" rel="noopener noreferrer" aria-label="Canal no WhatsApp" title="Canal no WhatsApp" hidden>'+WA+'<span>WhatsApp</span></a>' +
@@ -494,7 +493,6 @@
       '<a href="index.html#lancamentos">Lançamentos</a>' +
       '<a href="colecao.html">Minha coleção</a>' +
       '<a href="guias.html">Guias</a>' +
-      '<a href="index.html#canais">Canais</a>' +
       '<a class="rede-mob" data-rede="whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>Canal no WhatsApp</a>' +
       '<a class="rede-mob" data-rede="telegram" href="#" target="_blank" rel="noopener noreferrer" hidden>Canal no Telegram</a>' +
       '<a href="sobre.html">Quem somos</a>' +
