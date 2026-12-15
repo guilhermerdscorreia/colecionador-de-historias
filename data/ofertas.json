@@ -43,7 +43,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxowe4jgosb",
@@ -69,7 +70,8 @@
     "aviso": "",
     "monitorar": false,
     "capaNaoEncontrada": 105,
-    "capaTentativaEm": "2026-12-15T16:35:31.677Z"
+    "capaTentativaEm": "2026-12-15T16:35:31.677Z",
+    "capaVerificada": 5
   },
   {
     "id": "o-mxowe4jgl1b",
