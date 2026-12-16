@@ -219,29 +219,6 @@
     "capaVerificada": 5
   },
   {
-    "id": "o-mxqd6xjow1u",
-    "titulo": "A ilha do tesouro",
-    "edicao": "",
-    "autor": "Monique D'Orazio, Robert Louis Stevenson",
-    "editora": "Principis",
-    "genero": "Clássicos",
-    "isbn": "9788594318138",
-    "asin": "8594318138",
-    "idLoja": "",
-    "precoCapa": 29.9,
-    "precoAtual": 14.17,
-    "menorPreco": 14.17,
-    "loja": "Amazon",
-    "link": "",
-    "capaUrl": "https://books.google.com/books/content?id=wJwA0AEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
-    "capaAproximada": false,
-    "atualizadoEm": "2026-12-16T16:48:26.196Z",
-    "destaque": false,
-    "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
-  },
-  {
     "id": "o-mxqd6xjoryu",
     "titulo": "Capitães da Areia",
     "autor": "Jorge Leal Amado de Faria",
@@ -367,10 +344,11 @@
   {
     "id": "o-mxqd6xjn1p5",
     "titulo": "O médico e o monstro",
-    "edicao": "",
     "autor": "Robert Louis Stevenson",
     "editora": "Principis",
     "genero": "Clássicos",
+    "serie": "",
+    "edicao": "",
     "isbn": "9788594318121",
     "asin": "859431812X",
     "idLoja": "",
@@ -379,13 +357,13 @@
     "menorPreco": 9.85,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://books.google.com/books/content?id=8ZfU0AEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_757941-MLB50655328382_072022-F-medico-e-o-monstro-o.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-16T16:48:26.196Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxq8mxclj71",
@@ -509,7 +487,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxq8mxclz0f",
