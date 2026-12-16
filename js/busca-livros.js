@@ -20,13 +20,18 @@
     'bram stoker', 'kipling', 'maquiavel', 'sun tzu', 'platao', 'aristoteles', 'seneca', 'marco aurelio',
     'nietzsche', 'voltaire', 'rousseau', 'proust', 'swift', 'defoe', 'lewis carroll', 'jack london'
   ];
+  /* gênero "de prioridade" por autor ou título: vale mais que o selo genérico de Clássicos
+     (Platão é filosofia, Drácula é terror, 1984 é ficção científica, mesmo sendo clássicos) */
   var AUTORES_GENERO = [
     [/conan doyle|sherlock|agatha christie|poirot|miss marple|raymond chandler|dashiell hammett|georges simenon|maigret|edgar wallace|wilkie collins|harlan coben|patricia highsmith/, 'Suspense'],
-    [/stephen king|lovecraft|h\. ?p\. lovecraft|clive barker|shirley jackson|anne rice/, 'Terror'],
-    [/tolkien|narnia|george r\. ?r\. ?martin|brandon sanderson|terry pratchett|ursula k/, 'Fantasia'],
-    [/isaac asimov|philip k\. ?dick|frank herbert|arthur c\. ?clarke|ray bradbury|h\. ?g\. ?wells/, 'Ficção científica'],
-    [/agatha|sherlock/, 'Suspense']
+    [/stephen king|lovecraft|clive barker|shirley jackson|anne rice|bram stoker|dracula|mary shelley|frankenstein|edgar allan poe|medico e o monstro|dr\. jekyll/, 'Terror'],
+    [/tolkien|narnia|george r\. ?r\. ?martin|brandon sanderson|terry pratchett|ursula k|sarah j\. ?maas|stephanie garber|jay kristoff/, 'Fantasia'],
+    [/isaac asimov|philip k\. ?dick|frank herbert|arthur c\. ?clarke|ray bradbury|h\. ?g\.? ?wells|julio verne|jules verne|aldous huxley|admiravel mundo novo|george orwell|andy weir/, 'Ficção científica'],
+    [/platao|aristoteles|maquiavel|nietzsche|seneca|marco aurelio|epicteto|schopenhauer|kant|descartes|espinosa|spinoza|hobbes|john locke|montesquieu|karl marx|hannah arendt|simone de beauvoir|sartre|kierkegaard|confucio|sun tzu|tocqueville|mito da caverna/, 'Política, filosofia e sociedade'],
+    [/jane austen|bronte|nicholas sparks|colleen hoover|lynn painter|emily henry|julia quinn/, 'Romance'],
+    [/santo agostinho|sao tomas de aquino|tomas de kempis|c\. ?s\. ?lewis.*(cristianismo|cartas de um diabo)/, 'Religião e espiritualidade']
   ];
+  var EDITORAS_HQ = /newpop|jbc|panini|pipoca & nanquim|pipoca e nanquim|conrad|devir|mythos|darkside graphic/;
   var EDITORAS_CLASSICOS = ['principis', 'garnier', 'martin claret', 'via leitura', 'antofagica', 'l&pm'];
 
   /* regras de alta confiança (box no título, autor ou editora de clássicos); devolve também o motivo */
@@ -35,7 +40,8 @@
     if (/\b(box|trilogia|colecao completa)\b/.test(tit)) return { genero: 'Box e coleções', motivo: 'box/coleção no título' };
     var quem = semAcento((autor || '') + ' ' + (titulo || ''));
     /* autores de gênero bem definido: as bases de livros dão categorias diferentes para cada edição do mesmo autor */
-    if (!/graphic novel|\bhq\b|manga|quadrinhos/.test(tit)) for (var g = 0; g < AUTORES_GENERO.length; g++) {
+    if (EDITORAS_HQ.test(semAcento(editora || '')) || /graphic novel|\bhq\b|\bmanga\b|quadrinhos/.test(tit)) return { genero: 'HQs e mangás', motivo: 'editora/título de HQ ou mangá' };
+    for (var g = 0; g < AUTORES_GENERO.length; g++) {
       if (AUTORES_GENERO[g][0].test(quem)) return { genero: AUTORES_GENERO[g][1], motivo: 'autor de ' + AUTORES_GENERO[g][1].toLowerCase() };
     }
     for (var a = 0; a < AUTORES_CLASSICOS.length; a++) {
@@ -50,7 +56,15 @@
 
   function mapearGenero(categorias, titulo, autor, editora) {
     var forte = generoForte(titulo, autor, editora);
-    if (forte) return forte.genero;
+    if (forte && forte.genero !== 'Clássicos') return forte.genero;
+    var porCategoria = generoPorCategorias(categorias, titulo);
+    // "Clássicos" é genérico: se a base de livros apontar um gênero específico (terror, infantil, filosofia...), ele vence
+    if (forte) return GENEROS_ESPECIFICOS.indexOf(porCategoria) !== -1 ? porCategoria : forte.genero;
+    return porCategoria;
+  }
+  var GENEROS_ESPECIFICOS = ['Terror', 'Ficção científica', 'Fantasia', 'Suspense', 'Infantojuvenil', 'Poesia', 'Política, filosofia e sociedade', 'História', 'Religião e espiritualidade', 'HQs e mangás'];
+
+  function generoPorCategorias(categorias, titulo) {
     var t = semAcento((categorias || []).join(' ') + ' ' + (titulo || ''));
     // a ordem importa: as regras mais específicas vêm antes ("romance" em português também quer dizer "novel")
     var regras = [

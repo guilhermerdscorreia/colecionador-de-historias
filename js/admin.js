@@ -473,6 +473,8 @@
     var porIsbn = [];
     ofertas.forEach(function (o) {
       var f = C.generoForte(o.titulo, o.autor, o.editora);
+      // "Clássicos" (pela editora ou autor) é um selo genérico: não troca um gênero específico que já esteja certo
+      if (f && f.genero === 'Clássicos' && o.genero && GENEROS_AMPLOS.indexOf(o.genero) === -1) f = null;
       if (f) {
         if (f.genero !== o.genero && o.sugestaoRecusada !== f.genero) sugestoes.push({ id: o.id, titulo: o.titulo, atual: o.genero, genero: f.genero, motivo: f.motivo });
         return;
@@ -1145,6 +1147,35 @@
   /* preços atualizados pela automação depois do seu último carregamento não podem ser sobrescritos */
   /* correções de dados aplicadas uma vez ao rascunho (só mudam o que ainda estiver com o valor errado) */
   var CORRECOES = {
+    'Go-mxq8mxcla4r': { de: { genero: 'Clássicos' }, para: { genero: 'Política, filosofia e sociedade' } },
+    'Go-mxnxtzkmj4h': { de: { genero: 'Clássicos' }, para: { genero: 'Política, filosofia e sociedade' } },
+    'Go-mxqdqprgz1g': { de: { genero: 'Clássicos' }, para: { genero: 'Suspense' } },
+    'Go-mxqdqprhg4j': { de: { genero: 'Literatura e ficção' }, para: { genero: 'Suspense' } },
+    'Go-mxqdqprhssi': { de: { genero: 'Literatura e ficção' }, para: { genero: 'Suspense' } },
+    'Go-mxqd6xjn1p5': { de: { genero: 'Clássicos' }, para: { genero: 'Terror' } },
+    'Go-mxq6d6fj7qo': { de: { genero: 'Clássicos' }, para: { genero: 'Terror' } },
+    'Go-mxq6d6fjkdr': { de: { genero: 'Clássicos' }, para: { genero: 'Ficção científica' } },
+    'Go-mxq8mxcky4g': { de: { genero: 'Clássicos' }, para: { genero: 'Ficção científica' } },
+    'Go-mxowe4jgl1b': { de: { genero: 'Literatura e ficção' }, para: { genero: 'Ficção científica' } },
+    'Go-mxq80lz4hi9': { de: { genero: 'Clássicos' }, para: { genero: 'Infantojuvenil' } },
+    'Go-mxqd6xjo1gv': { de: { genero: 'Literatura e ficção' }, para: { genero: 'Infantojuvenil' } },
+    'Go-mxq7e5emqaz': { de: { genero: 'Clássicos' }, para: { genero: 'Fantasia' } },
+    'Go-mxq5q0l8y3c': { de: { genero: 'Autoajuda' }, para: { genero: 'Fantasia' } },
+    'Go-mxq8mxcliwt': { de: { genero: 'Política, filosofia e sociedade' }, para: { genero: 'Fantasia' } },
+    'Go-mxq8mxcl0ms': { de: { genero: 'Ficção científica' }, para: { genero: 'Fantasia' } },
+    'Go-mxnh4fsk9v6': { de: { genero: 'Romance' }, para: { genero: 'Fantasia' } },
+    'Go-mxq6d6fjg5l': { de: { genero: 'Clássicos' }, para: { genero: 'Romance' } },
+    'Go-mxq5q0l82np': { de: { genero: 'Infantojuvenil' }, para: { genero: 'Romance' } },
+    'Go-mxq8mxcl741': { de: { genero: 'Clássicos' }, para: { genero: 'História' } },
+    'Go-mxqd6xjorhu': { de: { genero: 'Autoajuda' }, para: { genero: 'Negócios e economia' } },
+    'Go-mxq63hfvqsu': { de: { genero: 'Literatura e ficção' }, para: { genero: 'Política, filosofia e sociedade' } },
+    'Go-mxnxve1mi67': { de: { genero: 'Ficção científica' }, para: { genero: 'Literatura e ficção' } },
+    'Go-mxq5q0l8muo': { de: { genero: 'Religião e espiritualidade' }, para: { genero: 'Literatura e ficção' } },
+    'Go-mxnpy52tbot': { de: { genero: 'Romance' }, para: { genero: 'Literatura e ficção' } },
+    'Go-mxnxtzkm8gm': { de: { genero: 'Romance' }, para: { genero: 'Literatura e ficção' } },
+    'Go-mxqd6xjoryu': { de: { genero: 'Infantojuvenil' }, para: { genero: 'Clássicos' } },
+    'Go-mxq80lz43xb': { de: { genero: 'Religião e espiritualidade' }, para: { genero: 'Arte e fotografia' } },
+    'Go-mxnpwu0u20y': { de: { genero: 'Romance' }, para: { genero: 'HQs e mangás' } },
     'o-mxnxtzkmj4h': { de: { autor: 'Editora Garnier' }, para: { autor: 'Nicolau Maquiavel', titulo: 'O Príncipe de Maquiavel - Edição Luxo' } },
     'o-mxnh4fsk75k': { de: { autor: 'Editora Garnier' }, para: { autor: 'Sun Tzu' } },
     'o-mxngv6uhzm5': { de: { autor: 'Garnier Editora' }, para: { autor: 'Fiódor Dostoiévski' } },
@@ -1163,7 +1194,7 @@
     var mudou = false;
     var r = lista.map(function (o) {
       var n = o;
-      [].concat(CORRECOES[o.id] || []).forEach(function (c) {
+      [].concat(CORRECOES[o.id] || [], CORRECOES['G' + o.id] || []).forEach(function (c) {
         if (Object.keys(c.de).every(function (k) { return n[k] === c.de[k]; })) n = Object.assign({}, n, c.para);
       });
       if (n.link && C.ehLinkDeImagem(n.link)) { n = Object.assign({}, n, { link: '' }); }
