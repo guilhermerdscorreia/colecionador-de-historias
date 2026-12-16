@@ -67,7 +67,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxq7e5eli80",
@@ -689,7 +690,7 @@
     "titulo": "Confissões de Santo Agostinho",
     "autor": "Santo Agostinho",
     "editora": "Editora Garnier",
-    "genero": "Clássicos",
+    "genero": "Religião e espiritualidade",
     "serie": "",
     "edicao": "Edição de luxo",
     "isbn": "9786584956391",
@@ -1360,6 +1361,8 @@
     "autor": "Stephanie Garber, Vanessa Thiago",
     "editora": "GUTENBERG",
     "genero": "Romance",
+    "serie": "",
+    "edicao": "Capa dura",
     "isbn": "9788582358894",
     "asin": "858235889X",
     "idLoja": "",
@@ -1373,6 +1376,7 @@
     "atualizadoEm": "2026-12-14T16:15:09.812Z",
     "destaque": false,
     "preVenda": "",
+    "aviso": "",
     "monitorar": false,
     "capaVerificada": 5
   },
