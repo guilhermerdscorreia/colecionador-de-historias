@@ -613,10 +613,11 @@
   {
     "id": "o-mxq7e5eli80",
     "titulo": "Dom Casmurro",
-    "edicao": "",
     "autor": "Machado de Assis",
     "editora": "Principis",
     "genero": "Clássicos",
+    "serie": "",
+    "edicao": "",
     "isbn": "9788594318602",
     "asin": "859431860X",
     "idLoja": "",
@@ -625,13 +626,13 @@
     "menorPreco": 9.98,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://books.google.com/books/content?id=2VzU0AEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_663478-MLA117882355345_092026-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-16T14:06:05.278Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxq6t2v65bq",
