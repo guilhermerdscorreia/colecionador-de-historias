@@ -132,6 +132,8 @@
         ? '<span class="badge alerta" title="A capa encontrada era pequena demais e ficaria borrada. O site mostra a capa gerada até aparecer uma melhor.">capa recusada (baixa resolução)</span>'
         : '<span class="badge alerta">sem capa</span>');
       else if (o.capaAproximada) badges.push('<span class="badge alerta" title="Capa encontrada pelo título: pode ser de outra edição. Confira e, se precisar, troque a URL da capa.">capa de outra edição?</span>');
+      if (o.capaUrl && ofertas.some(function (x) { return x !== o && x.capaUrl === o.capaUrl && x.titulo !== o.titulo; }))
+        badges.push('<span class="badge alerta" title="Outro livro usa a mesma imagem de capa. Confira se o link da capa está certo.">capa repetida</span>');
       var sus = C.autorSuspeito(o.autor, o.editora);
       if (sus) badges.push('<span class="badge alerta" title="Confira o autor em Editar: o campo está vazio ou tem nome de editora.">' + sus + '</span>');
       if (soAlerta && !badges.some(function (b) { return /badge (alerta|erro)/.test(b); })) return '';
@@ -1150,6 +1152,7 @@
     'o-mxq64ihjjx6': { de: { autor: '[author not identified]' }, para: { autor: 'Djamila Ribeiro' } },
     'o-mxq7e5emqaz': [{ de: { edicao: '' }, para: { edicao: 'Edição de luxo' } },
       { de: { capaUrl: "https://http2.mlstatic.com/D_NQ_NP_2X_916686-MLA112270906606_062026-F.webp" }, para: { capaUrl: "https://colecionadordelivros.com.br/img/capas/narnia-leao-feiticeira-harpercollins.jpg", capaAproximada: false } }],
+    'o-mxq8mxclks0': { de: { capaUrl: 'https://http2.mlstatic.com/D_NQ_NP_2X_831165-MLA114284719235_072026-F.webp' }, para: { capaUrl: 'https://covers.openlibrary.org/b/isbn/9788595083660-L.jpg' } },
     'o-mxnxve1maux': { de: { titulo: 'FORMAÇÃO ECONÔMICA DO BRASIL' }, para: { titulo: 'Formação Econômica do Brasil' } },
     'o-mxnxtzkmfxi': { de: { titulo: 'A ULTIMA CARTA' }, para: { titulo: 'A Última Carta' } }
   };

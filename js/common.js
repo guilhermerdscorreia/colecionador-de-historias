@@ -401,6 +401,10 @@
   /* imagem que "carrega" mas é um pixel vazio também conta como falha */
   function capaCarregou(img) {
     if (img.naturalWidth && img.naturalWidth < LARGURA_MIN_CAPA) { capaFalhou(img); return; }   // pequena demais: tenta a próxima ou usa a capa gerada
+    if (img.getAttribute('data-lento')) {   // chegou depois da capa gerada entrar no lugar: volta a foto
+      img.removeAttribute('data-lento'); img.style.display = '';
+      var gg = img.parentElement && img.parentElement.querySelector('.capa-gen'); if (gg) gg.hidden = true;
+    }
     recortarMargem(img);
   }
 
@@ -465,6 +469,23 @@
       } catch (e) { /* imagem sem permissão de leitura: fica como está */ }
     };
     if (mesmaOrigem) analisar(); else { t.onload = analisar; t.src = src; }
+  }
+
+  /* foto que demora demais (fonte lenta, ex.: Open Library): mostra a capa gerada enquanto espera */
+  if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.querySelectorAll) {
+    setInterval(function () {
+      var agora = Date.now(), alturaTela = window.innerHeight || 800;
+      document.querySelectorAll('img.capa-img:not([data-lento])').forEach(function (img) {
+        if (img.complete || img.style.display === 'none') return;
+        var r = img.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > alturaTela) return;            // só as que estão na tela (as outras nem começaram)
+        if (!img._t0) { img._t0 = agora; return; }
+        if (agora - img._t0 > 7000) {
+          img.setAttribute('data-lento', '1'); img.loading = 'eager'; img.style.display = 'none';
+          var g = img.parentElement && img.parentElement.querySelector('.capa-gen'); if (g) g.hidden = false;
+        }
+      });
+    }, 1500);
   }
 
   function capaFalhou(img) {
