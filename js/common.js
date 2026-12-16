@@ -617,6 +617,21 @@
     return { titulo: t, edicao: ed };
   }
 
+  /* ---------- mesma obra em outra edição: mesmo título principal e mesmo autor ---------- */
+  function chaveObra(o) {
+    var t = separarEdicao(o.titulo, '', o.autor).titulo;
+    t = String(t).split(/\s[-–—:|]\s|:\s|\s\(/)[0];   // tira subtítulo ("A Metamorfose: Die Verwandlung")
+    var tk = semAcento(t).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    var a = semAcento(String(o.autor || '').split(',')[0]).replace(/[^a-z ]+/g, ' ').trim().split(/\s+/);
+    return tk && a.length ? tk + '|' + a[a.length - 1] : '';
+  }
+  function outrasEdicoes(o, lista) {
+    var k = chaveObra(o); if (!k) return [];
+    return (lista || getOfertasPublicas()).filter(function (x) {
+      return x.id !== o.id && !(o.isbn && x.isbn === o.isbn) && chaveObra(x) === k;
+    }).sort(function (a, b) { return a.precoAtual - b.precoAtual; });
+  }
+
   /* ---------- séries: reconhece sagas conhecidas e "Volume N" sozinho ----------
      cada série: nome, autor (opcional, trecho sem acento) e os títulos na ordem de leitura */
   var SERIES_CONHECIDAS = [
@@ -993,6 +1008,7 @@
     ofertaParaPedido: ofertaParaPedido,
     detectarSerie: detectarSerie,
     separarEdicao: separarEdicao,
+    outrasEdicoes: outrasEdicoes,
     semCaixaAlta: semCaixaAlta,
     serieDe: serieDe,
     lembrarPedido: lembrarPedido,

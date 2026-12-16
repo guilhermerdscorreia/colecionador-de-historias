@@ -35,7 +35,23 @@
         }).join('') + '</tbody></table>';
     }
 
-    var relacionados = todas.filter(function (x) { return x.genero === o.genero && x.id !== o.id && !x.preVenda; }).slice(0, 4);
+    var edicoes = C.outrasEdicoes(o, todas);
+    var idsEd = edicoes.map(function (x) { return x.id; });
+    var relacionados = todas.filter(function (x) { return x.genero === o.genero && x.id !== o.id && !x.preVenda && idsEd.indexOf(x.id) === -1; }).slice(0, 4);
+
+    function cardEdicao(x) {
+      var href = 'livro.html?id=' + encodeURIComponent(x.id);
+      var pp = C.pct(x);
+      return '<article class="card"><a class="card-capa" href="' + esc(href) + '">' + C.capaHTML(x) +
+        (pp > 0 ? '<span class="fita">-' + pp + '%</span>' : '') + '</a>' +
+        '<div class="card-corpo">' + (x.edicao ? '<span class="selo-edicao">' + esc(x.edicao) + '</span>' : '') +
+        '<h3 class="card-titulo"><a href="' + esc(href) + '">' + esc(x.titulo) + '</a></h3>' +
+        '<p class="card-autor">' + esc([x.editora, x.loja].filter(Boolean).join(' · ')) + '</p>' +
+        '<div class="preco-linha"><strong class="preco">' + C.brl(x.precoAtual) + '</strong>' +
+        (x.precoCapa > x.precoAtual ? '<s class="preco-velho">' + C.brl(x.precoCapa) + '</s>' : '') + '</div>' +
+        '<div class="card-acoes"><a class="btn btn-verde" href="' + esc(C.linkFinal(x)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Ver oferta ↗</a></div>' +
+        '</div></article>';
+    }
 
     function cardMini(x) {
       var href = 'livro.html?id=' + encodeURIComponent(x.id);
@@ -82,6 +98,11 @@
       (o.preVenda ? '<dt>Chegada prevista</dt><dd>' + esc(C.dataBR(o.preVenda)) + '</dd>' : '') +
       '</dl>' + comparacao +
       '</div></section>' +
+      (edicoes.length
+        ? '<section class="secao" id="outras-edicoes"><div class="secao-topo"><div><h2 class="secao-tit">Outras edições deste livro</h2>' +
+        '<p class="secao-sub">Mesma obra, com outra capa, editora ou acabamento. Escolha a que combina com a sua estante.</p></div></div>' +
+        '<div class="grade">' + edicoes.map(cardEdicao).join('') + '</div></section>'
+        : '') +
       (relacionados.length
         ? '<section class="secao"><div class="secao-topo"><h2 class="secao-tit">Mais em ' + esc(o.genero) + '</h2></div>' +
         '<div class="grade">' + relacionados.map(cardMini).join('') + '</div></section>'
