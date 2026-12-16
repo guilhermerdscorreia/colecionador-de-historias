@@ -96,7 +96,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxq8mxcl52f",
@@ -366,7 +367,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxq8mxclzme",
@@ -637,6 +639,8 @@
     "autor": "Fernando Pessoa",
     "editora": "Principis",
     "genero": "Clássicos",
+    "serie": "",
+    "edicao": "",
     "isbn": "9788594318954",
     "asin": "8594318952",
     "idLoja": "",
@@ -645,13 +649,13 @@
     "menorPreco": 13.15,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://books.google.com/books/content?id=hTTT0AEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_612102-MLA121802617758_122026-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-16T13:49:42.210Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxq6t2v67jc",
