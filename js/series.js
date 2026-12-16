@@ -61,6 +61,7 @@
   var elMain = document.getElementById('series-main');
   var series = [];
   var estado = { q: '', ordem: 'ofertas', genero: '', letra: '' };
+  var MAX_CHIPS = 6;   // os gêneros com mais séries viram botões; o resto vai para "Mais gêneros"
 
   /* ---------- página de uma série ---------- */
   function paginaSerie(s) {
@@ -121,6 +122,8 @@
   }
 
   function marcarAtivos() {
+    var mais = document.getElementById('cs-mais');
+    if (mais) { var naLista = Array.prototype.some.call(mais.options, function (op) { return op.value && op.value === estado.genero; }); mais.value = naLista ? estado.genero : ''; mais.classList.toggle('ativo', naLista); }
     Array.prototype.forEach.call(document.querySelectorAll('[data-genero]'), function (b) { var a = b.getAttribute('data-genero') === estado.genero; b.classList.toggle('ativo', a); b.setAttribute('aria-pressed', a); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-letra]'), function (b) { var a = b.getAttribute('data-letra') === estado.letra; b.classList.toggle('ativo', a); b.setAttribute('aria-pressed', a); });
   }
@@ -140,7 +143,10 @@
         '<select id="cs-ordem" aria-label="Ordenar séries"><option value="ofertas">Mais livros em oferta</option><option value="az">A–Z</option>' +
         '<option value="desconto">Maior desconto</option><option value="preco">Menor preço</option><option value="recentes">Atualizadas agora</option></select></div>' +
         (nomesGen.length > 1 ? '<div class="chips cs-generos" role="group" aria-label="Gênero"><button type="button" class="chip ativo" data-genero="">Todos</button>' +
-          nomesGen.map(function (g) { return '<button type="button" class="chip" data-genero="' + esc(g) + '">' + esc(g) + '</button>'; }).join('') + '</div>' : '') +
+          nomesGen.slice(0, MAX_CHIPS).map(function (g) { return '<button type="button" class="chip" data-genero="' + esc(g) + '">' + esc(g) + '</button>'; }).join('') +
+          (nomesGen.length > MAX_CHIPS ? '<select class="chip cs-mais" id="cs-mais" aria-label="Mais gêneros"><option value="">Mais gêneros ▾</option>' +
+            nomesGen.slice(MAX_CHIPS).sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); }).map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + ' (' + generos[g] + ')</option>'; }).join('') + '</select>' : '') +
+          '</div>' : '') +
         (series.length > 8 ? '<div class="cs-abc" role="group" aria-label="Letra inicial"><button type="button" class="ativo" data-letra="">Todas</button>' +
           ABC.map(function (l) { return '<button type="button" data-letra="' + l + '"' + (letras[l] ? '' : ' disabled') + '>' + l + '</button>'; }).join('') + '</div>' : '') +
       '</div>' +
@@ -150,6 +156,8 @@
     var busca = document.getElementById('cs-busca'), t;
     busca.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { estado.q = busca.value; desenharGrade(); }, 120); });
     document.getElementById('cs-ordem').addEventListener('change', function (e) { estado.ordem = e.target.value; desenharGrade(); });
+    var mais = document.getElementById('cs-mais');
+    if (mais) mais.addEventListener('change', function () { estado.genero = mais.value; marcarAtivos(); desenharGrade(); });
     elMain.addEventListener('click', function (e) {
       var g = e.target.closest('[data-genero]'), l = e.target.closest('[data-letra]');
       if (g) { estado.genero = g.getAttribute('data-genero'); marcarAtivos(); desenharGrade(); }

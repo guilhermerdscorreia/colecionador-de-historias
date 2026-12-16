@@ -829,3 +829,9 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .cs-abc::-webkit-scrollbar { display: none; }
   .cs-abc button { flex: none; min-width: 28px; height: 28px; font-size: .76rem; padding: 0 6px; }
 }
+
+.cs-generos { flex-wrap: wrap; overflow: visible; }
+select.chip.cs-mais { appearance: none; -webkit-appearance: none; padding-right: 14px; font-weight: 600; }
+select.chip.cs-mais.ativo { background: var(--tinta); color: #fff; }
+select.chip.cs-mais option { background: #fff; color: var(--tinta); }
+@media (max-width: 640px) { .cs-generos { flex-wrap: nowrap; overflow-x: auto; } }
