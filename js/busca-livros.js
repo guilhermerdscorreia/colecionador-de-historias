@@ -20,6 +20,13 @@
     'bram stoker', 'kipling', 'maquiavel', 'sun tzu', 'platao', 'aristoteles', 'seneca', 'marco aurelio',
     'nietzsche', 'voltaire', 'rousseau', 'proust', 'swift', 'defoe', 'lewis carroll', 'jack london'
   ];
+  var AUTORES_GENERO = [
+    [/conan doyle|sherlock|agatha christie|poirot|miss marple|raymond chandler|dashiell hammett|georges simenon|maigret|edgar wallace|wilkie collins|harlan coben|patricia highsmith/, 'Suspense'],
+    [/stephen king|lovecraft|h\. ?p\. lovecraft|clive barker|shirley jackson|anne rice/, 'Terror'],
+    [/tolkien|narnia|george r\. ?r\. ?martin|brandon sanderson|terry pratchett|ursula k/, 'Fantasia'],
+    [/isaac asimov|philip k\. ?dick|frank herbert|arthur c\. ?clarke|ray bradbury|h\. ?g\. ?wells/, 'Ficção científica'],
+    [/agatha|sherlock/, 'Suspense']
+  ];
   var EDITORAS_CLASSICOS = ['principis', 'garnier', 'martin claret', 'via leitura', 'antofagica', 'l&pm'];
 
   /* regras de alta confiança (box no título, autor ou editora de clássicos); devolve também o motivo */
@@ -27,6 +34,10 @@
     var tit = semAcento(titulo);
     if (/\b(box|trilogia|colecao completa)\b/.test(tit)) return { genero: 'Box e coleções', motivo: 'box/coleção no título' };
     var quem = semAcento((autor || '') + ' ' + (titulo || ''));
+    /* autores de gênero bem definido: as bases de livros dão categorias diferentes para cada edição do mesmo autor */
+    if (!/graphic novel|\bhq\b|manga|quadrinhos/.test(tit)) for (var g = 0; g < AUTORES_GENERO.length; g++) {
+      if (AUTORES_GENERO[g][0].test(quem)) return { genero: AUTORES_GENERO[g][1], motivo: 'autor de ' + AUTORES_GENERO[g][1].toLowerCase() };
+    }
     for (var a = 0; a < AUTORES_CLASSICOS.length; a++) {
       if (quem.indexOf(AUTORES_CLASSICOS[a]) !== -1) return { genero: 'Clássicos', motivo: 'autor clássico' };
     }
