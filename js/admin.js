@@ -930,6 +930,7 @@
     'o-mxowe4jgosb': { de: { capaUrl: "https://http2.mlstatic.com/D_NQ_NP_2X_798913-MLA118815402075_102026-F.webp" }, para: { capaUrl: '', capaAproximada: false, semCapa: true } },
     'o-mxngv6uhzm5': { de: { capaUrl: "https://covers.openlibrary.org/b/id/15116477-L.jpg" }, para: { capaUrl: "https://colecionadordelivros.com.br/img/capas/noites-brancas-garnier.jpg", capaAproximada: false } },
     'o-mxq64ihjjx6': { de: { autor: '[author not identified]' }, para: { autor: 'Djamila Ribeiro' } },
+    'o-mxq7e5emqaz': { de: { edicao: '' }, para: { edicao: 'Edição de luxo · Capa dura' } },
     'o-mxnxve1maux': { de: { titulo: 'FORMAÇÃO ECONÔMICA DO BRASIL' }, para: { titulo: 'Formação Econômica do Brasil' } },
     'o-mxnxtzkmfxi': { de: { titulo: 'A ULTIMA CARTA' }, para: { titulo: 'A Última Carta' } }
   };

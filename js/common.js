@@ -566,7 +566,7 @@
 
   /* ---------- edição no título: "Edição de luxo", "(capa dura)" etc. viram selo e saem do título ---------- */
   var EDICOES = [
-    [/edi[cç][aã]o\s+(de\s+)?luxo(\s+almofadada)?/i, 'Edição de luxo'],
+    [/(?:edi[cç][aã]o|cole[cç][aã]o|vers[aã]o)\s+(de\s+)?luxo(\s+almofadada)?/i, 'Edição de luxo'],
     [/capa\s+almofadada|edi[cç][aã]o\s+almofadada/i, 'Capa almofadada'],
     [/capa\s+dura/i, 'Capa dura'],
     [/edi[cç][aã]o\s+especial(?!\s+de\s+\d)/i, 'Edição especial'],
@@ -623,8 +623,8 @@
     ['Jogos Vorazes', 'collins', ['jogos vorazes', 'em chamas', 'a esperanca', 'cantiga dos passaros', 'amanhecer na colheita']],
     ['Empíreo', 'yarros', ['quarta asa', 'chama de ferro', 'tempestade de onix']],
     ['Percy Jackson e os Olimpianos', 'riordan', ['ladrao de raios', 'mar de monstros', 'maldicao do tita', 'batalha do labirinto', 'ultimo olimpiano', 'percy jackson']],
-    ['As Crônicas de Nárnia', '', ['narnia']],
-    ['Duna', 'herbert', ['messias de duna', 'filhos de duna', 'imperador-deus de duna', 'imperador deus de duna', 'hereges de duna', 'casa capitular', 'duna']],
+    ['As Crônicas de Nárnia', 'lewis', ['o sobrinho do mago', 'leao a feiticeira', 'o cavalo e seu menino', 'principe caspian', 'peregrino da alvorada', 'a cadeira de prata', 'a ultima batalha', 'narnia']],
+    ['Duna', 'herbert', ['duna', 'messias de duna', 'filhos de duna', 'imperador-deus de duna', 'imperador deus de duna', 'hereges de duna', 'casa capitular']],
     ['As Crônicas de Gelo e Fogo', 'martin', ['guerra dos tronos', 'furia dos reis', 'tormenta de espadas', 'festim dos corvos', 'danca dos dragoes', 'fogo e sangue', 'fogo & sangue', 'cavaleiro dos sete reinos']],
     ['Crepúsculo', 'meyer', ['crepusculo', 'lua nova', 'eclipse', 'amanhecer', 'sol da meia-noite', 'sol da meia noite']],
     ['Diário de um Banana', '', ['diario de um banana']],
@@ -637,7 +637,7 @@
     ['Os Instrumentos Mortais', 'clare', ['cidade dos ossos', 'cidade das cinzas', 'cidade de vidro', 'cidade dos anjos caidos', 'cidade das almas perdidas', 'cidade do fogo celestial']],
     ['The Witcher', 'sapkowski', ['o ultimo desejo', 'espada do destino', 'sangue dos elfos', 'tempo do desprezo', 'batismo de fogo', 'torre da andorinha', 'senhora do lago']],
     ['Fundação', 'asimov', ['fundacao']],
-    ['O Guia do Mochileiro das Galáxias', 'adams', ['mochileiro das galaxias', 'restaurante no fim do universo', 'o universo e tudo mais', 'ate mais, e obrigado pelos peixes', 'praticamente inofensiva']],
+    ['O Guia do Mochileiro das Galáxias', 'adams', ['mochileiro das galaxias', 'restaurante no fim do universo', 'o universo e tudo mais', 'ate mais e obrigado pelos peixes', 'praticamente inofensiva']],
     ['Era Uma Vez um Coração Partido', 'garber', ['era uma vez um coracao partido', 'balada do felizes para sempre', 'maldicao do amor verdadeiro']],
     ['Caraval', 'garber', ['caraval', 'lendario', 'finale']],
     ['Melhor do que nos Filmes', 'painter', ['melhor do que nos filmes', 'nao e como nos filmes']],
@@ -655,7 +655,10 @@
       if (!sdef[2].length) continue;
       var nomeSerie = textoLimpo(sdef[0]);
       var autorOk = !sdef[1] || aut.indexOf(sdef[1]) !== -1;
-      for (var j = 0; j < sdef[2].length; j++) {
+      // testa as chaves mais longas primeiro ("messias de duna" antes de "duna"); a ordem de leitura é a da lista
+      var idx = sdef[2].map(function (k, n) { return n; }).sort(function (a, b) { return sdef[2][b].length - sdef[2][a].length; });
+      for (var q = 0; q < idx.length; q++) {
+        var j = idx[q];
         var chave = ' ' + sdef[2][j] + ' ';
         // título curto e genérico ("eclipse", "a elite") só vale com o autor certo; nome da série no título vale sempre
         var achou = tit.indexOf(chave) !== -1 || (chave.length > 14 && tit.indexOf(chave.trim()) !== -1);
