@@ -71,7 +71,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxq8mxclks0",
@@ -89,14 +90,13 @@
     "menorPreco": 38.47,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_831165-MLA114284719235_072026-F.webp",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_995101-MLA112165462610_062026-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-16T14:40:54.357Z",
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "monitorar": false
   },
   {
     "id": "o-mxq8mxcl52f",
@@ -1592,7 +1592,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxnxl2pabhp",
