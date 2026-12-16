@@ -1212,6 +1212,8 @@
   /* publica ofertas e configurações no GitHub; só grava o arquivo que mudou (evita commits e deploys à toa) */
   var publicando = false;
   function publicar(auto) {
+    var corrPub = aplicarCorrecoes(ofertas);   // garante as correções conhecidas antes de enviar
+    if (corrPub.mudou) { ofertas = corrPub.lista; C.saveOfertas(ofertas); }
     var gh = lerGh();
     var msg = $('msg-pub');
     var erro = validarGh(gh, true);
