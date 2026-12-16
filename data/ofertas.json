@@ -88,7 +88,7 @@
     "menorPreco": 38.47,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://covers.openlibrary.org/b/isbn/9788595083660-L.jpg",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_831165-MLA114284719235_072026-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-16T14:40:54.357Z",
     "destaque": false,
@@ -346,10 +346,11 @@
   {
     "id": "o-mxq8mxcl741",
     "titulo": "Os sertões",
-    "edicao": "",
     "autor": "Euclides Da Cunha",
     "editora": "Principis",
     "genero": "Clássicos",
+    "serie": "",
+    "edicao": "",
     "isbn": "9786550970390",
     "asin": "6550970393",
     "idLoja": "",
@@ -358,13 +359,13 @@
     "menorPreco": 16.56,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://books.google.com/books/content?id=PBjU0AEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_935042-MLA92954612229_092025-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-16T14:40:54.357Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxq8mxclzme",
@@ -1591,7 +1592,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxnxl2pabhp",
