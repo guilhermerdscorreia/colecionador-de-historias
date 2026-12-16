@@ -261,6 +261,7 @@
 
       cacheConfig = mesclarConfig(jsonConfig, (ehAdmin || IS_LOCAL) ? locConfig : null);
       aplicarRedes();
+      if (!ehAdmin) setTimeout(ligarTodasSugestoes, 0);
       return { ofertas: cacheOfertas, config: cacheConfig, origem: origemDados, remotoOfertas: jsonOfertas, remotoConfig: jsonConfig };
     });
 
@@ -578,6 +579,74 @@
   }
 
   /* botões de WhatsApp e Telegram no topo: só aparecem quando o link do canal estiver configurado */
+  /* ---------- sugestões enquanto digita (busca do topo e busca do banner) ---------- */
+  function buscarSugestoes(q, max) {
+    var t = semAcento(q).trim(); if (t.length < 2) return [];
+    var termos = t.split(/\s+/);
+    var lista = getOfertasPublicas().map(function (o) {
+      var tit = semAcento(o.titulo), aut = semAcento(o.autor || ''), alvo = tit + ' ' + aut + ' ' + semAcento((o.editora || '') + ' ' + (o.serie || '') + ' ' + (o.isbn || ''));
+      // palavras curtas ("os", "a") só contam no começo de uma palavra; as maiores valem em qualquer parte
+      var alvoP = ' ' + alvo.replace(/[^a-z0-9 ]+/g, ' ');
+      if (!termos.every(function (w) { return w.length <= 3 ? alvoP.indexOf(' ' + w) !== -1 : alvo.indexOf(w) !== -1; })) return null;
+      var pontos = 0;
+      if (tit.indexOf(t) === 0) pontos += 100;                          // título começa com o que foi digitado
+      else if ((' ' + tit).indexOf(' ' + t) !== -1) pontos += 60;     // alguma palavra do título começa assim
+      else if (tit.indexOf(t) !== -1) pontos += 40;
+      if ((' ' + aut).indexOf(' ' + t) !== -1) pontos += 30;          // autor
+      return { o: o, p: pontos + Math.min(20, pct(o) / 5) };
+    }).filter(Boolean).sort(function (a, b) { return b.p - a.p; });
+    return { itens: lista.slice(0, max || 6).map(function (x) { return x.o; }), total: lista.length };
+  }
+  function ligarSugestoes(input, aoVerTodos) {
+    if (!input || input.getAttribute('data-sug')) return;
+    input.setAttribute('data-sug', '1');
+    var caixa = document.createElement('div'); caixa.className = 'sugestoes'; caixa.hidden = true; caixa.setAttribute('role', 'listbox');
+    var pai = input.closest('form') || input.parentElement; pai.style.position = 'relative'; pai.appendChild(caixa);
+    var ativo = -1;
+    function fechar() { caixa.hidden = true; ativo = -1; }
+    function marcar(i) {
+      var itens = caixa.querySelectorAll('.sug-item'); ativo = i;
+      itens.forEach(function (el, k) { el.classList.toggle('ativo', k === i); });
+    }
+    input.addEventListener('input', function () {
+      var r = buscarSugestoes(input.value, 6);
+      if (!r || !r.itens || !r.itens.length) {
+        if (input.value.trim().length >= 2) { caixa.innerHTML = '<div class="sug-vazio">Nenhum livro com “' + esc(input.value.trim()) + '”. <a href="index.html#pedir">Peça esse livro</a></div>'; caixa.hidden = false; }
+        else fechar();
+        return;
+      }
+      caixa.innerHTML = r.itens.map(function (o) {
+        var p = pct(o);
+        return '<a class="sug-item" role="option" href="livro.html?id=' + encodeURIComponent(o.id) + '">' +
+          '<span class="sug-capa">' + capaHTML(o) + '</span>' +
+          '<span class="sug-txt"><strong>' + esc(o.titulo) + '</strong><small>' + esc(o.autor || '') + (o.edicao ? ' · ' + esc(o.edicao) : '') + '</small></span>' +
+          '<span class="sug-preco">' + brl(o.precoAtual) + (p > 0 ? '<small>-' + p + '%</small>' : '') + '</span></a>';
+      }).join('') +
+        (r.total > r.itens.length ? '<button type="button" class="sug-todos">Ver todos os ' + r.total + ' resultados para “' + esc(input.value.trim()) + '” →</button>' : '');
+      caixa.hidden = false; ativo = -1;
+      var todos = caixa.querySelector('.sug-todos');
+      if (todos) todos.addEventListener('click', function () { fechar(); aoVerTodos(); });
+    });
+    input.addEventListener('keydown', function (e) {
+      if (caixa.hidden) return;
+      var itens = caixa.querySelectorAll('.sug-item');
+      if (e.key === 'ArrowDown') { e.preventDefault(); marcar(Math.min(itens.length - 1, ativo + 1)); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); marcar(Math.max(-1, ativo - 1)); }
+      else if (e.key === 'Escape') fechar();
+      else if (e.key === 'Enter' && ativo >= 0 && itens[ativo]) { e.preventDefault(); location.href = itens[ativo].getAttribute('href'); }
+    });
+    input.addEventListener('focus', function () { if (input.value.trim().length >= 2) input.dispatchEvent(new Event('input')); });
+    document.addEventListener('click', function (e) { if (!pai.contains(e.target)) fechar(); });
+    pai.addEventListener('submit', fechar);
+  }
+  function ligarTodasSugestoes() {
+    document.querySelectorAll('.busca-topo input').forEach(function (i) {
+      ligarSugestoes(i, function () { var f = i.closest('form'); if (f.requestSubmit) f.requestSubmit(); else f.submit(); });
+    });
+    var q = document.getElementById('q'), fb = document.getElementById('form-busca');
+    if (q && fb) ligarSugestoes(q, function () { if (fb.requestSubmit) fb.requestSubmit(); else fb.dispatchEvent(new Event('submit', { cancelable: true })); });
+  }
+
   /* busca do topo: na página inicial filtra na hora; nas outras vai para index.html?q= */
   document.addEventListener('submit', function (e) {
     var f = e.target; if (!f.classList || !f.classList.contains('busca-topo')) return;

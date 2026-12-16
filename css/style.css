@@ -746,3 +746,21 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .busca-topo input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: .92rem; }
 .busca-topo button { border: 0; background: var(--verde); color: #fff; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
 @media (max-width: 1000px) { .busca-topo { display: none; } }
+
+/* sugestões enquanto digita */
+.sugestoes { position: absolute; top: calc(100% + 6px); left: 0; right: 0; min-width: 320px; z-index: 60; background: #fff; border: 1.5px solid #111; border-radius: 12px; box-shadow: 4px 4px 0 #111; overflow: hidden; max-height: 70vh; overflow-y: auto; }
+.sugestoes[hidden] { display: none; }
+.sug-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; text-decoration: none; color: inherit; border-bottom: 1px solid #eee; }
+.sug-item:hover, .sug-item.ativo { background: #F6EFE2; }
+.sug-capa { flex: none; width: 34px; }
+.sug-capa .capa-img, .sug-capa .capa-gen { width: 34px; aspect-ratio: 2 / 3; border-radius: 2px 4px 4px 2px; box-shadow: 0 2px 5px rgba(0, 0, 0, .25); }
+.sug-capa .capa-gen { padding: 0; font-size: 0; }
+.sug-capa .capa-gen > * { display: none; }
+.sug-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sug-txt strong { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sug-txt small { font-size: .76rem; color: var(--suave, #666); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sug-preco { flex: none; text-align: right; font-weight: 700; font-size: .9rem; color: var(--verde); display: flex; flex-direction: column; }
+.sug-preco small { color: var(--vinho); font-size: .72rem; }
+.sug-todos { width: 100%; border: 0; background: #F6EFE2; padding: 10px 12px; font: inherit; font-weight: 700; font-size: .85rem; text-align: left; cursor: pointer; color: var(--verde); }
+.sug-todos:hover { text-decoration: underline; }
+.sug-vazio { padding: 12px; font-size: .88rem; color: var(--suave, #666); }
