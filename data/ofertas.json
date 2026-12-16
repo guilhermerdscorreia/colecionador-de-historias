@@ -45,8 +45,8 @@
   },
   {
     "id": "o-mxq6t2v6r1h",
-    "titulo": "Vidas Secas",
-    "autor": "Graciliano Ramos",
+    "titulo": "VIDAS SECAS",
+    "autor": "GRACILIANO RAMOS",
     "editora": "Pandorga Editora e Produtora Ltda",
     "genero": "Clássicos",
     "serie": "",
@@ -59,13 +59,14 @@
     "menorPreco": 24.93,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://books.google.com/books/content?id=16tHEQAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
-    "capaAproximada": true,
+    "capaUrl": "https://colecionadordelivros.com.br/img/capas/vidas-secas-pandorga.jpg",
+    "capaAproximada": false,
     "atualizadoEm": "2026-12-16T13:49:42.210Z",
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxq6t2v63ov",
@@ -89,7 +90,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxq6d6fj7qo",
@@ -231,8 +233,8 @@
   },
   {
     "id": "o-mxq64ihjjx6",
-    "titulo": "Pequeno Manual Antirracista",
-    "autor": "Djamila Ribeiro",
+    "titulo": "Pequeno Manual Antirracista - Autografado",
+    "autor": "[author not identified]",
     "editora": "Companhia das Letras",
     "genero": "Política, filosofia e sociedade",
     "isbn": "9788535932874",
@@ -249,8 +251,7 @@
     "destaque": false,
     "preVenda": "",
     "monitorar": false,
-    "capaVerificada": 5,
-    "edicao": "Autografado"
+    "capaVerificada": 5
   },
   {
     "id": "o-mxq64ihjif2",
@@ -477,7 +478,7 @@
   },
   {
     "id": "o-mxq5q0l8y3c",
-    "titulo": "Chama de ferro",
+    "titulo": "Chama de ferro - Brochura",
     "autor": "Rebecca Yarros",
     "editora": "Editora Planeta do Brasil",
     "genero": "Autoajuda",
@@ -1191,7 +1192,7 @@
   },
   {
     "id": "o-mxnhnel91sz",
-    "titulo": "A morte de Ivan Ilitch",
+    "titulo": "A morte de Ivan Ilitch (2 ed.)",
     "autor": "Liev Tolstói",
     "editora": "Principis",
     "genero": "Clássicos",
@@ -1328,7 +1329,7 @@
   },
   {
     "id": "o-mxngv6uhzm5",
-    "titulo": "Noites Brancas",
+    "titulo": "Noites Brancas - Série Ouro",
     "autor": "Fiódor Dostoiévski",
     "editora": "Editora Garnier",
     "genero": "Clássicos",
