@@ -2,10 +2,11 @@
   {
     "id": "o-mxqd6xjos22",
     "titulo": "Corte de chamas prateadas",
-    "edicao": "Capa dura",
     "autor": "Sarah J. Maas, Mariana Kohnert",
     "editora": "Galera Record",
     "genero": "Fantasia",
+    "serie": "",
+    "edicao": "Capa dura",
     "isbn": "9786559812455",
     "asin": "6559812456",
     "idLoja": "",
@@ -14,13 +15,13 @@
     "menorPreco": 97.76,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://books.google.com/books/content?id=7qjMEQAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
-    "capaAproximada": true,
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_794062-MLU77444333583_072024-F.webp",
+    "capaAproximada": false,
     "atualizadoEm": "2026-12-16T16:48:26.196Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxqd6xjof9e",
@@ -48,10 +49,11 @@
   {
     "id": "o-mxqd6xjo3v3",
     "titulo": "Palco para vilões",
-    "edicao": "",
     "autor": "Shannon Spann, Marina Vargas",
     "editora": "Editora Arqueiro Ltda",
     "genero": "Literatura e ficção",
+    "serie": "",
+    "edicao": "",
     "isbn": "9788530602352",
     "asin": "8530602358",
     "idLoja": "",
@@ -60,14 +62,13 @@
     "menorPreco": 71.15,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_816363-MLA115065355781_072026-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-16T16:48:26.196Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaNaoEncontrada": 105,
-    "capaTentativaEm": "2026-12-16T16:48:30.427Z"
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxqd6xjow1u",
@@ -95,10 +96,11 @@
   {
     "id": "o-mxqd6xjoryu",
     "titulo": "Capitães da Areia",
-    "edicao": "",
     "autor": "Jorge Leal Amado de Faria",
     "editora": "Companhia das Letras",
     "genero": "Infantojuvenil",
+    "serie": "",
+    "edicao": "",
     "isbn": "9788535914061",
     "asin": "8535914064",
     "idLoja": "",
@@ -107,14 +109,13 @@
     "menorPreco": 33.89,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_775751-MLA113420165523_062026-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-16T16:48:26.196Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaNaoEncontrada": 105,
-    "capaTentativaEm": "2026-12-16T16:48:33.721Z"
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxqd6xjo1gv",
@@ -165,10 +166,11 @@
   {
     "id": "o-mxqd6xjox6h",
     "titulo": "Mestre Giles d'Aldeia",
-    "edicao": "",
     "autor": "J.R.R. Tolkien, Rosana Rios",
     "editora": "HarperCollins Brasil",
     "genero": "Fantasia",
+    "serie": "",
+    "edicao": "Capa dura",
     "isbn": "9786555111255",
     "asin": "6555111259",
     "idLoja": "",
@@ -182,16 +184,17 @@
     "atualizadoEm": "2026-12-16T16:48:26.196Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxqd6xjooa3",
     "titulo": "Cem anos de solidão",
-    "edicao": "",
     "autor": "Gabriel García Márquez",
     "editora": "Editora Record",
     "genero": "Literatura e ficção",
+    "serie": "",
+    "edicao": "",
     "isbn": "9788501012074",
     "asin": "8501012076",
     "idLoja": "",
@@ -200,13 +203,13 @@
     "menorPreco": 35.14,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://books.google.com/books/content?id=MVrpAAAAMAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_967277-MLU50534798876_062022-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-16T16:48:26.196Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxqd6xjn1p5",
