@@ -785,3 +785,47 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 .lanc-vazio { text-align: left; padding: 22px 24px; }
 .lanc-vazio p { margin: 6px 0 0; color: var(--suave, #666); }
+
+/* ---------- séries: catálogo e página da série ---------- */
+.serie-topo { border-bottom: 2px solid var(--tinta); padding-bottom: 18px; margin-bottom: 22px; }
+.serie-topo h1 { margin: 6px 0 6px; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.serie-topo .lede { margin: 0; max-width: 680px; }
+.rotulo-secao { display: inline-block; background: var(--tinta); color: #fff; font-weight: 700; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; padding: 4px 10px; border-radius: 3px; }
+.cs-filtros { display: grid; gap: 12px; margin-bottom: 8px; }
+.cs-linha { display: grid; grid-template-columns: 1fr 220px; gap: 10px; }
+.cs-linha input, .cs-linha select { font: inherit; padding: 11px 14px; border: 1.5px solid var(--tinta); border-radius: 8px; background: #fff; color: var(--tinta); min-width: 0; }
+.cs-linha input:focus, .cs-linha select:focus { outline: 2px solid var(--verde); outline-offset: 1px; }
+.cs-generos { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.cs-generos::-webkit-scrollbar { display: none; }
+.cs-generos .chip { white-space: nowrap; flex: none; }
+.chip.ativo { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+.cs-abc { display: flex; flex-wrap: wrap; gap: 5px; }
+.cs-abc button { font: inherit; font-weight: 700; font-size: .82rem; min-width: 32px; height: 32px; padding: 0 8px; border: 1.5px solid var(--tinta); background: #fff; color: var(--tinta); border-radius: 5px; cursor: pointer; }
+.cs-abc button.ativo { background: var(--tinta); color: #fff; }
+.cs-abc button:disabled { opacity: .28; cursor: default; border-color: var(--linha); }
+.cs-contagem { color: var(--suave); font-size: .9rem; min-height: 1.2em; margin: 6px 0 10px; }
+.grade-series { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 22px; }
+.card-serie { display: flex; flex-direction: column; text-decoration: none; color: var(--tinta); background: var(--papel); border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; transition: transform .15s, box-shadow .15s; }
+.card-serie:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(0, 0, 0, .12); }
+.cs-capa { position: relative; display: block; background: #F2EADA; padding: 16px 16px 12px; }
+.cs-capa .capa-img, .cs-capa .capa-gen { width: 100%; aspect-ratio: 2 / 3; border-radius: 4px 8px 8px 4px; box-shadow: -3px 0 0 rgba(0, 0, 0, .18) inset, 0 6px 14px rgba(0, 0, 0, .25); object-fit: cover; }
+.cs-qtd { position: absolute; top: 10px; right: 10px; background: #fff; border: 1.5px solid var(--tinta); font-size: .74rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+.cs-corpo { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px 14px; }
+.cs-nome { font-family: var(--serif); font-size: 1.08rem; line-height: 1.2; }
+.cs-autor { color: var(--suave); font-size: .86rem; }
+.cs-preco { font-size: .88rem; margin-top: 4px; }
+.cs-preco b { color: var(--verde); font-size: 1rem; }
+.voltar-series { display: inline-block; margin-bottom: 14px; color: var(--verde); font-weight: 600; text-decoration: none; }
+.voltar-series:hover { text-decoration: underline; }
+.ordem-serie { position: absolute; top: 10px; right: 10px; background: var(--tinta); color: #fff; font-weight: 700; font-size: .8rem; padding: 3px 8px; border-radius: 4px; }
+.serie-rodape { margin-top: 26px; color: var(--suave); }
+.serie-livro { margin: 10px 0 0; font-size: .92rem; }
+@media (max-width: 640px) {
+  .cs-linha { grid-template-columns: 1fr; }
+  .grade-series { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cs-capa { padding: 10px 10px 8px; }
+  .cs-nome { font-size: .96rem; }
+  .cs-abc { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .cs-abc::-webkit-scrollbar { display: none; }
+  .cs-abc button { flex: none; min-width: 28px; height: 28px; font-size: .76rem; padding: 0 6px; }
+}

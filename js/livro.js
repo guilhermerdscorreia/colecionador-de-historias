@@ -77,6 +77,7 @@
       (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
       '<h1>' + esc(o.titulo) + '</h1>' +
       '<p class="livro-autor">por ' + esc(o.autor) + '</p>' +
+      (C.serieDe(o) ? '<p class="serie-livro">📚 Série <a href="series.html?s=' + encodeURIComponent(C.semAcento(C.serieDe(o)).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')) + '">' + esc(C.serieDe(o)) + '</a> · ver todos os volumes</p>' : '') +
       '<div class="caixa-preco">' +
       '<div class="preco-linha"><strong class="preco">' + C.brl(o.precoAtual) + '</strong>' +
       (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + C.brl(o.precoCapa) + '</s>' : '') +
