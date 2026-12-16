@@ -48,10 +48,17 @@
     renderStatus();
   }
 
+  /* aceita "R$ 45,90", "45,90", "45.90", "R$1.234,56", "1,234.56" */
   function numero(v) {
-    var n = parseFloat(String(v).replace(',', '.'));
-    return isNaN(n) ? 0 : n;
+    var t = String(v == null ? '' : v).replace(/r\$|\s|\u00a0/gi, '').replace(/[^0-9.,-]/g, '');
+    var iv = t.lastIndexOf(','), ip = t.lastIndexOf('.');
+    if (iv > -1 && ip > -1) t = iv > ip ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');   // separador decimal é o último
+    else if (iv > -1) t = t.replace(/\./g, '').replace(',', '.');
+    else if (ip > -1 && /^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');                       // 1.234 = mil duzentos...
+    var n = parseFloat(t);
+    return isNaN(n) ? 0 : Math.round(n * 100) / 100;
   }
+  function precoCampo(n) { return n ? String(n).replace('.', ',') : ''; }
 
   function novoId() { return 'o-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 
@@ -553,8 +560,8 @@
     $('f-serie').placeholder = auto ? 'Reconhecida sozinha: ' + auto.serie : 'ex.: Harry Potter';
     $('f-edicao').value = o.edicao || '';
     $('f-loja').value = o.loja;
-    $('f-capa-preco').value = o.precoCapa || '';
-    $('f-preco').value = o.precoAtual;
+    $('f-capa-preco').value = precoCampo(o.precoCapa);
+    $('f-preco').value = precoCampo(o.precoAtual);
     $('f-asin').value = o.asin || '';
     $('f-idloja').value = o.idLoja || '';
     $('f-link').value = o.link || '';
@@ -677,7 +684,7 @@
         if (d.editora) $('f-editora').value = d.editora;
         if (d.capaUrl) { $('f-capa').value = d.capaUrl; capaAuto = { url: d.capaUrl, aproximada: !!d.capaAproximada }; }
         if (d.genero && !$('f-genero').value) $('f-genero').value = d.genero;
-        if (d.precoCapa && !$('f-capa-preco').value) $('f-capa-preco').value = d.precoCapa.replace(',', '.');
+        if (d.precoCapa && !$('f-capa-preco').value) $('f-capa-preco').value = String(d.precoCapa);
         mostrar($('msg-form'), 'Dados preenchidos via ' + (d.fonte || 'API') + '. Confira e informe preço e link.' +
           (!d.capaUrl ? ' Nenhuma capa encontrada: o site vai mostrar uma capa gerada.' :
             d.capaAproximada ? ' A capa foi encontrada pelo título e pode ser de outra edição: confira.' : ''));
