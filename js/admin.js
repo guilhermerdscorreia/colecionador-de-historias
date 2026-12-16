@@ -790,12 +790,22 @@
 
   $('lote-adicionar').addEventListener('click', function () {
     var restantes = [];
-    var adicionados = 0;
+    var adicionados = 0, atualizados = [], incompletos = 0;
     lote.forEach(function (r) {
       var atual = numero(r.precoAtual);
-      if (!r.titulo.trim() || !r.genero || atual <= 0) { restantes.push(r); return; }
+      if (!r.titulo.trim() || !r.genero || atual <= 0) { restantes.push(r); incompletos++; return; }
       var isbn = r.isbn;
-      if (ofertas.some(function (x) { return x.isbn === isbn && x.loja === r.loja; })) { restantes.push(r); return; }
+      var existente = ofertas.find(function (x) { return x.isbn === isbn && x.loja === r.loja; });
+      if (existente) {   // livro já cadastrado nessa loja: atualiza o preço em vez de duplicar
+        existente.precoAtual = atual;
+        if (numero(r.precoCapa) > 0) existente.precoCapa = numero(r.precoCapa);
+        existente.menorPreco = existente.menorPreco ? Math.min(existente.menorPreco, atual) : atual;
+        existente.atualizadoEm = new Date().toISOString();
+        existente.expirado = false;
+        if ((r.link || '').trim()) existente.link = r.link.trim();
+        atualizados.push(existente.titulo);
+        return;
+      }
       var link = (r.link || '').trim();
       ofertas.unshift({
         id: novoId(), titulo: C.separarEdicao(r.titulo.trim(), '', r.autor).titulo, edicao: C.separarEdicao(r.titulo.trim(), '', r.autor).edicao,
@@ -810,10 +820,12 @@
     });
     lote = restantes;
     renderLote();
-    if (adicionados) { persistir(); procurarCapas(true); }
-    mostrar($('msg-lote'), adicionados
-      ? adicionados + ' ofertas adicionadas.' + (restantes.length ? ' ' + restantes.length + ' linhas ficaram na lista (faltam gênero/preço, ou já existem).' : '')
-      : 'Nenhuma linha estava completa. Preencha gênero e preço atual.', adicionados ? '' : 'erro');
+    if (adicionados || atualizados.length) { persistir(); if (adicionados) procurarCapas(true); }
+    var partes = [];
+    if (adicionados) partes.push(adicionados + (adicionados === 1 ? ' oferta adicionada.' : ' ofertas adicionadas.'));
+    if (atualizados.length) partes.push(atualizados.length === 1 ? '“' + atualizados[0] + '” já estava cadastrado: atualizei o preço.' : atualizados.length + ' livros já estavam cadastrados: atualizei o preço deles.');
+    if (incompletos) partes.push(incompletos + (incompletos === 1 ? ' linha ficou na lista: falta gênero ou preço atual.' : ' linhas ficaram na lista: falta gênero ou preço atual.'));
+    mostrar($('msg-lote'), partes.join(' ') || 'Nada para adicionar.', (adicionados || atualizados.length) ? '' : 'erro');
   });
 
   /* ---------- exportar / importar / exemplos / apagar ---------- */
