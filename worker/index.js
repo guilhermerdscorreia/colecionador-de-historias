@@ -168,7 +168,11 @@ async function paginaLivro(request, env) {
     ' na ' + (o.loja || 'loja') + '. Oferta de livro garimpada pelo Colecionador de Livros.';
   const pagina = url.origin + '/livro?id=' + encodeURIComponent(o.id);
   let capa = '';
-  try { if (o.capaUrl && HOSTS_CAPA.test(new URL(o.capaUrl).hostname)) capa = url.origin + '/capa?u=' + encodeURIComponent(o.capaUrl); } catch (e) { capa = ''; }
+  try {
+    const h = o.capaUrl ? new URL(o.capaUrl, url.origin) : null;
+    if (h && h.hostname === url.hostname) capa = h.href;                       // capa guardada no próprio site (img/capas)
+    else if (h && HOSTS_CAPA.test(h.hostname)) capa = url.origin + '/capa?u=' + encodeURIComponent(o.capaUrl);
+  } catch (e) { capa = ''; }
   const meta = (attr, valor) => ({ element(el) { el.setAttribute(attr, valor); } });
   let rw = new HTMLRewriter()
     .on('title', { element(el) { el.setInnerContent(titulo); } })
