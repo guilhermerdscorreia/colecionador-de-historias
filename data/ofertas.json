@@ -125,10 +125,11 @@
   {
     "id": "o-mxqdqprgz1g",
     "titulo": "O último caso de Sherlock Holmes",
-    "edicao": "",
     "autor": "Arthur Conan Doyle",
     "editora": "Principis",
-    "genero": "Clássicos",
+    "genero": "Suspense",
+    "serie": "",
+    "edicao": "",
     "isbn": "9786555524574",
     "asin": "655552457X",
     "idLoja": "",
@@ -142,8 +143,8 @@
     "atualizadoEm": "2026-12-16T17:03:49.229Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxqd6xjos22",
