@@ -620,7 +620,7 @@
     var dados = {
       id: id || novoId(),
       titulo: C.separarEdicao($('f-titulo').value.trim(), $('f-edicao').value.trim(), $('f-autor').value.trim()).titulo,
-      autor: $('f-autor').value.trim(),
+      autor: C.semCaixaAlta($('f-autor').value.trim()),
       editora: $('f-editora').value.trim(),
       genero: $('f-genero').value,
       serie: $('f-serie').value.trim() === '-' ? '' : $('f-serie').value.trim(),
@@ -929,6 +929,7 @@
       { de: { capaUrl: "https://http2.mlstatic.com/D_NQ_NP_2X_821507-MLA113422448101_062026-F.webp" }, para: { capaUrl: "https://colecionadordelivros.com.br/img/capas/confissoes-santo-agostinho-garnier.jpg", capaAproximada: false } }],
     'o-mxowe4jgosb': { de: { capaUrl: "https://http2.mlstatic.com/D_NQ_NP_2X_798913-MLA118815402075_102026-F.webp" }, para: { capaUrl: '', capaAproximada: false, semCapa: true } },
     'o-mxngv6uhzm5': { de: { capaUrl: "https://covers.openlibrary.org/b/id/15116477-L.jpg" }, para: { capaUrl: "https://colecionadordelivros.com.br/img/capas/noites-brancas-garnier.jpg", capaAproximada: false } },
+    'o-mxq64ihjjx6': { de: { autor: '[author not identified]' }, para: { autor: 'Djamila Ribeiro' } },
     'o-mxnxve1maux': { de: { titulo: 'FORMAÇÃO ECONÔMICA DO BRASIL' }, para: { titulo: 'Formação Econômica do Brasil' } },
     'o-mxnxtzkmfxi': { de: { titulo: 'A ULTIMA CARTA' }, para: { titulo: 'A Última Carta' } }
   };
@@ -942,6 +943,7 @@
       if (n.link && C.ehLinkDeImagem(n.link)) { n = Object.assign({}, n, { link: '' }); }
       var la = C.limparAutor(n.autor, n.editora);
       if (la && la !== n.autor) { n = Object.assign({}, n, { autor: la }); }   // tira a editora que veio junto do autor
+      if (C.semCaixaAlta(n.autor) !== n.autor) n = Object.assign({}, n, { autor: C.semCaixaAlta(n.autor) });
       var se = C.separarEdicao(n.titulo, n.edicao, n.autor);                      // "Edição de luxo" no título vira selo
       if (se.titulo !== n.titulo || se.edicao !== (n.edicao || '')) { n = Object.assign({}, n, { titulo: se.titulo, edicao: se.edicao }); }
       if (n !== o) mudou = true;

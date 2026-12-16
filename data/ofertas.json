@@ -45,8 +45,8 @@
   },
   {
     "id": "o-mxq6t2v6r1h",
-    "titulo": "VIDAS SECAS",
-    "autor": "GRACILIANO RAMOS",
+    "titulo": "Vidas Secas",
+    "autor": "Graciliano Ramos",
     "editora": "Pandorga Editora e Produtora Ltda",
     "genero": "Clássicos",
     "serie": "",
@@ -231,8 +231,8 @@
   },
   {
     "id": "o-mxq64ihjjx6",
-    "titulo": "Pequeno Manual Antirracista - Autografado",
-    "autor": "[author not identified]",
+    "titulo": "Pequeno Manual Antirracista",
+    "autor": "Djamila Ribeiro",
     "editora": "Companhia das Letras",
     "genero": "Política, filosofia e sociedade",
     "isbn": "9788535932874",
@@ -249,7 +249,8 @@
     "destaque": false,
     "preVenda": "",
     "monitorar": false,
-    "capaVerificada": 5
+    "capaVerificada": 5,
+    "edicao": "Autografado"
   },
   {
     "id": "o-mxq64ihjif2",
@@ -476,7 +477,7 @@
   },
   {
     "id": "o-mxq5q0l8y3c",
-    "titulo": "Chama de ferro - Brochura",
+    "titulo": "Chama de ferro",
     "autor": "Rebecca Yarros",
     "editora": "Editora Planeta do Brasil",
     "genero": "Autoajuda",
@@ -1190,7 +1191,7 @@
   },
   {
     "id": "o-mxnhnel91sz",
-    "titulo": "A morte de Ivan Ilitch (2 ed.)",
+    "titulo": "A morte de Ivan Ilitch",
     "autor": "Liev Tolstói",
     "editora": "Principis",
     "genero": "Clássicos",
@@ -1327,7 +1328,7 @@
   },
   {
     "id": "o-mxngv6uhzm5",
-    "titulo": "Noites Brancas - Série Ouro",
+    "titulo": "Noites Brancas",
     "autor": "Fiódor Dostoiévski",
     "editora": "Editora Garnier",
     "genero": "Clássicos",

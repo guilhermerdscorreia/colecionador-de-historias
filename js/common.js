@@ -66,6 +66,7 @@
   function parteEhEditora(parte, editora) {
     var p = semAcento(parte).trim();
     if (!p) return true;
+    if (/^\[.*\]$|not identified|desconhecid|unknown|sem autor/.test(p)) return true;   // "[author not identified]" das bases de ISBN
     var e = semAcento(editora).trim();
     if (e && (p === e || p.replace(/^editora\s+|\s+editora$/g, '') === e.replace(/^editora\s+|\s+editora$/g, ''))) return true;
     return PADRAO_EDITORA.test(p);
@@ -75,7 +76,7 @@
   }
   /* '' = ok; senão o motivo do alerta */
   function autorSuspeito(autor, editora) {
-    if (!String(autor || '').trim()) return 'sem autor';
+    if (!String(autor || '').trim() || !limparAutor(autor, '').trim()) return 'sem autor';
     if (limparAutor(autor, editora) !== String(autor).trim()) return 'autor parece editora';
     return '';
   }
@@ -573,15 +574,29 @@
     [/edi[cç][aã]o\s+comemorativa/i, 'Edição comemorativa'],
     [/edi[cç][aã]o\s+(de\s+)?colecionador/i, 'Edição de colecionador'],
     [/edi[cç][aã]o\s+ilustrada/i, 'Edição ilustrada'],
-    [/edi[cç][aã]o\s+definitiva/i, 'Edição definitiva']
+    [/edi[cç][aã]o\s+definitiva/i, 'Edição definitiva'],
+    [/autografad[oa]/i, 'Autografado'],
+    // só saem do título, sem virar selo (não ajudam quem está escolhendo)
+    [/brochura|capa\s+(comum|mole|flex[ií]vel)/i, ''],
+    [/s[ée]rie\s+ouro/i, ''],
+    [/\d+\s*[ªaº]?\s*ed(?:i[cç][aã]o|\.)?(?=\s*\)|\s*$)/i, '']
   ];
+  /* "VIDAS SECAS" -> "Vidas Secas" (só mexe se estiver tudo em maiúsculas) */
+  var MINUSCULAS = { a: 1, o: 1, e: 1, as: 1, os: 1, de: 1, da: 1, do: 1, das: 1, dos: 1, em: 1, no: 1, na: 1, nos: 1, nas: 1, um: 1, uma: 1, por: 1, para: 1, com: 1, ou: 1 };
+  function semCaixaAlta(t) {
+    t = String(t || '');
+    if (!/[A-ZÀ-Ý]{3,}/.test(t) || t !== t.toUpperCase()) return t;
+    return t.toLowerCase().replace(/[^\s\-:]+/g, function (w, i) {
+      return (i > 0 && MINUSCULAS[w]) ? w : w.charAt(0).toUpperCase() + w.slice(1);
+    });
+  }
   /* devolve { titulo, edicao } sem mexer no que não for edição */
   function separarEdicao(titulo, edicao, autor) {
-    var t = String(titulo || ''), achadas = [];
+    var t = semCaixaAlta(titulo), achadas = [];
     EDICOES.forEach(function (e) {
       // o trecho pode vir com " - ", ": ", ", " antes, ou entre parênteses
       var re = new RegExp('\\s*[-–—:|,]?\\s*\\(?\\s*(?:' + e[0].source + ')\\s*\\)?', 'i');
-      if (re.test(t)) { t = t.replace(re, ''); achadas.push(e[1]); }
+      if (re.test(t)) { t = t.replace(re, ''); if (e[1]) achadas.push(e[1]); }
     });
     t = t.replace(/\s*[-–—:|,]\s*$/, '').trim();
     // "A Arte da Guerra - Sun Tzu" quando o autor é Sun Tzu: tira o autor repetido no fim
@@ -973,6 +988,7 @@
     ofertaParaPedido: ofertaParaPedido,
     detectarSerie: detectarSerie,
     separarEdicao: separarEdicao,
+    semCaixaAlta: semCaixaAlta,
     serieDe: serieDe,
     lembrarPedido: lembrarPedido,
     avisarPedidosAtendidos: avisarPedidosAtendidos,
