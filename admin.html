@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612161110">
+  <link rel="stylesheet" href="css/style.css?v=202612161116">
 </head>
 <body>
   <div id="site-header"></div>
@@ -68,7 +68,7 @@
           <div class="campo"><label for="f-titulo">Título *</label><input id="f-titulo" required></div>
           <div class="campo"><label for="f-autor">Autor *</label><input id="f-autor" required></div>
           <div class="campo"><label for="f-editora">Editora</label><input id="f-editora"></div>
-          <div class="campo"><label for="f-edicao">Edição (opcional, vira um selo)</label><input id="f-edicao" maxlength="30" list="lista-edicoes" placeholder="ex.: Capa dura, Edição de luxo, Vol. 2"><datalist id="lista-edicoes"><option value="Capa dura"><option value="Edição de luxo"><option value="Edição especial"><option value="Edição de bolso"><option value="Capa almofadada"><option value="Com brindes"></datalist></div>
+          <div class="campo"><label for="f-edicao">Edição (opcional, vira um selo)</label><input id="f-edicao" maxlength="60" placeholder="clique nas opções abaixo ou escreva" autocomplete="off"><div class="chips-edicao" id="chips-edicao"><button type="button" data-ed="Edição de luxo">Edição de luxo</button><button type="button" data-ed="Capa dura">Capa dura</button><button type="button" data-ed="Edição especial">Edição especial</button><button type="button" data-ed="Capa almofadada">Capa almofadada</button><button type="button" data-ed="Edição de bolso">Edição de bolso</button><button type="button" data-ed="Edição comemorativa">Comemorativa</button><button type="button" data-ed="Autografado">Autografado</button><button type="button" data-ed="Com brindes">Com brindes</button></div></div>
           <div class="campo"><label for="f-serie">Série (opcional)</label><input id="f-serie" list="lista-series" placeholder="ex.: Harry Potter"><datalist id="lista-series"></datalist><small class="dica">Vazio = o site reconhece sozinho (Harry Potter, Senhor dos Anéis, "Volume 3"…). Escreva <b>-</b> se o livro não for de série.</small></div>
           <div class="campo"><label for="f-genero">Gênero *</label><select id="f-genero" required></select></div>
           <div class="campo"><label for="f-loja">Loja *</label>
@@ -216,8 +216,8 @@
   </main>
 
   <div id="site-footer"></div>
-  <script src="js/common.js?v=202612161110"></script>
-  <script src="js/busca-livros.js?v=202612161110"></script>
-  <script src="js/admin.js?v=202612161110"></script>
+  <script src="js/common.js?v=202612161116"></script>
+  <script src="js/busca-livros.js?v=202612161116"></script>
+  <script src="js/admin.js?v=202612161116"></script>
 </body>
 </html>

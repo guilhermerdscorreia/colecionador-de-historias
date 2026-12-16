@@ -722,3 +722,8 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .aviso-pedido-in > span { flex: 1; min-width: 0; }
 .aviso-pedido-ver { background: #F6D32D; color: #111; font-weight: 700; text-decoration: none; padding: 7px 14px; border-radius: 6px; white-space: nowrap; }
 .aviso-pedido-x { background: transparent; border: 0; color: #fff; font-size: 1.1rem; cursor: pointer; padding: 6px 8px; }
+
+/* painel: botões de edição */
+.chips-edicao { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chips-edicao button { font: inherit; font-size: .8rem; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--linha, #ddd); background: #fff; cursor: pointer; }
+.chips-edicao button[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #fff; }

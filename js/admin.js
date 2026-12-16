@@ -542,6 +542,7 @@
   function limparForm() {
     $('form-oferta').reset();
     $('f-serie').placeholder = 'ex.: Harry Potter';
+    setTimeout(marcarChipsEdicao, 0);
     $('f-id').value = '';
     $('form-titulo').textContent = 'Nova oferta';
     $('btn-cancelar').hidden = true;
@@ -559,6 +560,7 @@
     var auto = C.detectarSerie(o);
     $('f-serie').placeholder = auto ? 'Reconhecida sozinha: ' + auto.serie : 'ex.: Harry Potter';
     $('f-edicao').value = o.edicao || '';
+    marcarChipsEdicao();
     $('f-loja').value = o.loja;
     $('f-capa-preco').value = precoCampo(o.precoCapa);
     $('f-preco').value = precoCampo(o.precoAtual);
@@ -577,6 +579,24 @@
   }
 
   $('btn-cancelar').addEventListener('click', function () { var id = $('f-id').value; limparForm(); if (id) { abrirAba('sec-lista'); destacarLinha(id); } });
+
+  /* ---------- edição: botões que ligam/desligam cada opção (pode marcar várias) ---------- */
+  function partesEdicao() { return $('f-edicao').value.split(/\s*·\s*/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function marcarChipsEdicao() {
+    var tem = partesEdicao().map(function (x) { return C.semAcento(x); });
+    document.querySelectorAll('#chips-edicao [data-ed]').forEach(function (b) {
+      b.setAttribute('aria-pressed', tem.indexOf(C.semAcento(b.getAttribute('data-ed'))) !== -1 ? 'true' : 'false');
+    });
+  }
+  $('chips-edicao').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ed]'); if (!b) return;
+    var v = b.getAttribute('data-ed'), l = partesEdicao();
+    var i = l.map(function (x) { return C.semAcento(x); }).indexOf(C.semAcento(v));
+    if (i === -1) l.push(v); else l.splice(i, 1);
+    $('f-edicao').value = l.join(' · ');
+    marcarChipsEdicao();
+  });
+  $('f-edicao').addEventListener('input', marcarChipsEdicao);
 
   /* ---------- abas: uma seção por vez, sem rolar a página inteira ---------- */
   var ABAS = ['sec-lote', 'sec-oferta', 'sec-lista', 'sec-pedidos', 'sec-publicar', 'sec-config'];
