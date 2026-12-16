@@ -150,7 +150,13 @@
     var l = todas.filter(function (o) { return o.preVenda; })
       .sort(function (a, b) { return a.preVenda < b.preVenda ? -1 : 1; });
     var sec = document.getElementById('lancamentos');
-    sec.hidden = !l.length;
+    sec.hidden = false;
+    if (!l.length) {   // sem pré-venda agora: a seção continua lá (o menu leva até ela) com um aviso útil
+      document.getElementById('lista-lancamentos').innerHTML =
+        '<div class="vazio lanc-vazio"><strong>Nenhuma pré-venda com bom preço agora.</strong>' +
+        '<p>Quando um lançamento entrar em pré-venda com desconto, ele aparece aqui e avisamos nos canais. ' +
+        'Quer um lançamento específico? <a href="#pedir">Peça aqui</a> ou siga o <a href="#canais">WhatsApp e o Telegram</a>.</p></div>';
+    } else
     document.getElementById('lista-lancamentos').innerHTML = l.map(function (o) {
       var href = 'livro.html?id=' + encodeURIComponent(o.id);
       return '<article class="linha">' +
@@ -364,6 +370,9 @@
     renderCanais();
     C.marcarBotoes();
     C.avisarPedidosAtendidos();
+    if (/^#(lancamentos|canais|pedir|ofertas)$/.test(location.hash)) {   // seções que só aparecem depois de carregar
+      var alvo = document.querySelector(location.hash); if (alvo) setTimeout(function () { alvo.scrollIntoView(); }, 60);
+    }
   }
 
   C.ready().then(iniciar);
