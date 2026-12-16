@@ -612,6 +612,8 @@
     achadas.forEach(function (x) {
       if (semAcento(ed).indexOf(semAcento(x)) === -1) ed = ed ? ed + ' · ' + x : x;
     });
+    // "Edição de luxo" já diz tudo: "Capa dura" junto é redundante
+    if (/luxo/i.test(ed) && /capa dura/i.test(ed)) ed = ed.split(/\s*·\s*/).filter(function (x) { return !/^capa dura$/i.test(x.trim()); }).join(' · ');
     return { titulo: t, edicao: ed };
   }
 
