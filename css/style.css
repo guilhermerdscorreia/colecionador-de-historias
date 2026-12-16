@@ -764,3 +764,21 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .sug-todos { width: 100%; border: 0; background: #F6EFE2; padding: 10px 12px; font: inherit; font-weight: 700; font-size: .85rem; text-align: left; cursor: pointer; color: var(--verde); }
 .sug-todos:hover { text-decoration: underline; }
 .sug-vazio { padding: 12px; font-size: .88rem; color: var(--suave, #666); }
+
+@media (max-width: 760px) {
+  .sugestoes { min-width: 0; max-height: 52vh; box-shadow: 3px 3px 0 #111; }
+  .sug-item { padding: 7px 10px; gap: 9px; }
+  .sug-capa, .sug-capa .capa-img, .sug-capa .capa-gen { width: 28px; }
+  .sug-txt strong { font-size: .86rem; }
+  .sug-txt small { font-size: .72rem; }
+  .sug-preco { font-size: .84rem; }
+  .sug-todos { padding: 9px 10px; font-size: .8rem; }
+}
+/* as sugestões da busca do banner precisam passar por cima da seção de baixo */
+.hero-banner { overflow: visible !important; z-index: 5; }
+.hero-banner .hero-img, .hero-banner picture { overflow: hidden; }
+.hero-busca { position: relative; z-index: 10; }
+.hero-busca { overflow: visible !important; }
+.hero-busca > input { border-radius: inherit; }
+.sugestoes .sug-todos { display: block; width: 100%; height: auto; min-height: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: #F6EFE2; color: var(--verde); padding: 10px 12px; font-size: .85rem; font-weight: 700; text-align: left; line-height: 1.3; white-space: normal; }
+@media (max-width: 760px) { .sugestoes .sug-todos { font-size: .8rem; padding: 9px 10px; } }

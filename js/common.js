@@ -581,7 +581,7 @@
   /* botões de WhatsApp e Telegram no topo: só aparecem quando o link do canal estiver configurado */
   /* ---------- sugestões enquanto digita (busca do topo e busca do banner) ---------- */
   function buscarSugestoes(q, max) {
-    var t = semAcento(q).trim(); if (t.length < 2) return [];
+    var t = semAcento(q).trim(); if (t.length < 1) return [];
     var termos = t.split(/\s+/);
     var lista = getOfertasPublicas().map(function (o) {
       var tit = semAcento(o.titulo), aut = semAcento(o.autor || ''), alvo = tit + ' ' + aut + ' ' + semAcento((o.editora || '') + ' ' + (o.serie || '') + ' ' + (o.isbn || ''));
@@ -609,9 +609,10 @@
       itens.forEach(function (el, k) { el.classList.toggle('ativo', k === i); });
     }
     input.addEventListener('input', function () {
-      var r = buscarSugestoes(input.value, 6);
+      var celular = window.innerWidth <= 760;
+      var r = buscarSugestoes(input.value, celular ? 4 : 6);
       if (!r || !r.itens || !r.itens.length) {
-        if (input.value.trim().length >= 2) { caixa.innerHTML = '<div class="sug-vazio">Nenhum livro com “' + esc(input.value.trim()) + '”. <a href="index.html#pedir">Peça esse livro</a></div>'; caixa.hidden = false; }
+        if (input.value.trim().length >= 3) { caixa.innerHTML = '<div class="sug-vazio">Nenhum livro com “' + esc(input.value.trim()) + '”. <a href="index.html#pedir">Peça esse livro</a></div>'; caixa.hidden = false; }
         else fechar();
         return;
       }
@@ -635,7 +636,7 @@
       else if (e.key === 'Escape') fechar();
       else if (e.key === 'Enter' && ativo >= 0 && itens[ativo]) { e.preventDefault(); location.href = itens[ativo].getAttribute('href'); }
     });
-    input.addEventListener('focus', function () { if (input.value.trim().length >= 2) input.dispatchEvent(new Event('input')); });
+    input.addEventListener('focus', function () { if (input.value.trim().length >= 1) input.dispatchEvent(new Event('input')); });
     document.addEventListener('click', function (e) { if (!pai.contains(e.target)) fechar(); });
     pai.addEventListener('submit', fechar);
   }
