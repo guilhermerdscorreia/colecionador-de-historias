@@ -843,3 +843,11 @@ select.chip.cs-mais option { background: #fff; color: var(--tinta); }
 .nao-achou .na-seta { color: var(--vinho); font-weight: 700; }
 @media (max-width: 640px) { .nao-achou { display: flex; margin-right: 5px; } }
 .nao-achou strong { white-space: nowrap; }
+
+
+.nao-achou-topo { margin: 0 0 10px; padding: 10px 16px; font-size: .95rem; box-shadow: 4px 4px 0 var(--tinta); flex: none; }
+.nao-achou-topo .na-ico { font-size: 1.25rem; }
+@media (max-width: 640px) {
+  #ofertas .secao-topo { flex-wrap: wrap; }
+  .nao-achou-topo { display: flex; width: calc(100% - 4px); margin: 4px 0 2px; }
+}

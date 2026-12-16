@@ -376,4 +376,14 @@
   }
 
   C.ready().then(iniciar);
+  /* "Não achou? Peça um livro": rola até o formulário e já deixa pronto para digitar */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-focar-pedido]');
+    if (!a) return;
+    var campo = document.getElementById('pedir-texto');
+    if (!campo) return;
+    e.preventDefault();
+    document.getElementById('pedir').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(function () { try { campo.focus({ preventScroll: true }); } catch (x) { campo.focus(); } }, 450);
+  });
 })();
