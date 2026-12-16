@@ -311,7 +311,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxqd6xjox6h",
@@ -491,7 +492,7 @@
     "titulo": "A Queda de Númenor",
     "autor": "J.R.R. Tolkien, Gabriel Oliva Brum",
     "editora": "HarperCollins Brasil",
-    "genero": "História",
+    "genero": "Fantasia",
     "serie": "",
     "edicao": "Capa dura",
     "isbn": "9786555113983",
@@ -508,8 +509,7 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "monitorar": false
   },
   {
     "id": "o-mxq8mxclz0f",
