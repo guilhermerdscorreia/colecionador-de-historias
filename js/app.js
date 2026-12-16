@@ -241,6 +241,13 @@
     if (a) abrirBusca(e);
   });
   if (/[?&]busca=1/.test(location.search)) setTimeout(abrirBusca, 300);
+  /* vindo da busca do topo de outra página: index.html?q=duna */
+  var qUrl = (location.search.match(/[?&]q=([^&]*)/) || [])[1];
+  if (qUrl) {
+    try { qUrl = decodeURIComponent(qUrl.replace(/\+/g, ' ')); } catch (e2) {}
+    elQ.value = qUrl; estado.q = qUrl;
+    setTimeout(function () { renderGrade(); document.getElementById('ofertas').scrollIntoView(); }, 50);
+  }
 
   document.getElementById('form-busca').addEventListener('submit', function (e) {
     e.preventDefault();

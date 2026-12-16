@@ -739,3 +739,10 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .mc-lado { width: 240px; display: flex; flex-direction: column; gap: 10px; }
 .mc-lado #mc-previa { width: 220px; height: auto; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, .2); background: #eee; }
 .mc-acoes { display: flex; flex-direction: column; gap: 8px; }
+
+/* busca no topo (computador) */
+.busca-topo { flex: 1 1 220px; max-width: 320px; display: flex; align-items: center; border: 1.5px solid var(--linha, #ddd); border-radius: 999px; background: #fff; padding: 0 4px 0 14px; height: 40px; }
+.busca-topo:focus-within { border-color: var(--verde); box-shadow: 0 0 0 3px rgba(30, 77, 58, .15); }
+.busca-topo input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: .92rem; }
+.busca-topo button { border: 0; background: var(--verde); color: #fff; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+@media (max-width: 1000px) { .busca-topo { display: none; } }

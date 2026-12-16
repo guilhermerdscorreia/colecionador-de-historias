@@ -518,6 +518,9 @@
       '<a class="logo" href="index.html" aria-label="Colecionador de Livros — página inicial">' + LOGO_SVG +
       '<span class="logo-txt">Colecionador<br>de Livros</span></a>' +
       '<a class="ao-vivo ao-vivo-topo" href="index.html#ofertas" data-ao-vivo hidden><i aria-hidden="true"></i>AO VIVO · <b class="av-ofertas">0</b><span class="av-pessoas" hidden> · <b>0</b>&nbsp;online</span></a>' +
+      '<form class="busca-topo" role="search" action="index.html" method="get">' +
+      '<input type="search" name="q" placeholder="Buscar livro, autor…" aria-label="Buscar livro" autocomplete="off">' +
+      '<button type="submit" aria-label="Buscar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></form>' +
       '<nav class="nav" aria-label="Principal">' +
       '<a href="index.html#ofertas">Ofertas</a>' +
       '<a href="series.html">Séries</a>' +
@@ -575,6 +578,16 @@
   }
 
   /* botões de WhatsApp e Telegram no topo: só aparecem quando o link do canal estiver configurado */
+  /* busca do topo: na página inicial filtra na hora; nas outras vai para index.html?q= */
+  document.addEventListener('submit', function (e) {
+    var f = e.target; if (!f.classList || !f.classList.contains('busca-topo')) return;
+    var q = (f.q.value || '').trim(), elQ = document.getElementById('q'), fb = document.getElementById('form-busca');
+    if (elQ && fb) {
+      e.preventDefault(); elQ.value = q;
+      if (fb.requestSubmit) fb.requestSubmit(); else fb.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
+  });
+
   /* menu do celular (☰): fecha ao tocar fora dele, ao escolher um item ou com Esc */
   document.addEventListener('click', function (e) {
     document.querySelectorAll('details.menu-mob[open]').forEach(function (d) {
