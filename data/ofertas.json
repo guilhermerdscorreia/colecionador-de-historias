@@ -1,7 +1,7 @@
 [
   {
     "id": "o-mxq8mxclj71",
-    "titulo": "Livro O Jardim Secreto",
+    "titulo": "O Jardim Secreto",
     "autor": "Frances Hodgson Bernett",
     "editora": "Editora Garnier",
     "genero": "Infantojuvenil",
@@ -1574,7 +1574,9 @@
     "titulo": "Dia da Ceifa",
     "autor": "Rebecca Yarros",
     "editora": "Editora Planeta do Brasil",
-    "genero": "Autoajuda",
+    "genero": "Fantasia",
+    "serie": "",
+    "edicao": "Capa dura",
     "isbn": "9788542243673",
     "asin": "8542243676",
     "idLoja": "",
@@ -1588,9 +1590,8 @@
     "atualizadoEm": "2026-12-14T23:56:43.886Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5,
-    "edicao": "Capa dura"
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxnxl2pabhp",
