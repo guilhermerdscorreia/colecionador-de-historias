@@ -318,7 +318,10 @@
       // topo: logo + nome
       desenharLogo(ctx, 200, 170, 90);
       ctx.fillStyle = COR.creme; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-      ctx.font = '700 46px "Playfair Display", Georgia, serif'; ctx.fillText('Colecionador de Livros', 280, 172);
+      ctx.font = '700 46px "Playfair Display", Georgia, serif'; ctx.fillText('Colecionador de Livros', 280, 152);
+      ctx.fillStyle = COR.ouro; ctx.font = 'italic 400 32px "Playfair Display", Georgia, serif';
+      ctx.fillText(C.getConfig().slogan || 'Compra, pô! É teu lazer.', 282, 204);
+      ctx.fillStyle = COR.creme;
       // capa
       var src = '';
       try { if (o.capaUrl && /^https?:/.test(o.capaUrl)) src = dominio + '/capa?u=' + encodeURIComponent(o.capaUrl); } catch (e) {}
