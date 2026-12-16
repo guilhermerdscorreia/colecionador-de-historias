@@ -1,5 +1,95 @@
 [
   {
+    "id": "o-mxq6t2v65bq",
+    "titulo": "Livro do desassossego",
+    "autor": "Fernando Pessoa",
+    "editora": "Principis",
+    "genero": "Clássicos",
+    "isbn": "9788594318954",
+    "asin": "8594318952",
+    "idLoja": "",
+    "precoCapa": 34.9,
+    "precoAtual": 13.15,
+    "menorPreco": 13.15,
+    "loja": "Amazon",
+    "link": "",
+    "capaUrl": "https://books.google.com/books/content?id=hTTT0AEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
+    "capaAproximada": false,
+    "atualizadoEm": "2026-12-16T13:49:42.210Z",
+    "destaque": false,
+    "preVenda": "",
+    "monitorar": false,
+    "capaVerificada": 5
+  },
+  {
+    "id": "o-mxq6t2v67jc",
+    "titulo": "O Alienista",
+    "autor": "Machado de Assis",
+    "editora": "Camelot Editora",
+    "genero": "Clássicos",
+    "isbn": "9786587817576",
+    "asin": "6587817572",
+    "idLoja": "",
+    "precoCapa": 29.9,
+    "precoAtual": 14.64,
+    "menorPreco": 14.64,
+    "loja": "Amazon",
+    "link": "",
+    "capaUrl": "https://books.google.com/books/content?id=iXXEzwEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
+    "capaAproximada": false,
+    "atualizadoEm": "2026-12-16T13:49:42.210Z",
+    "destaque": false,
+    "preVenda": "",
+    "monitorar": false,
+    "capaVerificada": 5
+  },
+  {
+    "id": "o-mxq6t2v6r1h",
+    "titulo": "VIDAS SECAS",
+    "autor": "GRACILIANO RAMOS",
+    "editora": "Pandorga Editora e Produtora Ltda",
+    "genero": "Clássicos",
+    "isbn": "9786555792638",
+    "asin": "6555792639",
+    "idLoja": "",
+    "precoCapa": 49.9,
+    "precoAtual": 24.93,
+    "menorPreco": 24.93,
+    "loja": "Amazon",
+    "link": "",
+    "capaUrl": "https://books.google.com/books/content?id=16tHEQAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
+    "capaAproximada": true,
+    "atualizadoEm": "2026-12-16T13:49:42.210Z",
+    "destaque": false,
+    "preVenda": "",
+    "monitorar": false,
+    "capaVerificada": 5
+  },
+  {
+    "id": "o-mxq6t2v63ov",
+    "titulo": "Noites brancas",
+    "autor": "Fiódor Dostoiévski",
+    "editora": "Principis",
+    "genero": "Clássicos",
+    "serie": "",
+    "edicao": "",
+    "isbn": "9786550970284",
+    "asin": "6550970288",
+    "idLoja": "",
+    "precoCapa": 19.9,
+    "precoAtual": 8.51,
+    "menorPreco": 8.51,
+    "loja": "Amazon",
+    "link": "",
+    "capaUrl": "https://assets.sistemawbuy.com.br/arquivos/19d8b12f3c4f62176b423f008662eae5/produtos/68fb8250e7c56/1-68fb88489a87f.jpg",
+    "capaAproximada": false,
+    "atualizadoEm": "2026-12-16T13:49:42.210Z",
+    "destaque": false,
+    "preVenda": "",
+    "aviso": "",
+    "monitorar": false
+  },
+  {
     "id": "o-mxq6d6fj7qo",
     "titulo": "Drácula",
     "autor": "Bram Stoker, Karla Lima",
@@ -45,7 +135,7 @@
   },
   {
     "id": "o-mxq6d6fj5fn",
-    "titulo": "Assistente do Vilão",
+    "titulo": "Assistente do Vilão (Edição especial)",
     "autor": "Hannah Nicole Maehrer, Isabela Sampaio",
     "editora": "Alt",
     "genero": "Fantasia",
@@ -90,7 +180,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxq6d6fjg5l",
@@ -496,7 +587,7 @@
   },
   {
     "id": "o-mxowe4jg19w",
-    "titulo": "Confissões de Santo Agostinho",
+    "titulo": "Confissões de Santo Agostinho - Edição Luxo",
     "autor": "Santo Agostinho",
     "editora": "Editora Garnier",
     "genero": "Clássicos",
@@ -516,8 +607,7 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "monitorar": false
   },
   {
     "id": "o-mxowe4jgosb",
@@ -753,7 +843,7 @@
   },
   {
     "id": "o-mxnxtzkmj4h",
-    "titulo": "O Príncipe de Maquiavel",
+    "titulo": "O Príncipe de Maquiavel - Edição Luxo",
     "autor": "Nicolau Maquiavel",
     "editora": "Editora Garnier",
     "genero": "Clássicos",
@@ -773,8 +863,7 @@
     "preVenda": "",
     "aviso": "",
     "monitorar": false,
-    "capaVerificada": 5,
-    "edicao": "Edição de luxo"
+    "capaVerificada": 5
   },
   {
     "id": "o-mxnxtzkmuxi",
@@ -846,7 +935,7 @@
   },
   {
     "id": "o-mxnxm0oel6e",
-    "titulo": "Dia da Ceifa",
+    "titulo": "Dia da Ceifa (capa dura)",
     "autor": "Rebecca Yarros",
     "editora": "Editora Planeta do Brasil",
     "genero": "Autoajuda",
@@ -864,8 +953,7 @@
     "destaque": false,
     "preVenda": "",
     "monitorar": false,
-    "capaVerificada": 5,
-    "edicao": "Capa dura"
+    "capaVerificada": 5
   },
   {
     "id": "o-mxnxl2pabhp",
@@ -1120,7 +1208,7 @@
   },
   {
     "id": "o-mxnhmcmi3h2",
-    "titulo": "A Hora Da Estrela",
+    "titulo": "A Hora Da Estrela: Edição comemorativa",
     "autor": "Clarice Lispector",
     "editora": "Rocco",
     "genero": "Clássicos",
@@ -1138,8 +1226,7 @@
     "destaque": false,
     "preVenda": "",
     "monitorar": false,
-    "capaVerificada": 5,
-    "edicao": "Edição comemorativa"
+    "capaVerificada": 5
   },
   {
     "id": "o-mxnh4fska5k",
@@ -1248,14 +1335,13 @@
     "menorPreco": 17.87,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_869008-MLA113421070815_062026-F.webp",
+    "capaUrl": "https://colecionadordelivros.com.br/img/capas/noites-brancas-garnier.jpg",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-15T20:31:11.067Z",
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "monitorar": false
   },
   {
     "id": "o-mxnckls7ymt",
