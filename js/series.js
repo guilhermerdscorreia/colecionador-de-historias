@@ -73,7 +73,7 @@
       '<p class="lede">' + (s.autor ? esc(s.autor) + ' · ' : '') + s.livros.length + (s.livros.length === 1 ? ' livro em oferta' : ' livros em oferta') +
       ' · a partir de <strong>' + C.brl(s.menor) + '</strong>' + (s.livros.length > 1 ? ' · na ordem de leitura' : '') + '</p></div>' +
       '<div class="grade">' + s.livros.map(function (o, i) { return cardLivro(o, s.livros.length > 1 ? i + 1 : 0); }).join('') + '</div>' +
-      '<p class="serie-rodape">Falta algum volume? <a href="index.html#pedir">Peça aqui</a> e avisamos quando entrar em oferta.</p>';
+      '<a class="nao-achou" href="index.html#pedir"><span class="na-ico" aria-hidden="true">📚</span><span>Falta algum volume? <strong>Peça um livro</strong></span><span class="na-seta" aria-hidden="true">→</span></a>';
     C.marcarBotoes && C.marcarBotoes(elMain);
     window.scrollTo(0, 0);
   }
@@ -139,7 +139,7 @@
       '<div class="serie-topo"><span class="rotulo-secao">Séries</span><h1>Todas as séries</h1>' +
       '<p class="lede">' + series.length + (series.length === 1 ? ' série' : ' séries') + ' com ' + totalLivros + ' livros em oferta. Escolha uma para ver os volumes na ordem de leitura e o melhor preço de cada um.</p></div>' +
       '<div class="cs-filtros">' +
-        '<div class="cs-linha"><input id="cs-busca" type="search" placeholder="Filtrar por nome (ex.: Harry Potter, Sherlock...)" aria-label="Filtrar séries por nome" autocomplete="off">' +
+        '<div class="cs-linha"><input id="cs-busca" type="search" placeholder="Filtrar séries por nome..." aria-label="Filtrar séries por nome" autocomplete="off">' +
         '<select id="cs-ordem" aria-label="Ordenar séries"><option value="ofertas">Mais livros em oferta</option><option value="az">A–Z</option>' +
         '<option value="desconto">Maior desconto</option><option value="preco">Menor preço</option><option value="recentes">Atualizadas agora</option></select></div>' +
         (nomesGen.length > 1 ? '<div class="chips cs-generos" role="group" aria-label="Gênero"><button type="button" class="chip ativo" data-genero="">Todos</button>' +
@@ -151,7 +151,8 @@
           ABC.map(function (l) { return '<button type="button" data-letra="' + l + '"' + (letras[l] ? '' : ' disabled') + '>' + l + '</button>'; }).join('') + '</div>' : '') +
       '</div>' +
       '<p class="cs-contagem" id="cs-contagem" aria-live="polite"></p>' +
-      '<div class="grade-series" id="grade-series"></div>';
+      '<div class="grade-series" id="grade-series"></div>' +
+      '<a class="nao-achou" href="index.html#pedir"><span class="na-ico" aria-hidden="true">📚</span><span>Não achou a série? <strong>Peça um livro</strong></span><span class="na-seta" aria-hidden="true">→</span></a>';
 
     var busca = document.getElementById('cs-busca'), t;
     busca.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { estado.q = busca.value; desenharGrade(); }, 120); });

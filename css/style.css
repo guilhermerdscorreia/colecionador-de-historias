@@ -835,3 +835,11 @@ select.chip.cs-mais { appearance: none; -webkit-appearance: none; padding-right:
 select.chip.cs-mais.ativo { background: var(--tinta); color: #fff; }
 select.chip.cs-mais option { background: #fff; color: var(--tinta); }
 @media (max-width: 640px) { .cs-generos { flex-wrap: nowrap; overflow-x: auto; } }
+
+.nao-achou { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; padding: 14px 20px; background: #fff; color: var(--tinta); text-decoration: none; font-weight: 600; border: 2px solid var(--tinta); border-radius: 8px; box-shadow: 5px 5px 0 var(--tinta); transition: transform .12s, box-shadow .12s; }
+.nao-achou:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--tinta); }
+.nao-achou strong { color: var(--vinho); }
+.nao-achou .na-ico { font-size: 1.5rem; line-height: 1; }
+.nao-achou .na-seta { color: var(--vinho); font-weight: 700; }
+@media (max-width: 640px) { .nao-achou { display: flex; margin-right: 5px; } }
+.nao-achou strong { white-space: nowrap; }
