@@ -124,7 +124,7 @@ export class Estatisticas extends DurableObject {
 }
 
 // Capas: guarda no Cloudflare uma cópia das imagens das fontes permitidas (carrega rápido e sem depender da fonte).
-const HOSTS_CAPA = /^(covers\.openlibrary\.org|archive\.org|[a-z0-9-]+\.us\.archive\.org|books\.google\.com|books\.googleusercontent\.com|http2\.mlstatic\.com|down-[a-z0-9-]+\.img\.susercontent\.com)$/;
+const HOSTS_CAPA = /^(covers\.openlibrary\.org|archive\.org|[a-z0-9-]+\.us\.archive\.org|books\.google\.com|books\.googleusercontent\.com|http2\.mlstatic\.com|down-[a-z0-9-]+\.img\.susercontent\.com|raw\.githubusercontent\.com)$/;
 const UM_MES = 30 * 24 * 3600;
 async function servirCapa(request, ctx) {
   const url = new URL(request.url);

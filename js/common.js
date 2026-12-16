@@ -365,7 +365,7 @@
   /* no site publicado, as capas passam pela cópia guardada no Cloudflare (/capa): mais rápido e sem baixar duas vezes */
   function viaCache(url) {
     if (!url || IS_LOCAL || location.protocol === 'file:' || /^data:/.test(url)) return url;
-    if (!/^https?:\/\/(covers\.openlibrary\.org|books\.google\.com|books\.googleusercontent\.com|http2\.mlstatic\.com|down-[a-z0-9-]+\.img\.susercontent\.com)\//.test(url)) return url;
+    if (!/^https?:\/\/(covers\.openlibrary\.org|books\.google\.com|books\.googleusercontent\.com|http2\.mlstatic\.com|down-[a-z0-9-]+\.img\.susercontent\.com|raw\.githubusercontent\.com)\//.test(url)) return url;
     return '/capa?u=' + encodeURIComponent(url);
   }
 

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612161135">
+  <link rel="stylesheet" href="css/style.css?v=202612161146">
 </head>
 <body>
   <div id="site-header"></div>
@@ -79,7 +79,7 @@
           <div class="campo"><label for="f-asin">ASIN (Amazon)</label><input id="f-asin" placeholder="calculado pelo ISBN"></div>
           <div class="campo"><label for="f-idloja">ID no Mercado Livre (de preferência o do catálogo, /p/MLB...)</label><input id="f-idloja" placeholder="ex.: MLB12345678"></div>
           <div class="campo largo"><label for="f-link">Link de afiliado</label><input id="f-link" type="url" placeholder="https://www.amazon.com.br/dp/... (vazio = link direto pelo ASIN)"></div>
-          <div class="campo largo"><label for="f-capa">URL da capa</label><input id="f-capa" type="url" placeholder="Preenchida pelo ISBN; se vazia, o site gera uma capa"></div>
+          <div class="campo largo"><label for="f-capa">URL da capa</label><div style="display:flex;gap:8px"><input id="f-capa" type="url" placeholder="Preenchida pelo ISBN; se vazia, o site gera uma capa" style="flex:1"><button type="button" class="btn btn-claro" id="btn-arrumar-capa" title="Endireita capa em 3D, tira lombada e bordas">✂️ Arrumar capa</button></div></div>
           <div class="campo largo"><label for="f-aviso">Aviso da oferta (opcional, aparece em destaque)</label><input id="f-aviso" maxlength="60" placeholder="ex.: Entrega após o Natal · Últimas unidades · Só no Prime"></div>
           <div class="campo"><label for="f-prevenda">Pré-venda (data de chegada)</label><input id="f-prevenda" type="date"></div>
           <div class="campo check"><input id="f-destaque" type="checkbox"><label for="f-destaque">Destacar em “Ofertas do dia”</label></div>
@@ -96,7 +96,7 @@
     <!-- ===== Lista ===== -->
     <section class="painel" id="sec-lista">
       <h2>Ofertas cadastradas <span id="total" style="font-family:var(--sans);font-size:.9rem;color:var(--suave)"></span></h2>
-      <p class="dica">Botões: ✏️ editar · ✓ preço confirmado · 📋 post do WhatsApp · 🖼️ arte do Story · 🗑 excluir. Linhas amarelas têm preço conferido há mais de 3 dias. Confira na loja e clique em “Preço confirmado”, ou atualize o preço. Ofertas sem conferência há mais de 7 dias saem do site sozinhas até você conferir.</p>
+      <p class="dica">Botões: ✏️ editar · ✓ preço confirmado · ✂️ arrumar capa · 📋 post do WhatsApp · 🖼️ arte do Story · 🗑 excluir. Linhas amarelas têm preço conferido há mais de 3 dias. Confira na loja e clique em “Preço confirmado”, ou atualize o preço. Ofertas sem conferência há mais de 7 dias saem do site sozinhas até você conferir.</p>
       <button class="btn btn-peq" id="btn-conf" type="button" style="margin:6px 0">⚡ Conferência rápida</button>
       <div id="conf-rapida" hidden style="border:2px solid var(--verde);border-radius:12px;padding:16px;margin:10px 0;background:#fff">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
@@ -216,8 +216,27 @@
   </main>
 
   <div id="site-footer"></div>
-  <script src="js/common.js?v=202612161135"></script>
-  <script src="js/busca-livros.js?v=202612161135"></script>
-  <script src="js/admin.js?v=202612161135"></script>
+  <div class="modal-capa" id="modal-capa" hidden>
+    <div class="modal-capa-caixa" role="dialog" aria-modal="true" aria-labelledby="mc-tit">
+      <div class="mc-topo"><strong id="mc-tit">✂️ Arrumar capa</strong><button type="button" class="btn btn-claro btn-peq" id="mc-fechar">Fechar</button></div>
+      <p class="dica" id="mc-dica">Arraste as 4 bolinhas até os <b>cantos da frente do livro</b> (sem a lombada). O painel endireita a capa e guarda no site.</p>
+      <div class="mc-corpo">
+        <div class="mc-area"><canvas id="mc-canvas"></canvas></div>
+        <div class="mc-lado">
+          <canvas id="mc-previa" width="220" height="320"></canvas>
+          <div class="mc-acoes">
+            <label class="btn btn-claro btn-peq" style="cursor:pointer">📁 Usar imagem do computador<input type="file" id="mc-arquivo" accept="image/*" hidden></label>
+            <button type="button" class="btn btn-claro btn-peq" id="mc-auto">↺ Cantos automáticos</button>
+            <button type="button" class="btn" id="mc-salvar">Salvar capa no site</button>
+          </div>
+          <div class="msg" id="mc-msg" hidden></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js?v=202612161146"></script>
+  <script src="js/busca-livros.js?v=202612161146"></script>
+  <script src="js/admin.js?v=202612161146"></script>
 </body>
 </html>

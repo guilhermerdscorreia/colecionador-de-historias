@@ -145,6 +145,7 @@
         '<td class="acoes-cel"><button class="btn btn-claro btn-peq" data-a="editar" data-id="' + esc(o.id) + '" title="Editar">✏️ Editar</button>' +
         '<button class="btn btn-claro btn-peq btn-ico" data-a="confirmar" data-id="' + esc(o.id) + '" title="Preço confirmado: conferi na loja e o preço continua o mesmo">✓</button>' +
         '<button class="btn btn-claro btn-peq btn-ico btn-wa" data-a="whatsapp" data-id="' + esc(o.id) + '" title="Copiar post para o WhatsApp">📋</button>' +
+        '<button class="btn btn-claro btn-peq btn-ico" data-a="capa" data-id="' + esc(o.id) + '" title="Arrumar a capa (endireitar foto 3D, tirar bordas)">✂️</button>' +
         '<button class="btn btn-claro btn-peq btn-ico" data-a="story" data-id="' + esc(o.id) + '" title="Baixar arte para o Story do Instagram">🖼️</button>' +
         '<button class="btn btn-perigo btn-peq btn-ico" data-a="excluir" data-id="' + esc(o.id) + '" title="Excluir">🗑</button></td></tr>';
     }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--suave);padding:24px">' + (filtrando ? 'Nenhum livro encontrado nessa busca.' : 'Nenhuma oferta cadastrada. Use o cadastro rápido por ISBN acima.') + '</td></tr>';
@@ -166,6 +167,10 @@
     if (acao === 'editar') preencher(o);
     else if (acao === 'whatsapp') copiarPostWhatsApp(o, b);
     else if (acao === 'story') gerarStory(o, b);
+    else if (acao === 'capa') abrirArrumarCapa(o.capaUrl, o.titulo, function (url) {
+      o.capaUrl = url; o.capaAproximada = false; delete o.semCapa; persistir(); renderLista();
+      mostrar($('msg-lista'), 'Capa de “' + o.titulo + '” arrumada. Publique para ir ao site.');
+    });
     else if (acao === 'confirmar') {
       o.atualizadoEm = new Date().toISOString();
       persistir();
@@ -597,6 +602,187 @@
     marcarChipsEdicao();
   });
   $('f-edicao').addEventListener('input', marcarChipsEdicao);
+
+  /* ---------- ✂️ arrumar capa: endireita foto 3D, tira lombada/bordas e guarda no repositório ---------- */
+  var mc = { img: null, pts: null, escala: 1, arrasto: -1, destino: null, nome: 'capa' };
+  function mcMsg(t, tipo) { mostrar($('mc-msg'), t, tipo); }
+  function mcCarregarUrl(url) {
+    return new Promise(function (ok, erro) {
+      var i = new Image(); i.crossOrigin = 'anonymous';
+      i.onload = function () { ok(i); }; i.onerror = function () { erro(new Error('falhou')); };
+      i.src = url;
+    });
+  }
+  function mcFonte(url) {
+    var dominio = (C.getConfig().dominio || 'https://colecionadordelivros.com.br').replace(/\/$/, '');
+    try {
+      var h = new URL(url).hostname;
+      if (/(^|\.)mlstatic\.com$|openlibrary\.org$|books\.google|googleusercontent|susercontent\.com$|raw\.githubusercontent\.com$/.test(h)) return dominio + '/capa?u=' + encodeURIComponent(url);
+    } catch (e) {}
+    return url;
+  }
+  function mcCantosAuto() {
+    var im = mc.img, w = im.naturalWidth, h = im.naturalHeight;
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    var cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
+    var d = cx.getImageData(0, 0, w, h).data;
+    var cheio = function (x, y) { var i = (y * w + x) * 4; return d[i + 3] > 20 && d[i] + d[i + 1] + d[i + 2] < 645; };   // sombra clara não conta
+    var corre = function (x, y, dy) { for (var k = 0; k < 10; k++) { var yy = y + k * dy; if (yy < 0 || yy >= h || !cheio(x, yy)) return false; } return true; };
+    // largura medida só no meio da altura (a sombra fica embaixo)
+    var x0 = w, x1 = 0;
+    for (var y = Math.round(h * 0.3); y < h * 0.7; y += 4) for (var x = 0; x < w; x += 2) if (cheio(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+    if (x1 <= x0) { mc.pts = [[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]]; return; }
+    var larg = x1 - x0;
+    // foto 3D: a lombada fica à esquerda (você ajusta a bolinha se precisar)
+    var lomb = 0;
+    if (larg > 0.5 * h) {
+      // procura a dobra da lombada: a coluna onde a cor muda de repente, em quase toda a altura
+      var melhor = 0, xm = 0, difs = [];
+      for (var xx = x0 + Math.round(larg * 0.02); xx < x0 + larg * 0.2; xx++) {
+        var soma = 0, n = 0;
+        for (var yy = Math.round(h * 0.25); yy < h * 0.75; yy += 3) {
+          var i1 = (yy * w + xx - 2) * 4, i2 = (yy * w + xx + 2) * 4;
+          soma += Math.abs(d[i1] - d[i2]) + Math.abs(d[i1 + 1] - d[i2 + 1]) + Math.abs(d[i1 + 2] - d[i2 + 2]); n++;
+        }
+        var m = soma / n; difs.push(m); if (m > melhor) { melhor = m; xm = xx; }
+      }
+      difs.sort(function (a, b) { return a - b; });
+      var mediana = difs[Math.floor(difs.length / 2)] || 0;
+      lomb = (melhor > 18 && melhor > mediana * 2.2) ? xm - x0 + 1 : Math.round(larg * 0.045);
+    }
+    var xa = x0 + lomb + Math.round(larg * 0.006), xb = x1 - Math.round(larg * 0.01);
+    var algo = function (x, y) { var i = (y * w + x) * 4; return d[i + 3] > 20 && d[i] + d[i + 1] + d[i + 2] < 728; };   // qualquer coisa que não seja branco
+    var corre2 = function (x, y, dy, f) { for (var k = 0; k < 10; k++) { var yy = y + k * dy; if (yy < 0 || yy >= h || !f(x, yy)) return false; } return true; };
+    // topo: capas claras começam quase brancas, então vale qualquer coisa que não seja branco
+    var topo = function (x) { for (var y = 0; y < h; y++) if (corre2(x, y, 1, algo)) return y; return 0; };
+    // base: a sombra fica embaixo; usa o critério firme e só cai no leve se o firme parar muito antes
+    var base = function (x) {
+      var f = h - 1, l = h - 1, y;
+      for (y = h - 1; y >= 0; y--) if (corre2(x, y, -1, cheio)) { f = y; break; }
+      for (y = h - 1; y >= 0; y--) if (corre2(x, y, -1, algo)) { l = y; break; }
+      return (l - f > h * 0.08) ? l : f;
+    };
+    mc.pts = [[xa, topo(xa)], [xb, topo(xb)], [xb, base(xb)], [xa, base(xa)]];
+  }
+  function mcDesenhar() {
+    var cv = $('mc-canvas'), im = mc.img; if (!im) return;
+    var maxH = Math.min(560, window.innerHeight * 0.7), maxW = Math.min(640, window.innerWidth - 340);
+    mc.escala = Math.min(maxH / im.naturalHeight, Math.max(260, maxW) / im.naturalWidth, 1.5);
+    cv.width = Math.round(im.naturalWidth * mc.escala); cv.height = Math.round(im.naturalHeight * mc.escala);
+    var x = cv.getContext('2d'); x.drawImage(im, 0, 0, cv.width, cv.height);
+    var p = mc.pts.map(function (q) { return [q[0] * mc.escala, q[1] * mc.escala]; });
+    x.fillStyle = 'rgba(30,77,58,.18)'; x.strokeStyle = '#E3B341'; x.lineWidth = 2;
+    x.beginPath(); p.forEach(function (q, i) { i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); }); x.closePath(); x.fill(); x.stroke();
+    p.forEach(function (q) { x.beginPath(); x.arc(q[0], q[1], 9, 0, Math.PI * 2); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 3; x.strokeStyle = '#7B2438'; x.stroke(); });
+    mcPrevia();
+  }
+  /* homografia: resolve o sistema 8x8 que leva o retângulo de saída para os 4 cantos da foto */
+  function mcHomografia(dst, src) {
+    var A = [], b = [];
+    for (var i = 0; i < 4; i++) {
+      var u = dst[i][0], v = dst[i][1], x = src[i][0], y = src[i][1];
+      A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); b.push(x);
+      A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); b.push(y);
+    }
+    for (var c = 0; c < 8; c++) {
+      var m = c; for (var r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[m][c])) m = r;
+      var t = A[c]; A[c] = A[m]; A[m] = t; var tb = b[c]; b[c] = b[m]; b[m] = tb;
+      for (var r2 = c + 1; r2 < 8; r2++) { var f = A[r2][c] / A[c][c]; for (var k = c; k < 8; k++) A[r2][k] -= f * A[c][k]; b[r2] -= f * b[c]; }
+    }
+    var h = new Array(8);
+    for (var i2 = 7; i2 >= 0; i2--) { var sm = b[i2]; for (var k2 = i2 + 1; k2 < 8; k2++) sm -= A[i2][k2] * h[k2]; h[i2] = sm / A[i2][i2]; }
+    return h;
+  }
+  function mcEndireitar(larguraMax) {
+    var p = mc.pts, im = mc.img;
+    var dist = function (a, c) { return Math.hypot(a[0] - c[0], a[1] - c[1]); };
+    var W = (dist(p[0], p[1]) + dist(p[3], p[2])) / 2, H = (dist(p[0], p[3]) + dist(p[1], p[2])) / 2;
+    var esc = Math.min(1.6, (larguraMax || 700) / W); W = Math.round(W * esc); H = Math.round(H * esc);
+    var fonte = document.createElement('canvas'); fonte.width = im.naturalWidth; fonte.height = im.naturalHeight;
+    var fx = fonte.getContext('2d'); fx.drawImage(im, 0, 0);
+    var sd = fx.getImageData(0, 0, fonte.width, fonte.height).data, sw = fonte.width, sh = fonte.height;
+    var h = mcHomografia([[0, 0], [W, 0], [W, H], [0, H]], p);
+    var out = document.createElement('canvas'); out.width = W; out.height = H;
+    var ox = out.getContext('2d'), od = ox.createImageData(W, H), o = od.data;
+    for (var v = 0; v < H; v++) for (var u = 0; u < W; u++) {
+      var den = h[6] * u + h[7] * v + 1, x = (h[0] * u + h[1] * v + h[2]) / den, y = (h[3] * u + h[4] * v + h[5]) / den;
+      var xi = Math.max(0, Math.min(sw - 2, Math.floor(x))), yi = Math.max(0, Math.min(sh - 2, Math.floor(y))), ax = x - xi, ay = y - yi;
+      var i00 = (yi * sw + xi) * 4, i10 = i00 + 4, i01 = i00 + sw * 4, i11 = i01 + 4, oi = (v * W + u) * 4;
+      for (var ch = 0; ch < 3; ch++) o[oi + ch] = (sd[i00 + ch] * (1 - ax) + sd[i10 + ch] * ax) * (1 - ay) + (sd[i01 + ch] * (1 - ax) + sd[i11 + ch] * ax) * ay;
+      o[oi + 3] = 255;
+    }
+    ox.putImageData(od, 0, 0);
+    // corta 0,6% das bordas para sumir com restos de fundo
+    var m = Math.round(Math.min(W, H) * 0.006), fin = document.createElement('canvas'); fin.width = W - 2 * m; fin.height = H - 2 * m;
+    fin.getContext('2d').drawImage(out, m, m, fin.width, fin.height, 0, 0, fin.width, fin.height);
+    return fin;
+  }
+  var mcTimer = null;
+  function mcPrevia() {
+    clearTimeout(mcTimer);
+    mcTimer = setTimeout(function () {
+      try { var c = mcEndireitar(220), pv = $('mc-previa'); pv.width = c.width; pv.height = c.height; pv.getContext('2d').drawImage(c, 0, 0); } catch (e) { /* sem prévia */ }
+    }, 60);
+  }
+  function mcAbrirImagem(im) { mc.img = im; mcCantosAuto(); mcDesenhar(); $('mc-msg').hidden = true; }
+  function abrirArrumarCapa(url, nome, destino) {
+    mc.destino = destino; mc.nome = nome || 'capa'; mc.img = null;
+    $('modal-capa').hidden = false; $('mc-canvas').width = 10; $('mc-canvas').height = 10;
+    if (!url) { mcMsg('Este livro ainda não tem imagem de capa. Use "📁 Usar imagem do computador".'); return; }
+    mcMsg('Carregando a imagem…');
+    mcCarregarUrl(mcFonte(url)).catch(function () { return mcCarregarUrl(url); })
+      .then(mcAbrirImagem)
+      .catch(function () { mcMsg('Não consegui abrir essa imagem aqui (o site dela não deixa). Salve a imagem no computador e use "📁 Usar imagem do computador".', 'erro'); });
+  }
+  function mcPonto(e) {
+    var r = $('mc-canvas').getBoundingClientRect(), k = $('mc-canvas').width / r.width;
+    return [(e.clientX - r.left) * k / mc.escala, (e.clientY - r.top) * k / mc.escala];
+  }
+  $('mc-canvas').addEventListener('pointerdown', function (e) {
+    if (!mc.img) return;
+    var q = mcPonto(e), melhor = -1, dm = 1e9;
+    mc.pts.forEach(function (p, i) { var d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < dm) { dm = d; melhor = i; } });
+    mc.arrasto = melhor; mc.pts[melhor] = q; this.setPointerCapture(e.pointerId); mcDesenhar();
+  });
+  $('mc-canvas').addEventListener('pointermove', function (e) {
+    if (mc.arrasto < 0) return;
+    var q = mcPonto(e); q[0] = Math.max(0, Math.min(mc.img.naturalWidth - 1, q[0])); q[1] = Math.max(0, Math.min(mc.img.naturalHeight - 1, q[1]));
+    mc.pts[mc.arrasto] = q; mcDesenhar();
+  });
+  $('mc-canvas').addEventListener('pointerup', function () { mc.arrasto = -1; });
+  $('mc-auto').addEventListener('click', function () { if (mc.img) { mcCantosAuto(); mcDesenhar(); } });
+  $('mc-fechar').addEventListener('click', function () { $('modal-capa').hidden = true; });
+  $('mc-arquivo').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    var u = URL.createObjectURL(f);
+    mcCarregarUrl(u).then(mcAbrirImagem).catch(function () { mcMsg('Não consegui abrir esse arquivo.', 'erro'); });
+    this.value = '';
+  });
+  $('mc-salvar').addEventListener('click', function () {
+    if (!mc.img) return;
+    var gh = lerGh();
+    if (!gh.repo || !gh.token) { mcMsg('Para guardar a capa no site, preencha o repositório e o token do GitHub em Configurações/Publicar.', 'erro'); return; }
+    var b = this; b.disabled = true; mcMsg('Endireitando e enviando…');
+    var c = mcEndireitar(700);
+    var b64 = c.toDataURL('image/jpeg', 0.9).split(',')[1];
+    var nome = C.semAcento(mc.nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) + '-' + Date.now().toString(36) + '.jpg';
+    var caminho = 'img/capas/' + nome;
+    fetch('https://api.github.com/repos/' + gh.repo + '/contents/' + caminho, {
+      method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders(gh.token)),
+      body: JSON.stringify({ message: 'Capa arrumada pelo painel: ' + nome, content: b64, branch: gh.branch })
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'o GitHub recusou (confira o token)' : 'erro ' + r.status);
+      // o link do próprio GitHub funciona na hora, sem esperar o site atualizar
+      var url = 'https://raw.githubusercontent.com/' + gh.repo + '/' + gh.branch + '/' + caminho;
+      if (mc.destino) mc.destino(url);
+      mcMsg('Capa guardada! Já está no livro. Lembre de publicar.');
+      setTimeout(function () { $('modal-capa').hidden = true; }, 1200);
+    }).catch(function (e) { mcMsg('Não consegui enviar a capa: ' + e.message, 'erro'); })
+      .then(function () { b.disabled = false; });
+  });
+  $('btn-arrumar-capa').addEventListener('click', function () {
+    abrirArrumarCapa($('f-capa').value.trim(), $('f-titulo').value.trim() || 'capa', function (url) { $('f-capa').value = url; });
+  });
 
   /* ---------- abas: uma seção por vez, sem rolar a página inteira ---------- */
   var ABAS = ['sec-lote', 'sec-oferta', 'sec-lista', 'sec-pedidos', 'sec-publicar', 'sec-config'];
