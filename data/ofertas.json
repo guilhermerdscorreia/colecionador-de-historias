@@ -373,10 +373,11 @@
   {
     "id": "o-mxq8mxclzme",
     "titulo": "O Alienista",
-    "edicao": "",
     "autor": "Machado De Assis",
     "editora": "Principis",
     "genero": "Clássicos",
+    "serie": "",
+    "edicao": "",
     "isbn": "9786550970376",
     "asin": "6550970377",
     "idLoja": "",
@@ -385,13 +386,13 @@
     "menorPreco": 13.91,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://books.google.com/books/content?id=FmTT0AEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_832432-MLA114818131396_082026-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-16T14:40:54.357Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxq8mxcky4g",
@@ -632,7 +633,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxq6t2v65bq",
@@ -656,7 +658,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxq6t2v67jc",
