@@ -665,7 +665,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxq8mxcl46f",
@@ -1361,21 +1362,23 @@
     "autor": "Hanya Yanagihara",
     "editora": "Editora Record",
     "genero": "Literatura e ficção",
+    "serie": "",
+    "edicao": "",
     "isbn": "9788501071545",
     "asin": "8501071544",
     "idLoja": "",
-    "precoCapa": 0,
+    "precoCapa": 99.9,
     "precoAtual": 49.94,
     "menorPreco": 49.94,
     "loja": "Amazon",
     "link": "",
     "capaUrl": "https://covers.openlibrary.org/b/id/8145941-L.jpg",
     "capaAproximada": false,
-    "atualizadoEm": "2026-12-16T13:25:54.173Z",
+    "atualizadoEm": "2026-12-16T21:27:48.260Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxq5qnuckyr",
