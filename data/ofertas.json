@@ -593,10 +593,11 @@
   {
     "id": "o-mxq8mxcl4x1",
     "titulo": "A princesa e o goblin",
-    "edicao": "",
     "autor": "George MacDonald, Cecilia Padovani",
     "editora": "Principis",
-    "genero": "Clássicos",
+    "genero": "Infantojuvenil",
+    "serie": "",
+    "edicao": "",
     "isbn": "9786555526714",
     "asin": "6555526718",
     "idLoja": "",
@@ -610,8 +611,8 @@
     "atualizadoEm": "2026-12-16T14:40:54.357Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxq8mxcl5si",
