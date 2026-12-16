@@ -646,10 +646,11 @@
   {
     "id": "o-mxq8mxcla4r",
     "titulo": "O mito da caverna",
-    "edicao": "",
     "autor": "Platão, Vicente Mendonça",
     "editora": "Principis",
     "genero": "Política, filosofia e sociedade",
+    "serie": "",
+    "edicao": "",
     "isbn": "9786550973568",
     "asin": "6550973562",
     "idLoja": "",
@@ -663,8 +664,8 @@
     "atualizadoEm": "2026-12-16T14:40:54.357Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxq8mxcl46f",
