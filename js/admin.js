@@ -534,6 +534,7 @@
   }
   function limparForm() {
     $('form-oferta').reset();
+    $('f-serie').placeholder = 'ex.: Harry Potter';
     $('f-id').value = '';
     $('form-titulo').textContent = 'Nova oferta';
     $('btn-cancelar').hidden = true;
@@ -547,7 +548,9 @@
     $('f-autor').value = o.autor;
     $('f-editora').value = o.editora || '';
     $('f-genero').value = o.genero;
-    $('f-serie').value = o.serie || '';
+    $('f-serie').value = o.semSerie ? '-' : (o.serie || '');
+    var auto = C.detectarSerie(o);
+    $('f-serie').placeholder = auto ? 'Reconhecida sozinha: ' + auto.serie : 'ex.: Harry Potter';
     $('f-edicao').value = o.edicao || '';
     $('f-loja').value = o.loja;
     $('f-capa-preco').value = o.precoCapa || '';
@@ -613,7 +616,8 @@
       autor: $('f-autor').value.trim(),
       editora: $('f-editora').value.trim(),
       genero: $('f-genero').value,
-      serie: $('f-serie').value.trim(),
+      serie: $('f-serie').value.trim() === '-' ? '' : $('f-serie').value.trim(),
+      semSerie: $('f-serie').value.trim() === '-' || undefined,
       edicao: $('f-edicao').value.trim(),
       isbn: isbn,
       asin: asin,

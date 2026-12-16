@@ -35,7 +35,7 @@
   function iniciar() {
     var grupos = {};
     C.getOfertasPublicas().forEach(function (o) {
-      var nome = (o.serie || '').trim();
+      var nome = C.serieDe(o);   // a série digitada no painel ou a reconhecida sozinha
       if (!nome) return;
       (grupos[nome] = grupos[nome] || []).push(o);
     });
@@ -55,7 +55,8 @@
     }).join('');
 
     elSeries.innerHTML = nomes.map(function (n) {
-      var lista = grupos[n].slice().sort(function (a, b) { return a.titulo.localeCompare(b.titulo, 'pt-BR', { numeric: true }); });
+      var ordem = function (o) { var d = C.detectarSerie(o); return d && d.serie === n ? d.ordem : 999; };
+      var lista = grupos[n].slice().sort(function (a, b) { return (ordem(a) - ordem(b)) || a.titulo.localeCompare(b.titulo, 'pt-BR', { numeric: true }); });
       var menor = Math.min.apply(null, lista.map(function (o) { return o.precoAtual; }));
       return '<section class="secao" id="s-' + esc(slug(n)) + '">' +
         '<div class="secao-topo"><div><h2 class="secao-tit">' + esc(n) + '</h2>' +
