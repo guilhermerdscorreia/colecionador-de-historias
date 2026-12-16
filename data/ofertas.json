@@ -45,7 +45,7 @@
   },
   {
     "id": "o-mxq6d6fj5fn",
-    "titulo": "Assistente do Vilão (Edição especial)",
+    "titulo": "Assistente do Vilão",
     "autor": "Hannah Nicole Maehrer, Isabela Sampaio",
     "editora": "Alt",
     "genero": "Fantasia",
@@ -496,7 +496,7 @@
   },
   {
     "id": "o-mxowe4jg19w",
-    "titulo": "Confissões de Santo Agostinho - Edição Luxo",
+    "titulo": "Confissões de Santo Agostinho",
     "autor": "Santo Agostinho",
     "editora": "Editora Garnier",
     "genero": "Clássicos",
@@ -510,7 +510,7 @@
     "menorPreco": 46.37,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_821507-MLA113422448101_062026-F.webp",
+    "capaUrl": "https://colecionadordelivros.com.br/img/capas/confissoes-santo-agostinho-garnier.jpg",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-15T16:10:22.204Z",
     "destaque": false,
@@ -753,7 +753,7 @@
   },
   {
     "id": "o-mxnxtzkmj4h",
-    "titulo": "O Príncipe de Maquiavel - Edição Luxo",
+    "titulo": "O Príncipe de Maquiavel",
     "autor": "Nicolau Maquiavel",
     "editora": "Editora Garnier",
     "genero": "Clássicos",
@@ -773,7 +773,8 @@
     "preVenda": "",
     "aviso": "",
     "monitorar": false,
-    "capaVerificada": 5
+    "capaVerificada": 5,
+    "edicao": "Edição de luxo"
   },
   {
     "id": "o-mxnxtzkmuxi",
@@ -845,7 +846,7 @@
   },
   {
     "id": "o-mxnxm0oel6e",
-    "titulo": "Dia da Ceifa (capa dura)",
+    "titulo": "Dia da Ceifa",
     "autor": "Rebecca Yarros",
     "editora": "Editora Planeta do Brasil",
     "genero": "Autoajuda",
@@ -863,7 +864,8 @@
     "destaque": false,
     "preVenda": "",
     "monitorar": false,
-    "capaVerificada": 5
+    "capaVerificada": 5,
+    "edicao": "Capa dura"
   },
   {
     "id": "o-mxnxl2pabhp",
@@ -1118,7 +1120,7 @@
   },
   {
     "id": "o-mxnhmcmi3h2",
-    "titulo": "A Hora Da Estrela: Edição comemorativa",
+    "titulo": "A Hora Da Estrela",
     "autor": "Clarice Lispector",
     "editora": "Rocco",
     "genero": "Clássicos",
@@ -1136,7 +1138,8 @@
     "destaque": false,
     "preVenda": "",
     "monitorar": false,
-    "capaVerificada": 5
+    "capaVerificada": 5,
+    "edicao": "Edição comemorativa"
   },
   {
     "id": "o-mxnh4fska5k",

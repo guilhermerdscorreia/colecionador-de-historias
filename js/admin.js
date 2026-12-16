@@ -619,13 +619,13 @@
     var asin = $('f-asin').value.trim().toUpperCase() || C.extrairAsin(link) || (loja === 'Amazon' ? C.isbn13Para10(isbn) : '');
     var dados = {
       id: id || novoId(),
-      titulo: $('f-titulo').value.trim(),
+      titulo: C.separarEdicao($('f-titulo').value.trim(), $('f-edicao').value.trim(), $('f-autor').value.trim()).titulo,
       autor: $('f-autor').value.trim(),
       editora: $('f-editora').value.trim(),
       genero: $('f-genero').value,
       serie: $('f-serie').value.trim() === '-' ? '' : $('f-serie').value.trim(),
       semSerie: $('f-serie').value.trim() === '-' || undefined,
-      edicao: $('f-edicao').value.trim(),
+      edicao: C.separarEdicao($('f-titulo').value.trim(), $('f-edicao').value.trim(), $('f-autor').value.trim()).edicao,
       isbn: isbn,
       asin: asin,
       idLoja: $('f-idloja').value.trim(),
@@ -778,7 +778,8 @@
       if (ofertas.some(function (x) { return x.isbn === isbn && x.loja === r.loja; })) { restantes.push(r); return; }
       var link = (r.link || '').trim();
       ofertas.unshift({
-        id: novoId(), titulo: r.titulo.trim(), autor: (r.autor || '').trim(), editora: r.editora || '',
+        id: novoId(), titulo: C.separarEdicao(r.titulo.trim(), '', r.autor).titulo, edicao: C.separarEdicao(r.titulo.trim(), '', r.autor).edicao,
+        autor: (r.autor || '').trim(), editora: r.editora || '',
         genero: r.genero, isbn: isbn,
         asin: C.extrairAsin(link) || (r.loja === 'Amazon' ? C.isbn13Para10(isbn) : ''),
         idLoja: '', precoCapa: numero(r.precoCapa), precoAtual: atual, menorPreco: atual,
@@ -924,7 +925,8 @@
     'o-mxnxtzkmj4h': { de: { autor: 'Editora Garnier' }, para: { autor: 'Nicolau Maquiavel', titulo: 'O Príncipe de Maquiavel - Edição Luxo' } },
     'o-mxnh4fsk75k': { de: { autor: 'Editora Garnier' }, para: { autor: 'Sun Tzu' } },
     'o-mxngv6uhzm5': { de: { autor: 'Garnier Editora' }, para: { autor: 'Fiódor Dostoiévski' } },
-    'o-mxowe4jg19w': { de: { autor: 'Editora Garnier' }, para: { autor: 'Santo Agostinho' } },
+    'o-mxowe4jg19w': [{ de: { autor: 'Editora Garnier' }, para: { autor: 'Santo Agostinho' } },
+      { de: { capaUrl: "https://http2.mlstatic.com/D_NQ_NP_2X_821507-MLA113422448101_062026-F.webp" }, para: { capaUrl: "https://colecionadordelivros.com.br/img/capas/confissoes-santo-agostinho-garnier.jpg", capaAproximada: false } }],
     'o-mxowe4jgosb': { de: { capaUrl: "https://http2.mlstatic.com/D_NQ_NP_2X_798913-MLA118815402075_102026-F.webp" }, para: { capaUrl: '', capaAproximada: false, semCapa: true } },
     'o-mxngv6uhzm5': { de: { capaUrl: "https://covers.openlibrary.org/b/id/15116477-L.jpg" }, para: { capaUrl: "https://colecionadordelivros.com.br/img/capas/noites-brancas-garnier.jpg", capaAproximada: false } },
     'o-mxnxve1maux': { de: { titulo: 'FORMAÇÃO ECONÔMICA DO BRASIL' }, para: { titulo: 'Formação Econômica do Brasil' } },
@@ -933,11 +935,15 @@
   function aplicarCorrecoes(lista) {
     var mudou = false;
     var r = lista.map(function (o) {
-      var c = CORRECOES[o.id], n = o;
-      if (c && Object.keys(c.de).every(function (k) { return o[k] === c.de[k]; })) { n = Object.assign({}, n, c.para); }
+      var n = o;
+      [].concat(CORRECOES[o.id] || []).forEach(function (c) {
+        if (Object.keys(c.de).every(function (k) { return n[k] === c.de[k]; })) n = Object.assign({}, n, c.para);
+      });
       if (n.link && C.ehLinkDeImagem(n.link)) { n = Object.assign({}, n, { link: '' }); }
       var la = C.limparAutor(n.autor, n.editora);
       if (la && la !== n.autor) { n = Object.assign({}, n, { autor: la }); }   // tira a editora que veio junto do autor
+      var se = C.separarEdicao(n.titulo, n.edicao, n.autor);                      // "Edição de luxo" no título vira selo
+      if (se.titulo !== n.titulo || se.edicao !== (n.edicao || '')) { n = Object.assign({}, n, { titulo: se.titulo, edicao: se.edicao }); }
       if (n !== o) mudou = true;
       return n;
     });

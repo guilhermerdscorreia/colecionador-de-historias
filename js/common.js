@@ -563,6 +563,43 @@
     if (e.key === 'Escape') document.querySelectorAll('details.menu-mob[open]').forEach(function (d) { d.removeAttribute('open'); });
   });
 
+  /* ---------- edição no título: "Edição de luxo", "(capa dura)" etc. viram selo e saem do título ---------- */
+  var EDICOES = [
+    [/edi[cç][aã]o\s+(de\s+)?luxo(\s+almofadada)?/i, 'Edição de luxo'],
+    [/capa\s+almofadada|edi[cç][aã]o\s+almofadada/i, 'Capa almofadada'],
+    [/capa\s+dura/i, 'Capa dura'],
+    [/edi[cç][aã]o\s+especial(?!\s+de\s+\d)/i, 'Edição especial'],
+    [/edi[cç][aã]o\s+(de\s+)?bolso|edi[cç][aã]o\s+pocket/i, 'Edição de bolso'],
+    [/edi[cç][aã]o\s+comemorativa/i, 'Edição comemorativa'],
+    [/edi[cç][aã]o\s+(de\s+)?colecionador/i, 'Edição de colecionador'],
+    [/edi[cç][aã]o\s+ilustrada/i, 'Edição ilustrada'],
+    [/edi[cç][aã]o\s+definitiva/i, 'Edição definitiva']
+  ];
+  /* devolve { titulo, edicao } sem mexer no que não for edição */
+  function separarEdicao(titulo, edicao, autor) {
+    var t = String(titulo || ''), achadas = [];
+    EDICOES.forEach(function (e) {
+      // o trecho pode vir com " - ", ": ", ", " antes, ou entre parênteses
+      var re = new RegExp('\\s*[-–—:|,]?\\s*\\(?\\s*(?:' + e[0].source + ')\\s*\\)?', 'i');
+      if (re.test(t)) { t = t.replace(re, ''); achadas.push(e[1]); }
+    });
+    t = t.replace(/\s*[-–—:|,]\s*$/, '').trim();
+    // "A Arte da Guerra - Sun Tzu" quando o autor é Sun Tzu: tira o autor repetido no fim
+    if (autor && achadas.length) {
+      var a = String(autor).split(',')[0].trim();
+      if (a) {
+        var reA = new RegExp('\\s*[-–—:|]\\s*' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'i');
+        if (reA.test(t) && t.replace(reA, '').trim().length >= 3) t = t.replace(reA, '').trim();
+      }
+    }
+    if (!t || t.length < 2) return { titulo: String(titulo || ''), edicao: edicao || '' };
+    var ed = String(edicao || '').trim();
+    achadas.forEach(function (x) {
+      if (semAcento(ed).indexOf(semAcento(x)) === -1) ed = ed ? ed + ' · ' + x : x;
+    });
+    return { titulo: t, edicao: ed };
+  }
+
   /* ---------- séries: reconhece sagas conhecidas e "Volume N" sozinho ----------
      cada série: nome, autor (opcional, trecho sem acento) e os títulos na ordem de leitura */
   var SERIES_CONHECIDAS = [
@@ -935,6 +972,7 @@
     getOfertasPublicas: getOfertasPublicas,
     ofertaParaPedido: ofertaParaPedido,
     detectarSerie: detectarSerie,
+    separarEdicao: separarEdicao,
     serieDe: serieDe,
     lembrarPedido: lembrarPedido,
     avisarPedidosAtendidos: avisarPedidosAtendidos,
