@@ -851,3 +851,9 @@ select.chip.cs-mais option { background: #fff; color: var(--tinta); }
   #ofertas .secao-topo { flex-wrap: wrap; }
   .nao-achou-topo { display: flex; width: calc(100% - 4px); margin: 4px 0 2px; }
 }
+
+.rodape-canais a { display: inline-flex; align-items: center; gap: 8px; }
+.rodape-canais svg { flex: none; }
+.rodape-canais .rc-wa svg { color: #25D366; }
+.rodape-canais .rc-tg svg { color: #2AABEE; }
+.rodape-canais .rc-ig svg { color: #E1306C; }

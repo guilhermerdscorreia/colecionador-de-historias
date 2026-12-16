@@ -567,6 +567,7 @@
       '<nav class="rodape-col" aria-label="Sobre"><span class="rodape-h">Sobre</span>' +
       '<a href="sobre.html">Quem somos</a><a href="transparencia.html">Transparência</a>' +
       '<a href="privacidade.html">Privacidade</a></nav>' +
+      '<nav class="rodape-col rodape-canais" aria-label="Canais" data-rodape-canais></nav>' +
       '</div>' +
       '<div class="rodape-legal">' +
       '<p>Como associado da Amazon, o Colecionador de Livros ganha com compras qualificadas. ' +
@@ -576,6 +577,22 @@
       'Quaisquer informações de preço e disponibilidade exibidas no momento da compra serão aplicáveis à compra desse produto.</p>' +
       '<p class="rodape-copy">© ' + new Date().getFullYear() + ' Colecionador de Livros</p>' +
       '</div></div></footer>';
+    /* canais (WhatsApp, Telegram, Instagram): os links vêm da configuração, que carrega depois */
+    var pintarCanais = function () {
+      var c = getConfig(), box = el.querySelector('[data-rodape-canais]');
+      if (!box) return;
+      var IG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>';
+      var itens = [
+        [c.whatsapp || 'https://whatsapp.com/channel/0029Vb9OVKlBFLgZH3G6DM2F', 'Canal no WhatsApp', WA, 'rc-wa'],
+        [c.telegram || 'https://t.me/colecionadordelivros', 'Telegram', TG, 'rc-tg'],
+        [c.instagram || 'https://www.instagram.com/colecionadordelivros.oficial/', 'Instagram', IG, 'rc-ig']
+      ];
+      box.innerHTML = '<span class="rodape-h">Canais</span>' + itens.map(function (i) {
+        return '<a class="' + i[3] + '" href="' + esc(i[0]) + '" target="_blank" rel="noopener">' + i[2] + '<span>' + esc(i[1]) + '</span></a>';
+      }).join('');
+    };
+    pintarCanais();
+    ready().then(pintarCanais);
   }
 
   /* botões de WhatsApp e Telegram no topo: só aparecem quando o link do canal estiver configurado */
