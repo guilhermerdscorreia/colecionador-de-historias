@@ -1,14 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://colecionadordelivros.com.br/</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/guias</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/series</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/guia-livro-barato</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/guia-onde-comprar</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/guia-qual-edicao</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/sobre</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/transparencia</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/privacidade</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/</loc><lastmod>2026-12-16</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/guias</loc><lastmod>2026-12-16</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/series</loc><lastmod>2026-12-16</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/guia-livro-barato</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/guia-onde-comprar</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/guia-qual-edicao</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/sobre</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/transparencia</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/privacidade</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxp0wf6d5x8</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxowhuj57ru</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxowe4jg19w</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxowe4jgosb</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxowe4jgl1b</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxowe4jgt7v</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxowe4jgqn6</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxowe4jgdgo</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxowe4jg35r</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxowe4jffet</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
   <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxve1maux</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
   <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxve1mi67</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
   <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxtzkm1ax</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
@@ -16,25 +26,25 @@
   <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxtzkmuxi</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
   <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxtzkm8gm</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
   <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxtzkmfxi</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxm0oel6e</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxl2pabhp</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxl2paltn</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxl2paqjg</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxl2pawtk</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxfi8x6vc</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnpy52tbot</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnpwu0u20y</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnpwu0u8zy</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnpwu0up0d</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnpwu0u1v5</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnhnel91sz</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnhmcmi3h2</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnh4fska5k</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnh4fsk9v6</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnh4fsk75k</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnh4fskcd7</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnh4fsk9u7</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxngv6uhzm5</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnckls7ymt</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnckls75wr</loc><lastmod>2026-12-14</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxm0oel6e</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxl2pabhp</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxl2paltn</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxl2paqjg</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxl2pawtk</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnxfi8x6vc</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnpy52tbot</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnpwu0u20y</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnpwu0u8zy</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnpwu0up0d</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnpwu0u1v5</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnhnel91sz</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnhmcmi3h2</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnh4fska5k</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnh4fsk9v6</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnh4fsk75k</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnh4fskcd7</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnh4fsk9u7</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxngv6uhzm5</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnckls7ymt</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://colecionadordelivros.com.br/livro?id=o-mxnckls75wr</loc><lastmod>2026-12-15</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
 </urlset>
