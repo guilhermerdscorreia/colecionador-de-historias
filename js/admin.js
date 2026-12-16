@@ -1147,6 +1147,7 @@
   /* preços atualizados pela automação depois do seu último carregamento não podem ser sobrescritos */
   /* correções de dados aplicadas uma vez ao rascunho (só mudam o que ainda estiver com o valor errado) */
   var CORRECOES = {
+    'o-mxq8mxcla4r': { de: { capaUrl: 'https://covers.openlibrary.org/b/id/15167064-L.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/mito-da-caverna-principis.jpg', capaAproximada: false } },
     'Go-mxq8mxcla4r': { de: { genero: 'Clássicos' }, para: { genero: 'Política, filosofia e sociedade' } },
     'Go-mxnxtzkmj4h': { de: { genero: 'Clássicos' }, para: { genero: 'Política, filosofia e sociedade' } },
     'Go-mxqdqprgz1g': { de: { genero: 'Clássicos' }, para: { genero: 'Suspense' } },
