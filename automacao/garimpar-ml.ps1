@@ -1,0 +1,69 @@
+# Robô garimpeiro do Mercado Livre.
+# Procura no catálogo do ML cada livro de data/lista-garimpo.json, pega o menor preço de livro NOVO
+# e grava em data/garimpo.json os que estão com desconto. O painel mostra essa lista para você aprovar.
+# Uso:  ./automacao/garimpar-ml.ps1 [-Simular]
+param([switch]$Simular, [int]$PorLivro = 3)
+. "$PSScriptRoot\lib.ps1"
+. "$PSScriptRoot\providers.ps1"
+
+$raiz = Split-Path $PSScriptRoot -Parent
+$lista = Read-JsonFile (Join-Path $raiz 'data/lista-garimpo.json') $null
+if (-not $lista) { Write-Log 'Garimpo: data/lista-garimpo.json não encontrado.'; return }
+try { $token = Get-MlToken } catch { $token = $null }
+if (-not $token) { Write-Log 'Garimpo: sem token do Mercado Livre (confira ML_CLIENT_ID/ML_CLIENT_SECRET).'; return }
+
+function Attr($p, [string]$id) {
+    foreach ($a in @(Get-Prop $p 'attributes' @())) { if ($a -and $a.id -eq $id) { return [string](Get-Prop $a 'value_name' '') } }
+    return ''
+}
+
+$achados = New-Object System.Collections.ArrayList
+$status = @{}
+foreach ($l in @($lista.livros)) {
+    $q = [uri]::EscapeDataString(($l.titulo + ' ' + $l.autor).Trim())
+    $busca = Invoke-MlGet "/products/search?status=active&site_id=MLB&q=$q&limit=8" $token
+    $status['busca ' + $busca.Status] = 1 + [int]$status['busca ' + $busca.Status]
+    if ($busca.Status -ne 200) { continue }
+    $prods = @(@(Get-Prop $busca.Dados 'results' @()) | Where-Object { $_ -and ((Get-Prop $_ 'domain_id' 'MLB-BOOKS') -match 'BOOK') } | Select-Object -First $PorLivro)
+    foreach ($p in $prods) {
+        $r = Invoke-MlGet ('/products/' + $p.id + '/items') $token
+        $status['itens ' + $r.Status] = 1 + [int]$status['itens ' + $r.Status]
+        if ($r.Status -ne 200) { continue }
+        $ofertas = @(@(Get-Prop $r.Dados 'results' @()) | Where-Object { $_ -and [double](Get-Prop $_ 'price' 0) -gt 0 -and (Get-Prop $_ 'condition' 'new') -eq 'new' })
+        if ($ofertas.Count -eq 0) { continue }
+        $melhor = $ofertas | Sort-Object { [double]$_.price } | Select-Object -First 1
+        $preco = [double]$melhor.price
+        $original = [double](Get-Prop $melhor 'original_price' 0)
+        # sem "preço de" no anúncio: usa o maior preço entre os vendedores do mesmo livro como referência
+        $maior = ($ofertas | ForEach-Object { [double]$_.price } | Measure-Object -Maximum).Maximum
+        $ref = $(if ($original -gt $preco) { $original } elseif ($maior -gt $preco * 1.15) { $maior } else { 0 })
+        $desc = $(if ($ref -gt 0) { [math]::Round((1 - $preco / $ref) * 100) } else { 0 })
+        $fotos = @(Get-Prop $p 'pictures' @())
+        $capa = $(if ($fotos.Count -gt 0) { [string](Get-Prop $fotos[0] 'url' '') } else { '' })
+        $frete = $false; try { $frete = [bool]$melhor.shipping.free_shipping } catch { }
+        [void]$achados.Add([pscustomobject]@{
+            produto   = [string]$p.id
+            buscado   = $l.titulo
+            titulo    = [string](Get-Prop $p 'name' $l.titulo)
+            autor     = $(if (Attr $p 'AUTHOR') { Attr $p 'AUTHOR' } else { $l.autor })
+            editora   = Attr $p 'PUBLISHER'
+            isbn      = ((Attr $p 'GTIN') -split '[,\s]')[0]
+            capa      = $capa
+            link      = 'https://www.mercadolivre.com.br/p/' + $p.id
+            item      = [string](Get-Prop $melhor 'item_id' '')
+            preco     = $preco
+            precoRef  = $ref
+            refTipo   = $(if ($original -gt $preco) { 'preço de' } elseif ($ref -gt 0) { 'maior preço entre vendedores' } else { '' })
+            desconto  = $desc
+            vendedores = $ofertas.Count
+            freteGratis = $frete
+        })
+    }
+}
+Write-Log ('Garimpo: chamadas -> ' + (($status.GetEnumerator() | Sort-Object Name | ForEach-Object { $_.Name + ': ' + $_.Value }) -join ', '))
+$ordenados = @($achados | Sort-Object -Property @{ Expression = 'desconto'; Descending = $true }, @{ Expression = 'preco'; Descending = $false })
+$comDesc = @($ordenados | Where-Object { $_.desconto -ge 20 }).Count
+Write-Log ("Garimpo: {0} livros procurados, {1} edições com preço, {2} com 20% ou mais de desconto." -f @($lista.livros).Count, $ordenados.Count, $comDesc)
+foreach ($a in ($ordenados | Select-Object -First 8)) { Write-Log ("  {0}% R$ {1} {2}" -f $a.desconto, $a.preco, $a.titulo) }
+if ($Simular) { return }
+Write-JsonFile (Join-Path $raiz 'data/garimpo.json') ([pscustomobject]@{ atualizadoEm = (Get-Date).ToUniversalTime().ToString('o'); itens = $ordenados })

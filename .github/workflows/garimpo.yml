@@ -1,0 +1,38 @@
+name: Garimpar Mercado Livre
+
+# Duas vezes por dia: procura no catálogo do Mercado Livre os livros de data/lista-garimpo.json
+# e grava os que estão com desconto em data/garimpo.json (o painel mostra na aba "Garimpo").
+on:
+  schedule:
+    - cron: '41 10,22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: garimpo
+  cancel-in-progress: false
+
+jobs:
+  garimpar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Garimpar
+        shell: pwsh
+        env:
+          ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
+          ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+        run: ./automacao/garimpar-ml.ps1
+      - name: Salvar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/garimpo.json
+          if git diff --cached --quiet; then echo "Nada mudou."; else
+            git commit -m "Garimpo do Mercado Livre (automático)"
+            git push || (git pull --rebase origin main && git push)
+          fi

@@ -1,0 +1,417 @@
+{
+  "descricao": "Lista de livros populares que o robô garimpeiro procura no catálogo do Mercado Livre. Pode editar: um livro por item.",
+  "livros": [
+    {
+      "titulo": "Verity",
+      "autor": "Colleen Hoover"
+    },
+    {
+      "titulo": "É assim que acaba",
+      "autor": "Colleen Hoover"
+    },
+    {
+      "titulo": "É assim que começa",
+      "autor": "Colleen Hoover"
+    },
+    {
+      "titulo": "Se não fosse você",
+      "autor": "Colleen Hoover"
+    },
+    {
+      "titulo": "Todas as suas (im)perfeições",
+      "autor": "Colleen Hoover"
+    },
+    {
+      "titulo": "A empregada",
+      "autor": "Freida McFadden"
+    },
+    {
+      "titulo": "O segredo da empregada",
+      "autor": "Freida McFadden"
+    },
+    {
+      "titulo": "A hipótese do amor",
+      "autor": "Ali Hazelwood"
+    },
+    {
+      "titulo": "Os sete maridos de Evelyn Hugo",
+      "autor": "Taylor Jenkins Reid"
+    },
+    {
+      "titulo": "Daisy Jones & The Six",
+      "autor": "Taylor Jenkins Reid"
+    },
+    {
+      "titulo": "Corte de espinhos e rosas",
+      "autor": "Sarah J. Maas"
+    },
+    {
+      "titulo": "Trono de vidro",
+      "autor": "Sarah J. Maas"
+    },
+    {
+      "titulo": "Quarta asa",
+      "autor": "Rebecca Yarros"
+    },
+    {
+      "titulo": "Chama de ferro",
+      "autor": "Rebecca Yarros"
+    },
+    {
+      "titulo": "Jantar secreto",
+      "autor": "Raphael Montes"
+    },
+    {
+      "titulo": "Uma família feliz",
+      "autor": "Raphael Montes"
+    },
+    {
+      "titulo": "A paciente silenciosa",
+      "autor": "Alex Michaelides"
+    },
+    {
+      "titulo": "A biblioteca da meia-noite",
+      "autor": "Matt Haig"
+    },
+    {
+      "titulo": "Tudo é rio",
+      "autor": "Carla Madeira"
+    },
+    {
+      "titulo": "Torto arado",
+      "autor": "Itamar Vieira Junior"
+    },
+    {
+      "titulo": "Ainda estou aqui",
+      "autor": "Marcelo Rubens Paiva"
+    },
+    {
+      "titulo": "A hora da estrela",
+      "autor": "Clarice Lispector"
+    },
+    {
+      "titulo": "Dom Casmurro",
+      "autor": "Machado de Assis"
+    },
+    {
+      "titulo": "Memórias póstumas de Brás Cubas",
+      "autor": "Machado de Assis"
+    },
+    {
+      "titulo": "O cortiço",
+      "autor": "Aluísio Azevedo"
+    },
+    {
+      "titulo": "Capitães da Areia",
+      "autor": "Jorge Amado"
+    },
+    {
+      "titulo": "Vidas secas",
+      "autor": "Graciliano Ramos"
+    },
+    {
+      "titulo": "Grande sertão: veredas",
+      "autor": "Guimarães Rosa"
+    },
+    {
+      "titulo": "O meu pé de laranja lima",
+      "autor": "José Mauro de Vasconcelos"
+    },
+    {
+      "titulo": "O Alquimista",
+      "autor": "Paulo Coelho"
+    },
+    {
+      "titulo": "O Pequeno Príncipe",
+      "autor": "Antoine de Saint-Exupéry"
+    },
+    {
+      "titulo": "1984",
+      "autor": "George Orwell"
+    },
+    {
+      "titulo": "A revolução dos bichos",
+      "autor": "George Orwell"
+    },
+    {
+      "titulo": "Admirável mundo novo",
+      "autor": "Aldous Huxley"
+    },
+    {
+      "titulo": "Fahrenheit 451",
+      "autor": "Ray Bradbury"
+    },
+    {
+      "titulo": "O sol é para todos",
+      "autor": "Harper Lee"
+    },
+    {
+      "titulo": "Orgulho e preconceito",
+      "autor": "Jane Austen"
+    },
+    {
+      "titulo": "O morro dos ventos uivantes",
+      "autor": "Emily Brontë"
+    },
+    {
+      "titulo": "Jane Eyre",
+      "autor": "Charlotte Brontë"
+    },
+    {
+      "titulo": "Crime e castigo",
+      "autor": "Fiódor Dostoiévski"
+    },
+    {
+      "titulo": "Noites brancas",
+      "autor": "Fiódor Dostoiévski"
+    },
+    {
+      "titulo": "Os irmãos Karamázov",
+      "autor": "Fiódor Dostoiévski"
+    },
+    {
+      "titulo": "A metamorfose",
+      "autor": "Franz Kafka"
+    },
+    {
+      "titulo": "O processo",
+      "autor": "Franz Kafka"
+    },
+    {
+      "titulo": "O estrangeiro",
+      "autor": "Albert Camus"
+    },
+    {
+      "titulo": "Cem anos de solidão",
+      "autor": "Gabriel García Márquez"
+    },
+    {
+      "titulo": "O retrato de Dorian Gray",
+      "autor": "Oscar Wilde"
+    },
+    {
+      "titulo": "Frankenstein",
+      "autor": "Mary Shelley"
+    },
+    {
+      "titulo": "Drácula",
+      "autor": "Bram Stoker"
+    },
+    {
+      "titulo": "O médico e o monstro",
+      "autor": "Robert Louis Stevenson"
+    },
+    {
+      "titulo": "Dom Quixote",
+      "autor": "Miguel de Cervantes"
+    },
+    {
+      "titulo": "Os miseráveis",
+      "autor": "Victor Hugo"
+    },
+    {
+      "titulo": "O conde de Monte Cristo",
+      "autor": "Alexandre Dumas"
+    },
+    {
+      "titulo": "O grande Gatsby",
+      "autor": "F. Scott Fitzgerald"
+    },
+    {
+      "titulo": "Mulherzinhas",
+      "autor": "Louisa May Alcott"
+    },
+    {
+      "titulo": "O diário de Anne Frank",
+      "autor": "Anne Frank"
+    },
+    {
+      "titulo": "É isso um homem?",
+      "autor": "Primo Levi"
+    },
+    {
+      "titulo": "O hobbit",
+      "autor": "J.R.R. Tolkien"
+    },
+    {
+      "titulo": "O senhor dos anéis: a sociedade do anel",
+      "autor": "J.R.R. Tolkien"
+    },
+    {
+      "titulo": "Harry Potter e a pedra filosofal",
+      "autor": "J.K. Rowling"
+    },
+    {
+      "titulo": "Harry Potter e o prisioneiro de Azkaban",
+      "autor": "J.K. Rowling"
+    },
+    {
+      "titulo": "As crônicas de Nárnia",
+      "autor": "C.S. Lewis"
+    },
+    {
+      "titulo": "Duna",
+      "autor": "Frank Herbert"
+    },
+    {
+      "titulo": "Jogos vorazes",
+      "autor": "Suzanne Collins"
+    },
+    {
+      "titulo": "Percy Jackson e o ladrão de raios",
+      "autor": "Rick Riordan"
+    },
+    {
+      "titulo": "A guerra dos tronos",
+      "autor": "George R.R. Martin"
+    },
+    {
+      "titulo": "O nome do vento",
+      "autor": "Patrick Rothfuss"
+    },
+    {
+      "titulo": "Mistborn o império final",
+      "autor": "Brandon Sanderson"
+    },
+    {
+      "titulo": "Coraline",
+      "autor": "Neil Gaiman"
+    },
+    {
+      "titulo": "It a coisa",
+      "autor": "Stephen King"
+    },
+    {
+      "titulo": "O iluminado",
+      "autor": "Stephen King"
+    },
+    {
+      "titulo": "Misery",
+      "autor": "Stephen King"
+    },
+    {
+      "titulo": "Assassinato no Expresso do Oriente",
+      "autor": "Agatha Christie"
+    },
+    {
+      "titulo": "E não sobrou nenhum",
+      "autor": "Agatha Christie"
+    },
+    {
+      "titulo": "O cão dos Baskervilles",
+      "autor": "Arthur Conan Doyle"
+    },
+    {
+      "titulo": "O código Da Vinci",
+      "autor": "Dan Brown"
+    },
+    {
+      "titulo": "A culpa é das estrelas",
+      "autor": "John Green"
+    },
+    {
+      "titulo": "Extraordinário",
+      "autor": "R.J. Palacio"
+    },
+    {
+      "titulo": "O menino do pijama listrado",
+      "autor": "John Boyne"
+    },
+    {
+      "titulo": "A menina que roubava livros",
+      "autor": "Markus Zusak"
+    },
+    {
+      "titulo": "O caçador de pipas",
+      "autor": "Khaled Hosseini"
+    },
+    {
+      "titulo": "Pássaros feridos",
+      "autor": "Colleen McCullough"
+    },
+    {
+      "titulo": "Sapiens",
+      "autor": "Yuval Noah Harari"
+    },
+    {
+      "titulo": "Hábitos atômicos",
+      "autor": "James Clear"
+    },
+    {
+      "titulo": "A psicologia financeira",
+      "autor": "Morgan Housel"
+    },
+    {
+      "titulo": "Pai rico pai pobre",
+      "autor": "Robert Kiyosaki"
+    },
+    {
+      "titulo": "O homem mais rico da Babilônia",
+      "autor": "George S. Clason"
+    },
+    {
+      "titulo": "Como fazer amigos e influenciar pessoas",
+      "autor": "Dale Carnegie"
+    },
+    {
+      "titulo": "A coragem de não agradar",
+      "autor": "Ichiro Kishimi"
+    },
+    {
+      "titulo": "Essencialismo",
+      "autor": "Greg McKeown"
+    },
+    {
+      "titulo": "Mais esperto que o diabo",
+      "autor": "Napoleon Hill"
+    },
+    {
+      "titulo": "A sutil arte de ligar o f*da-se",
+      "autor": "Mark Manson"
+    },
+    {
+      "titulo": "O poder do hábito",
+      "autor": "Charles Duhigg"
+    },
+    {
+      "titulo": "Rápido e devagar",
+      "autor": "Daniel Kahneman"
+    },
+    {
+      "titulo": "Inteligência emocional",
+      "autor": "Daniel Goleman"
+    },
+    {
+      "titulo": "Mindset",
+      "autor": "Carol S. Dweck"
+    },
+    {
+      "titulo": "A morte é um dia que vale a pena viver",
+      "autor": "Ana Claudia Quintana Arantes"
+    },
+    {
+      "titulo": "Ansiedade como enfrentar o mal do século",
+      "autor": "Augusto Cury"
+    },
+    {
+      "titulo": "Meditações",
+      "autor": "Marco Aurélio"
+    },
+    {
+      "titulo": "A arte da guerra",
+      "autor": "Sun Tzu"
+    },
+    {
+      "titulo": "O príncipe",
+      "autor": "Nicolau Maquiavel"
+    },
+    {
+      "titulo": "Café com Deus Pai",
+      "autor": "Junior Rostirola"
+    },
+    {
+      "titulo": "Murdoku",
+      "autor": "Manuel Garand"
+    }
+  ]
+}
