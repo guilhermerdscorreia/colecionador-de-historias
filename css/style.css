@@ -876,3 +876,15 @@ select.chip.cs-mais option { background: #fff; color: var(--tinta); }
 .gar-caca { grid-template-columns: 1fr auto; }
 #gar-busca { font: inherit; padding: 6px 10px; border: 1px solid var(--linha); border-radius: 6px; min-width: 220px; }
 @media (max-width: 640px) { .gar-caca { grid-template-columns: 1fr; } }
+
+.gar-caca { grid-template-columns: 1fr auto; }
+.gar-form { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px dashed var(--linha); padding-top: 9px; }
+.gar-form input { font: inherit; padding: 7px 10px; border: 1px solid var(--linha); border-radius: 6px; background: #FFFDF8; }
+.gar-form input[name=link] { flex: 1 1 320px; min-width: 0; }
+.gar-form input[name=preco], .gar-form input[name=de] { width: 118px; }
+.gar-msg { font-size: .85rem; color: var(--verde); }
+.gar-msg.erro { color: var(--vinho); }
+.gar-olhado { color: var(--vinho); }
+.gar-nosite { opacity: .75; }
+@media (max-width: 640px) { .gar-form input[name=preco], .gar-form input[name=de] { width: calc(50% - 4px); } .gar-form .btn { flex: 1; } }
+.gar-feito { border-color: var(--verde); background: #F1F8F3; }

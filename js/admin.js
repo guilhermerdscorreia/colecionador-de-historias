@@ -1327,8 +1327,13 @@
   }
   $('btn-pedidos').addEventListener('click', carregarPedidos);
 
-  /* ---------- Lista de caça: livros populares (data/lista-garimpo.json) ---------- */
+  /* ---------- Lista de caça: livros populares (data/lista-garimpo.json) ----------
+     Cada livro: abrir na Amazon, colar o link + preço e salvar (o resto é buscado sozinho pelo ISBN),
+     ou marcar "não está em oferta" (vai para o fim da fila e volta depois). */
   var listaCaca = null;
+  var CHAVE_OLHADOS = 'cdh_caca_olhados_v1';
+  function lerOlhados() { try { return JSON.parse(localStorage.getItem(CHAVE_OLHADOS) || '{}'); } catch (e) { return {}; } }
+  function marcarOlhado(k) { var o = lerOlhados(); o[k] = Date.now(); try { localStorage.setItem(CHAVE_OLHADOS, JSON.stringify(o)); } catch (e) {} }
   function chaveLivro(t) { return C.semAcento(String(t || '')).replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   function ofertaDoLivro(l) {
     var k = chaveLivro(l.titulo);
@@ -1337,6 +1342,10 @@
       return t === k || t.indexOf(k + ' ') === 0 || (k.length > 8 && t.indexOf(k) !== -1);
     })[0] || null;
   }
+  function haQuanto(ms) {
+    var d = Math.floor((Date.now() - ms) / 86400000);
+    return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : 'há ' + d + ' dias';
+  }
   function carregarLista() {
     fetch('data/lista-garimpo.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { listaCaca = d && d.livros || []; desenharLista(); })
@@ -1344,21 +1353,106 @@
   }
   function desenharLista() {
     if (!listaCaca) return;
-    var q = chaveLivro($('gar-busca').value), ocultar = $('gar-ocultar').checked, noSite = 0;
-    var itens = listaCaca.map(function (l) { var o = ofertaDoLivro(l); if (o) noSite++; return { l: l, o: o }; })
-      .filter(function (x) { return !(ocultar && x.o) && (!q || chaveLivro(x.l.titulo + ' ' + x.l.autor).indexOf(q) !== -1); });
+    var q = chaveLivro($('gar-busca').value), ocultar = $('gar-ocultar').checked, olhados = lerOlhados(), noSite = 0;
+    var itens = listaCaca.map(function (l, n) { var o = ofertaDoLivro(l); if (o) noSite++; return { l: l, n: n, o: o, olhado: olhados[chaveLivro(l.titulo)] || 0 }; })
+      .filter(function (x) { return !(ocultar && x.o) && (!q || chaveLivro(x.l.titulo + ' ' + x.l.autor).indexOf(q) !== -1); })
+      // nunca olhados primeiro (na ordem da lista); depois os olhados há mais tempo; os que já estão no site por último
+      .sort(function (a, b) { return (!!a.o - !!b.o) || (a.olhado - b.olhado) || (a.n - b.n); });
     mostrar($('msg-garimpo'), listaCaca.length + ' livros na lista · ' + noSite + ' já no site · mostrando ' + itens.length);
     $('lista-garimpo').innerHTML = itens.map(function (x) {
       var busca = (x.l.titulo + ' ' + x.l.autor).replace(/[()*]/g, ' ');
       var amz = 'https://www.amazon.com.br/s?k=' + encodeURIComponent(busca) + '&i=stripbooks';
       var ml = 'https://lista.mercadolivre.com.br/livros-revistas-comics/' + encodeURIComponent(C.semAcento(busca).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
-      return '<div class="gar-item gar-caca">' +
-        '<div class="gar-info"><strong>' + esc(x.l.titulo) + '</strong><small>' + esc(x.l.autor) + '</small>' +
+      return '<div class="gar-item gar-caca' + (x.o ? ' gar-nosite' : '') + '" data-n="' + x.n + '">' +
+        '<div class="gar-info"><strong>' + esc(x.l.titulo) + '</strong><small>' + esc(x.l.autor) +
+        (x.olhado ? ' · <span class="gar-olhado">olhado ' + haQuanto(x.olhado) + '</span>' : '') + '</small>' +
         (x.o ? '<span class="gar-preco"><span class="gar-tag">já no site</span> ' + C.brl(x.o.precoAtual) + ' · ' + esc(x.o.loja) + '</span>' : '') + '</div>' +
         '<div class="gar-acoes"><a class="btn btn-claro" href="' + esc(amz) + '" target="_blank" rel="noopener">Amazon</a>' +
-        '<a class="btn btn-claro" href="' + esc(ml) + '" target="_blank" rel="noopener">Mercado Livre</a></div></div>';
+        '<a class="btn btn-claro" href="' + esc(ml) + '" target="_blank" rel="noopener">ML</a></div>' +
+        '<form class="gar-form" data-n="' + x.n + '">' +
+          '<input name="link" type="url" placeholder="cole o link do livro (Amazon ou ML)" autocomplete="off" required>' +
+          '<input name="preco" type="text" inputmode="decimal" placeholder="preço" autocomplete="off" required>' +
+          '<input name="de" type="text" inputmode="decimal" placeholder="de (opcional)" autocomplete="off">' +
+          '<button class="btn" type="submit">' + (x.o ? 'Atualizar' : 'Salvar') + '</button>' +
+          '<button class="btn btn-claro gar-nao" type="button" title="Olhei e não está barato: vai para o fim da fila">Não está em oferta</button>' +
+          '<span class="gar-msg" aria-live="polite"></span>' +
+        '</form></div>';
     }).join('') || '<p class="dica">Nada para mostrar.</p>';
   }
+
+  // cadastra a partir do link + preço; busca título, autor, editora, capa e gênero pelo ISBN (ASIN numérico = ISBN-10)
+  function salvarDaCaca(l, link, preco, de, msg) {
+    var u; try { u = new URL(link); } catch (e) { msg('Esse link não parece válido.', 'erro'); return Promise.resolve(false); }
+    var host = u.hostname.replace(/^www\./, '');
+    if (/^amzn\.|a\.co$/.test(host)) { msg('Esse é um link curto. Abra o livro e copie o endereço completo da barra (amazon.com.br/...).', 'erro'); return Promise.resolve(false); }
+    var loja = /amazon\./.test(host) ? 'Amazon' : /mercadoli(v|b)re/.test(host) ? 'Mercado Livre' : /shopee/.test(host) ? 'Shopee' : '';
+    if (!loja) { msg('Cole o link da Amazon, do Mercado Livre ou da Shopee.', 'erro'); return Promise.resolve(false); }
+    var asin = loja === 'Amazon' ? C.extrairAsin(link) : '';
+    if (loja === 'Amazon' && !asin) { msg('Não achei o código do produto nesse link. Abra o livro (não a busca) e copie o endereço.', 'erro'); return Promise.resolve(false); }
+    var idLoja = '';
+    if (loja === 'Mercado Livre') { var m = link.match(/\/p\/(MLB\d+)/i) || link.match(/(MLB-?\d{6,})/i); idLoja = m ? m[1].toUpperCase().replace('-', '') : ''; }
+    var isbn = /^\d{9}[\dX]$/.test(asin) ? C.isbn10Para13(asin) : '';
+    msg('Buscando os dados do livro…');
+    return (isbn ? consultarIsbn(isbn).catch(function () { return null; }) : Promise.resolve(null)).then(function (d) {
+      var aviso = '';
+      if (d && d.titulo) {
+        var a = chaveLivro(d.titulo).split(' ').filter(function (w) { return w.length > 3; }), b = chaveLivro(l.titulo);
+        if (a.length && !a.some(function (w) { return b.indexOf(w) !== -1; })) aviso = ' ⚠ O link é de “' + d.titulo + '”, não de “' + l.titulo + '”: confira.';
+      }
+      var existente = ofertas.find(function (o) {
+        return o.loja === loja && ((asin && (o.asin === asin || C.extrairAsin(o.link) === asin)) || (isbn && o.isbn === isbn) || (idLoja && String(o.idLoja || '').toUpperCase() === idLoja));
+      });
+      var agora = new Date().toISOString();
+      if (existente) {
+        existente.precoAtual = preco;
+        if (de > preco) existente.precoCapa = de;
+        existente.menorPreco = existente.menorPreco ? Math.min(existente.menorPreco, preco) : preco;
+        existente.atualizadoEm = agora; existente.expirado = false; existente.link = link;
+        persistir(); marcarOlhado(chaveLivro(l.titulo));
+        msg('Já estava no site (' + existente.titulo + '): preço atualizado ✓' + aviso);
+        return true;
+      }
+      var titulo = (d && d.titulo) || l.titulo, autor = C.limparAutor ? C.limparAutor((d && d.autor) || l.autor, d && d.editora) : ((d && d.autor) || l.autor);
+      if (!autor) autor = l.autor;
+      var sep = C.separarEdicao(titulo, '', autor);
+      var editora = (d && d.editora) || '';
+      var genero = (d && d.genero) || '';
+      try { var f = C.generoForte(sep.titulo, autor, editora); if (f && (f.genero !== 'Clássicos' || !genero)) genero = f.genero; } catch (e) {}
+      if (!genero) { try { genero = C.mapearGenero([], sep.titulo, autor, editora); } catch (e) {} }
+      if (!genero) genero = 'Literatura e ficção';
+      ofertas.unshift({
+        id: novoId(), titulo: sep.titulo, edicao: sep.edicao, autor: autor, editora: editora,
+        genero: genero, isbn: isbn, asin: asin, idLoja: idLoja,
+        precoCapa: de > preco ? de : ((d && d.precoCapa) || 0), precoAtual: preco, menorPreco: preco,
+        loja: loja, link: link, capaUrl: (d && d.capaUrl) || '', capaAproximada: !!(d && d.capaUrl && d.capaAproximada),
+        atualizadoEm: agora, destaque: false, preVenda: '', monitorar: false
+      });
+      persistir(); procurarCapas(true); marcarOlhado(chaveLivro(l.titulo));
+      msg(d ? 'Salvo ✓ ' + sep.titulo + (sep.edicao ? ' (' + sep.edicao + ')' : '') + ' · ' + genero + aviso : 'Salvo ✓ com os dados da lista (não achei o ISBN desse link; confira autor e capa depois em Ofertas cadastradas).');
+      return true;
+    });
+  }
+
+  $('lista-garimpo').addEventListener('submit', function (e) {
+    var f = e.target.closest('.gar-form'); if (!f) return;
+    e.preventDefault();
+    var l = listaCaca[+f.getAttribute('data-n')];
+    var preco = numero(f.elements.preco.value), de = numero(f.elements.de.value);
+    var span = f.querySelector('.gar-msg');
+    var msg = function (t, tipo) { span.textContent = t; span.className = 'gar-msg' + (tipo === 'erro' ? ' erro' : ''); };
+    if (!(preco > 0)) { msg('Digite o preço.', 'erro'); f.elements.preco.focus(); return; }
+    var btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    salvarDaCaca(l, f.elements.link.value.trim(), preco, de, msg).then(function (ok) {
+      btn.disabled = false;
+      if (ok) { Array.prototype.forEach.call(f.querySelectorAll('input, button'), function (el) { el.disabled = true; }); f.closest('.gar-item').classList.add('gar-feito'); }
+    });
+  });
+  $('lista-garimpo').addEventListener('click', function (e) {
+    var b = e.target.closest('.gar-nao'); if (!b) return;
+    var l = listaCaca[+b.closest('.gar-form').getAttribute('data-n')];
+    marcarOlhado(chaveLivro(l.titulo));
+    desenharLista();
+  });
   $('gar-busca').addEventListener('input', desenharLista);
   $('gar-ocultar').addEventListener('change', desenharLista);
   document.querySelectorAll('.abas-admin a[href="#sec-garimpo"]').forEach(function (a) { a.addEventListener('click', function () { if (!listaCaca) carregarLista(); }); });
