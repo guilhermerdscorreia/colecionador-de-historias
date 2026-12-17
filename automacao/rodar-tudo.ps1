@@ -5,6 +5,7 @@ param([switch]$Simular)
 . "$PSScriptRoot\lib.ps1"
 
 $passos = @(
+    @{ Nome = 'Conferir Mercado Livre'; Script = 'conferir-ml.ps1' },
     @{ Nome = 'Atualizar preços'; Script = 'atualizar-precos.ps1' },
     @{ Nome = 'Gerar sitemap';    Script = 'gerar-sitemap.ps1' },
     @{ Nome = 'Postar no Telegram'; Script = 'postar-telegram.ps1' }
