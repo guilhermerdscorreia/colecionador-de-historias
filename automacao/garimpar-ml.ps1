@@ -42,8 +42,17 @@ foreach ($l in @($lista.livros)) {
     foreach ($p in $prods) {
         $r = MlGetCalmo ('/products/' + $p.id + '/items')
         $status['itens ' + $r.Status] = 1 + [int]$status['itens ' + $r.Status]
-        if ($r.Status -ne 200) { continue }
-        $ofertas = @(@(Get-Prop $r.Dados 'results' @()) | Where-Object { $_ -and [double](Get-Prop $_ 'price' 0) -gt 0 -and (Get-Prop $_ 'condition' 'new') -eq 'new' })
+        $ofertas = @()
+        if ($r.Status -eq 200) {
+            $ofertas = @(@(Get-Prop $r.Dados 'results' @()) | Where-Object { $_ -and [double](Get-Prop $_ 'price' 0) -gt 0 -and (Get-Prop $_ 'condition' 'new') -eq 'new' })
+        } else {
+            # sem acesso à lista de vendedores: usa o vencedor da "caixa de compra" do próprio produto
+            $d = MlGetCalmo ('/products/' + $p.id)
+            $status['produto ' + $d.Status] = 1 + [int]$status['produto ' + $d.Status]
+            $bb = $null; if ($d.Status -eq 200) { $bb = Get-Prop $d.Dados 'buy_box_winner' $null }
+            if ($bb -and [double](Get-Prop $bb 'price' 0) -gt 0) { $ofertas = @($bb); $status['com caixa de compra'] = 1 + [int]$status['com caixa de compra'] }
+            if ($d.Status -eq 200 -and -not $script:mostrouExemplo) { $script:mostrouExemplo = $true; Write-Log ('  exemplo de produto: campos = ' + (($d.Dados.PSObject.Properties.Name) -join ', ')); if ($bb) { Write-Log ('  buy_box_winner = ' + (($bb.PSObject.Properties | ForEach-Object { $_.Name + '=' + $_.Value }) -join '; ').Substring(0, [math]::Min(600, (($bb.PSObject.Properties | ForEach-Object { $_.Name + '=' + $_.Value }) -join '; ').Length))) } }
+        }
         if ($ofertas.Count -eq 0) { continue }
         $melhor = $ofertas | Sort-Object { [double]$_.price } | Select-Object -First 1
         $preco = [double]$melhor.price
