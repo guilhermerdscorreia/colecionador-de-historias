@@ -17,16 +17,30 @@ function Attr($p, [string]$id) {
     return ''
 }
 
+# chamada com calma: o ML limita a quantidade de pedidos por segundo (erro 429)
+function MlGetCalmo([string]$caminho) {
+    for ($t = 1; $t -le 4; $t++) {
+        Start-Sleep -Milliseconds 700
+        try { return (Invoke-MlGet $caminho $token) }
+        catch {
+            $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch { }
+            if ($code -ne 429 -and $code -lt 500) { return @{ Status = $code; Dados = $null } }
+            Start-Sleep -Seconds (5 * $t)
+        }
+    }
+    return @{ Status = 429; Dados = $null }
+}
+
 $achados = New-Object System.Collections.ArrayList
 $status = @{}
 foreach ($l in @($lista.livros)) {
     $q = [uri]::EscapeDataString(($l.titulo + ' ' + $l.autor).Trim())
-    $busca = Invoke-MlGet "/products/search?status=active&site_id=MLB&q=$q&limit=8" $token
+    $busca = MlGetCalmo "/products/search?status=active&site_id=MLB&q=$q&limit=8"
     $status['busca ' + $busca.Status] = 1 + [int]$status['busca ' + $busca.Status]
     if ($busca.Status -ne 200) { continue }
     $prods = @(@(Get-Prop $busca.Dados 'results' @()) | Where-Object { $_ -and ((Get-Prop $_ 'domain_id' 'MLB-BOOKS') -match 'BOOK') } | Select-Object -First $PorLivro)
     foreach ($p in $prods) {
-        $r = Invoke-MlGet ('/products/' + $p.id + '/items') $token
+        $r = MlGetCalmo ('/products/' + $p.id + '/items')
         $status['itens ' + $r.Status] = 1 + [int]$status['itens ' + $r.Status]
         if ($r.Status -ne 200) { continue }
         $ofertas = @(@(Get-Prop $r.Dados 'results' @()) | Where-Object { $_ -and [double](Get-Prop $_ 'price' 0) -gt 0 -and (Get-Prop $_ 'condition' 'new') -eq 'new' })
