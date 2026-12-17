@@ -417,9 +417,36 @@
     }).catch(function () { return ''; });
   }
 
+  /* 1ª fonte: catálogo do Mercado Livre (foto e dados da edição exata). Passa pelo servidor do site,
+     atrás da senha do painel, porque a chave do ML não pode ficar no navegador. Só funciona no painel online. */
+  function buscarMl(isbn) {
+    if (!/^\/admin/.test(location.pathname) || /^(localhost|127\.|192\.168\.)/.test(location.hostname)) return Promise.resolve(null);
+    return fetch('/admin/api/ml-livro?isbn=' + encodeURIComponent(isbn), { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+
   function consultarIsbn(isbn) {
     var limpo = String(isbn || '').replace(/[^0-9Xx]/g, '');
     if (limpo.length < 10) return Promise.resolve(null);
+    return buscarMl(limpo).then(function (ml) {
+      return consultarIsbnBases(limpo).catch(function () { return null; }).then(function (d) {
+        if (!ml || !ml.titulo) return d;
+        // dados do ML vencem; as outras bases completam (gênero, preço de capa, autor se faltar)
+        var r = d || {};
+        r.titulo = ml.titulo || r.titulo;
+        if (ml.autor) r.autor = C.limparAutor(ml.autor, ml.editora || r.editora);
+        if (ml.editora) r.editora = ml.editora;
+        if (ml.capa) { r.capaUrl = ml.capa; r.capaAproximada = false; }
+        r.linkMl = ml.link; r.produtoMl = ml.produto;
+        r.fonte = 'Mercado Livre' + (d && d.fonte ? ' + ' + d.fonte : '');
+        if (!r.genero) { try { r.genero = mapearGenero([], r.titulo, r.autor, r.editora); } catch (e) {} }
+        return r;
+      });
+    });
+  }
+
+  function consultarIsbnBases(limpo) {
     return buscarBrasilApi(limpo).then(function (res) {
       if (res) res.autor = C.limparAutor(res.autor, res.editora);
       if (res && res.capaUrl && res.autor) return res;

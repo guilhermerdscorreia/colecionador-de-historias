@@ -226,7 +226,10 @@ const SEGURANCA_PAINEL = {
 };
 async function painel(request, env) {
   const senha = env.ADMIN_SENHA;
-  if (!senha) return env.ASSETS.fetch(request);   // ainda sem senha cadastrada: abre como antes
+  if (!senha) {   // ainda sem senha cadastrada: abre como antes (mas a consulta ao ML só com senha)
+    if (new URL(request.url).pathname.startsWith('/admin/api/')) return new Response('Cadastre a senha do painel primeiro.', { status: 403 });
+    return env.ASSETS.fetch(request);
+  }
   const ip = request.headers.get('cf-connecting-ip') || 'x', agora = Date.now();
   const erros = (ERROS_SENHA.get(ip) || []).filter((t) => t > agora - JANELA_ERROS);
   if (erros.length >= MAX_ERROS) return new Response('Muitas tentativas erradas. Tente de novo em 15 minutos.', { status: 429, headers: { 'retry-after': '900', 'cache-control': 'no-store', 'content-type': 'text/plain; charset=utf-8' } });
@@ -242,12 +245,61 @@ async function painel(request, env) {
     if (auth) { erros.push(agora); ERROS_SENHA.set(ip, erros); if (ERROS_SENHA.size > 5000) ERROS_SENHA.clear(); }
     return pedirSenha();
   }
+  if (new URL(request.url).pathname === '/admin/api/ml-livro') return mlLivro(request, env);
   const r = await env.ASSETS.fetch(request);
   const h = new Headers(r.headers);
   for (const k in SEGURANCA_PAINEL) h.set(k, SEGURANCA_PAINEL[k]);
   h.set('cache-control', 'no-store');
   h.set('x-robots-tag', 'noindex, nofollow');
   return new Response(r.body, { status: r.status, headers: h });
+}
+
+
+// Catálogo do Mercado Livre pelo ISBN (só para o painel, atrás da senha). As chaves ficam nos segredos do Worker.
+let ML_TOKEN = { valor: '', ate: 0 };
+async function tokenMl(env) {
+  if (ML_TOKEN.valor && Date.now() < ML_TOKEN.ate) return ML_TOKEN.valor;
+  const r = await fetch('https://api.mercadolibre.com/oauth/token', {
+    method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
+    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: env.ML_CLIENT_ID, client_secret: env.ML_CLIENT_SECRET })
+  });
+  if (!r.ok) return '';
+  const j = await r.json();
+  ML_TOKEN = { valor: j.access_token || '', ate: Date.now() + Math.max(60, (j.expires_in || 21600) - 600) * 1000 };
+  return ML_TOKEN.valor;
+}
+async function mlLivro(request, env) {
+  const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  if (!env.ML_CLIENT_ID || !env.ML_CLIENT_SECRET) return json({ erro: 'sem-chaves' }, 503);
+  const isbn = (new URL(request.url).searchParams.get('isbn') || '').replace(/[^0-9Xx]/g, '');
+  if (isbn.length !== 10 && isbn.length !== 13) return json({ erro: 'isbn' }, 400);
+  const token = await tokenMl(env);
+  if (!token) return json({ erro: 'token' }, 502);
+  const h = { authorization: 'Bearer ' + token, accept: 'application/json' };
+  const urls = [
+    'https://api.mercadolibre.com/products/search?status=active&site_id=MLB&product_identifier=' + isbn,
+    'https://api.mercadolibre.com/products/search?status=active&site_id=MLB&q=' + isbn
+  ];
+  for (const u of urls) {
+    const r = await fetch(u, { headers: h });
+    if (!r.ok) continue;
+    const d = await r.json();
+    const attr = (p, id) => { const a = (p.attributes || []).find((x) => x.id === id); return a ? (a.value_name || '') : ''; };
+    // só aceita o produto cujo ISBN (GTIN) bate com o pedido
+    const isbn13 = isbn.length === 13 ? isbn : '';
+    const p = (d.results || []).find((x) => {
+      const g = attr(x, 'GTIN').replace(/[^0-9Xx,]/g, '');
+      return g.split(',').some((v) => v && (v === isbn || (isbn13 && v === isbn13) || v.endsWith(isbn.slice(-9, -1))));
+    });
+    if (!p) continue;
+    const foto = (p.pictures || [])[0];
+    return json({
+      fonte: 'Mercado Livre', produto: p.id, titulo: p.name || '', autor: attr(p, 'AUTHOR'), editora: attr(p, 'PUBLISHER'),
+      isbn: (attr(p, 'GTIN').split(',')[0] || isbn).trim(), capa: foto ? (foto.url || '').replace(/^http:/, 'https:') : '',
+      formato: attr(p, 'BOOK_COVER') || attr(p, 'COVER_TYPE') || '', link: 'https://www.mercadolivre.com.br/p/' + p.id
+    });
+  }
+  return json({ erro: 'nao-achou' }, 404);
 }
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
