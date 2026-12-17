@@ -126,10 +126,17 @@ export class Estatisticas extends DurableObject {
 // Capas: guarda no Cloudflare uma cópia das imagens das fontes permitidas (carrega rápido e sem depender da fonte).
 const HOSTS_CAPA = /^(covers\.openlibrary\.org|archive\.org|[a-z0-9-]+\.us\.archive\.org|books\.google\.com|books\.googleusercontent\.com|http2\.mlstatic\.com|down-[a-z0-9-]+\.img\.susercontent\.com|raw\.githubusercontent\.com)$/;
 const UM_MES = 30 * 24 * 3600;
-async function servirCapa(request, ctx) {
+async function servirCapa(request, ctx, env) {
   const url = new URL(request.url);
   let alvo;
   try { alvo = new URL(url.searchParams.get('u') || ''); } catch (e) { return new Response('capa inválida', { status: 400 }); }
+  // capa guardada no próprio site (img/capas/): entrega o arquivo com CORS, para o gerador de arte do painel conseguir usar
+  if (/^(www\.)?colecionadordelivros\.com\.br$/.test(alvo.hostname) || alvo.hostname === url.hostname) {
+    if (!/^\/img\/[a-z0-9\/._-]+\.(jpe?g|png|webp)$/i.test(alvo.pathname)) return new Response('fonte não permitida', { status: 400 });
+    const a = await env.ASSETS.fetch(new Request(url.origin + alvo.pathname));
+    if (!a.ok) return new Response('capa indisponível', { status: 404 });
+    return new Response(a.body, { headers: { 'content-type': a.headers.get('content-type') || 'image/jpeg', 'cache-control': 'public, max-age=86400', 'access-control-allow-origin': '*' } });
+  }
   if (!/^https?:$/.test(alvo.protocol) || !HOSTS_CAPA.test(alvo.hostname)) return new Response('fonte não permitida', { status: 400 });
   alvo.protocol = 'https:';
   const cache = caches.default;
@@ -249,7 +256,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === '/admin' || url.pathname === '/admin.html' || url.pathname.startsWith('/admin/')) return painel(request, env);
-    if (url.pathname === '/capa') return servirCapa(request, ctx);
+    if (url.pathname === '/capa') return servirCapa(request, ctx, env);
     if (url.pathname === '/livro.html' || url.pathname === '/livro') return paginaLivro(request, env);
     if (url.pathname === '/api/ao-vivo') {
       if (request.method !== 'GET' && request.method !== 'POST') return new Response(null, { status: 405 });
