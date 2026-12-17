@@ -1,5 +1,28 @@
 [
   {
+    "id": "o-mxrq3rhhviv",
+    "titulo": "Verity",
+    "edicao": "",
+    "autor": "Colleen Hoover, Thaís Britto",
+    "editora": "Editora Record",
+    "genero": "Romance",
+    "isbn": "9788501117847",
+    "asin": "8501117846",
+    "idLoja": "",
+    "precoCapa": 64.9,
+    "precoAtual": 38.62,
+    "menorPreco": 38.62,
+    "loja": "Amazon",
+    "link": "",
+    "capaUrl": "https://covers.openlibrary.org/b/id/15261333-L.jpg",
+    "capaAproximada": false,
+    "atualizadoEm": "2026-12-17T15:37:39.558Z",
+    "destaque": false,
+    "preVenda": "",
+    "monitorar": false,
+    "capaVerificada": 5
+  },
+  {
     "id": "o-mxrn3orc0b8",
     "titulo": "A revolução dos bichos",
     "autor": "George Orwell, Karla Lima, Baby Abrão, Mauro Barros",
