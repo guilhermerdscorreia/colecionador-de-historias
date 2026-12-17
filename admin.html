@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612171203">
+  <link rel="stylesheet" href="css/style.css?v=202612171230">
 </head>
 <body>
   <div id="site-header"></div>
@@ -28,6 +28,7 @@
       <a class="chip" href="#sec-oferta">Cadastro individual</a>
       <a class="chip" href="#sec-lista">Ofertas cadastradas</a>
       <a class="chip" href="#sec-pedidos">Pedidos dos leitores</a>
+      <a class="chip" href="#sec-garimpo">⛏️ Lista de caça</a>
       <a class="chip" href="#sec-publicar">2. Publicar</a>
       <a class="chip" href="#sec-config">Configurações</a>
     </nav>
@@ -162,6 +163,17 @@
       </table></div>
     </section>
 
+    <section class="painel" id="sec-garimpo">
+      <h2>⛏️ Lista de caça: livros populares</h2>
+      <p class="dica">Os livros mais vendidos e mais lidos no Brasil (listas Nielsen-PublishNews de 2025–2026, clássicos de vestibular e best-sellers de sempre). Clique em <strong>Amazon</strong> ou <strong>Mercado Livre</strong> para ver o preço de hoje; se estiver bom, cadastre. Os que já estão no site ficam marcados.</p>
+      <div class="acoes garimpo-filtros">
+        <input id="gar-busca" type="search" placeholder="Filtrar a lista..." autocomplete="off">
+        <label><input type="checkbox" id="gar-ocultar" checked> esconder os que já estão no site</label>
+      </div>
+      <div id="msg-garimpo" class="msg" hidden></div>
+      <div id="lista-garimpo" class="lista-garimpo"></div>
+    </section>
+
     <section class="painel" id="sec-publicar">
       <h2>Publicar no site</h2>
       <p class="dica">O site público lê os arquivos <code>data/ofertas.json</code> e <code>data/config.json</code> do repositório no GitHub. O botão abaixo grava os dois arquivos direto lá, sem precisar instalar nada, e o site é atualizado em poucos minutos.</p>
@@ -235,8 +247,8 @@
     </div>
   </div>
 
-  <script src="js/common.js?v=202612171203"></script>
-  <script src="js/busca-livros.js?v=202612171203"></script>
-  <script src="js/admin.js?v=202612171203"></script>
+  <script src="js/common.js?v=202612171230"></script>
+  <script src="js/busca-livros.js?v=202612171230"></script>
+  <script src="js/admin.js?v=202612171230"></script>
 </body>
 </html>

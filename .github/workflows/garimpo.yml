@@ -1,10 +1,9 @@
 name: Garimpar Mercado Livre
 
-# Duas vezes por dia: procura no catálogo do Mercado Livre os livros de data/lista-garimpo.json
+# Só manual (aba Actions > Run workflow). O ML não libera preços de outros vendedores para apps de fora
+# (lista de vendedores dá 403 e a caixa de compra vem vazia), então a rotina automática foi desligada. Procura no catálogo do Mercado Livre os livros de data/lista-garimpo.json
 # e grava os que estão com desconto em data/garimpo.json (o painel mostra na aba "Garimpo").
 on:
-  schedule:
-    - cron: '41 10,22 * * *'
   workflow_dispatch:
 
 permissions:

@@ -857,3 +857,22 @@ select.chip.cs-mais option { background: #fff; color: var(--tinta); }
 .rodape-canais .rc-wa svg { color: #25D366; }
 .rodape-canais .rc-tg svg { color: #2AABEE; }
 .rodape-canais .rc-ig svg { color: #E1306C; }
+
+/* painel: garimpo do ML */
+.garimpo-filtros { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.garimpo-filtros select { font: inherit; padding: 4px 8px; }
+.lista-garimpo { display: grid; gap: 10px; margin-top: 12px; }
+.gar-item { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; background: #fff; border: 1px solid var(--linha); border-radius: 10px; padding: 10px 12px; }
+.gar-item img, .gar-sem { width: 56px; height: 80px; object-fit: contain; background: #F2EADA; border-radius: 4px; display: block; }
+.gar-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.gar-info small { color: var(--suave); }
+.gar-preco b { color: var(--verde); font-size: 1.05rem; }
+.gar-preco s { color: var(--suave); }
+.gar-preco em { font-style: normal; font-weight: 700; color: #fff; background: var(--vinho); padding: 1px 6px; border-radius: 4px; font-size: .82rem; }
+.gar-tag { font-size: .75rem; background: #E7F1EA; color: var(--verde); padding: 2px 7px; border-radius: 10px; white-space: nowrap; }
+.gar-obs { font-size: .75rem; }
+.gar-acoes { display: flex; gap: 8px; align-items: center; }
+@media (max-width: 640px) { .gar-item { grid-template-columns: 48px 1fr; } .gar-acoes { grid-column: 1 / -1; } }
+.gar-caca { grid-template-columns: 1fr auto; }
+#gar-busca { font: inherit; padding: 6px 10px; border: 1px solid var(--linha); border-radius: 6px; min-width: 220px; }
+@media (max-width: 640px) { .gar-caca { grid-template-columns: 1fr; } }

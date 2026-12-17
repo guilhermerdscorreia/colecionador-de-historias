@@ -792,7 +792,7 @@
   });
 
   /* ---------- abas: uma seção por vez, sem rolar a página inteira ---------- */
-  var ABAS = ['sec-lote', 'sec-oferta', 'sec-lista', 'sec-pedidos', 'sec-publicar', 'sec-config'];
+  var ABAS = ['sec-lote', 'sec-oferta', 'sec-lista', 'sec-pedidos', 'sec-garimpo', 'sec-publicar', 'sec-config'];
   function abrirAba(id) {
     if (ABAS.indexOf(id) === -1) id = 'sec-lista';
     ABAS.forEach(function (a) { var el = $(a); if (el) el.hidden = a !== id; });
@@ -1326,6 +1326,44 @@
     }).catch(function () { mostrar(msg, 'Não consegui buscar os pedidos agora (o site está no ar?).', 'erro'); });
   }
   $('btn-pedidos').addEventListener('click', carregarPedidos);
+
+  /* ---------- Lista de caça: livros populares (data/lista-garimpo.json) ---------- */
+  var listaCaca = null;
+  function chaveLivro(t) { return C.semAcento(String(t || '')).replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function ofertaDoLivro(l) {
+    var k = chaveLivro(l.titulo);
+    return ofertas.filter(function (o) {
+      var t = chaveLivro(o.titulo);
+      return t === k || t.indexOf(k + ' ') === 0 || (k.length > 8 && t.indexOf(k) !== -1);
+    })[0] || null;
+  }
+  function carregarLista() {
+    fetch('data/lista-garimpo.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { listaCaca = d && d.livros || []; desenharLista(); })
+      .catch(function () { mostrar($('msg-garimpo'), 'Não consegui abrir a lista.', 'erro'); });
+  }
+  function desenharLista() {
+    if (!listaCaca) return;
+    var q = chaveLivro($('gar-busca').value), ocultar = $('gar-ocultar').checked, noSite = 0;
+    var itens = listaCaca.map(function (l) { var o = ofertaDoLivro(l); if (o) noSite++; return { l: l, o: o }; })
+      .filter(function (x) { return !(ocultar && x.o) && (!q || chaveLivro(x.l.titulo + ' ' + x.l.autor).indexOf(q) !== -1); });
+    mostrar($('msg-garimpo'), listaCaca.length + ' livros na lista · ' + noSite + ' já no site · mostrando ' + itens.length);
+    $('lista-garimpo').innerHTML = itens.map(function (x) {
+      var busca = (x.l.titulo + ' ' + x.l.autor).replace(/[()*]/g, ' ');
+      var amz = 'https://www.amazon.com.br/s?k=' + encodeURIComponent(busca) + '&i=stripbooks';
+      var ml = 'https://lista.mercadolivre.com.br/livros-revistas-comics/' + encodeURIComponent(C.semAcento(busca).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+      return '<div class="gar-item gar-caca">' +
+        '<div class="gar-info"><strong>' + esc(x.l.titulo) + '</strong><small>' + esc(x.l.autor) + '</small>' +
+        (x.o ? '<span class="gar-preco"><span class="gar-tag">já no site</span> ' + C.brl(x.o.precoAtual) + ' · ' + esc(x.o.loja) + '</span>' : '') + '</div>' +
+        '<div class="gar-acoes"><a class="btn btn-claro" href="' + esc(amz) + '" target="_blank" rel="noopener">Amazon</a>' +
+        '<a class="btn btn-claro" href="' + esc(ml) + '" target="_blank" rel="noopener">Mercado Livre</a></div></div>';
+    }).join('') || '<p class="dica">Nada para mostrar.</p>';
+  }
+  $('gar-busca').addEventListener('input', desenharLista);
+  $('gar-ocultar').addEventListener('change', desenharLista);
+  document.querySelectorAll('.abas-admin a[href="#sec-garimpo"]').forEach(function (a) { a.addEventListener('click', function () { if (!listaCaca) carregarLista(); }); });
+  if (location.hash === '#sec-garimpo') setTimeout(carregarLista, 300);
+
   /* "Atendido": se o livro já está cadastrado, copia um post "Pedido atendido!" para os canais */
   function textoPedidoAtendido(pedido, o) {
     var cfg = C.getConfig();
