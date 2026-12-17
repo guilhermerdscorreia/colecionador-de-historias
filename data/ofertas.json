@@ -48,10 +48,11 @@
   {
     "id": "o-mxrquh6qdf6",
     "titulo": "Trono de vidro (Vol. 1)",
-    "edicao": "",
     "autor": "Sarah J. Maas, Bruno Galiza, Lia Raposo, Rodrigo Santos, Mariana Kohnert",
     "editora": "Editora Record",
     "genero": "Fantasia",
+    "serie": "",
+    "edicao": "",
     "isbn": "9788501401380",
     "asin": "8501401382",
     "idLoja": "",
@@ -60,13 +61,13 @@
     "menorPreco": 34.56,
     "loja": "Amazon",
     "link": "https://www.amazon.com.br/Trono-vidro-Vol-Sarah-Maas/dp/8501401382?_encoding=UTF8&dib_tag=se&dib=eyJ2IjoiMSJ9.YI3Z7p5e_ZCi1PMBhqVMsox_BlLwwd0hFzkmSzOZTrQAT5lC4kAVIanWVREJxUFx8XrFUeIefhw1kz1MLEnGmr8GaAG5yfbj6nsEX0foPW9aKNRU9uDQB778W0RGylpPyTyOwDHOvQTGg9_wwPErQmWMhfb1HepZN1j8zygbNL6_rpNZQD7cYRERqOieEg0u3lOCPUsJjI7O_hBV5KfGQ8V558Zntf6UeR4QxvAQK1g.EhuoXh-L538SJLhbIlLnCJ9d8CF96Tn3mF-AhARVBR0&qid=1797523090&sr=1-1",
-    "capaUrl": "https://covers.openlibrary.org/b/id/12586231-L.jpg",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_617745-MLA83358210034_042025-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-17T15:58:25.922Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxrqtqltk3y",
