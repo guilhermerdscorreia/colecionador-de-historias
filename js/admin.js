@@ -1147,6 +1147,7 @@
   /* preços atualizados pela automação depois do seu último carregamento não podem ser sobrescritos */
   /* correções de dados aplicadas uma vez ao rascunho (só mudam o que ainda estiver com o valor errado) */
   var CORRECOES = {
+    'To-mxq80lz384q': { de: { titulo: 'São Bernando' }, para: { titulo: 'São Bernardo' } },
     'o-mxrn3orcowb': { de: { capaUrl: 'https://covers.openlibrary.org/b/id/15156101-L.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/quincas-borba-principis.jpg', capaAproximada: false } },
     'o-mxrn3orc0b8': { de: { capaUrl: 'https://covers.openlibrary.org/b/id/15200524-L.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/revolucao-dos-bichos-principis.jpg', capaAproximada: false } },
     'o-mxq8mxcla4r': { de: { capaUrl: 'https://covers.openlibrary.org/b/id/15167064-L.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/mito-da-caverna-principis.jpg', capaAproximada: false } },
@@ -1197,7 +1198,7 @@
     var mudou = false;
     var r = lista.map(function (o) {
       var n = o;
-      [].concat(CORRECOES[o.id] || [], CORRECOES['G' + o.id] || []).forEach(function (c) {
+      [].concat(CORRECOES[o.id] || [], CORRECOES['G' + o.id] || [], CORRECOES['T' + o.id] || []).forEach(function (c) {
         if (Object.keys(c.de).every(function (k) { return n[k] === c.de[k]; })) n = Object.assign({}, n, c.para);
       });
       if (n.link && C.ehLinkDeImagem(n.link)) { n = Object.assign({}, n, { link: '' }); }
