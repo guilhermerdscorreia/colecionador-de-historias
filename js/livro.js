@@ -165,8 +165,10 @@
       '</svg>';
     var dias = h.length;
     box.innerHTML = '<h2 class="hp-tit">Histórico de preço</h2>' +
-      '<p class="hp-resumo">Menor preço: <strong>' + C.brl(min) + '</strong> em ' + dataCurta(h[iMin].dia) +
-      ' · Maior: <strong>' + C.brl(max) + '</strong> · ' + dias + ' dias registrados</p>' +
+      (min === max
+        ? '<p class="hp-resumo">Preço estável em <strong>' + C.brl(min) + '</strong> desde ' + dataCurta(h[0].dia) + ' · ' + dias + ' dias registrados</p>'
+        : '<p class="hp-resumo">Menor preço: <strong>' + C.brl(min) + '</strong> em ' + dataCurta(h[iMin].dia) +
+          ' · Maior: <strong>' + C.brl(max) + '</strong> · ' + dias + ' dias registrados</p>') +
       '<div class="hp-caixa">' + svg + '<div class="hp-dica" hidden></div></div>' +
       '<p class="hp-nota">Preço mais baixo visto em cada dia pelo Colecionador de Livros. O preço final é sempre o da loja.</p>';
     // passar o dedo ou o mouse mostra o preço de cada dia
