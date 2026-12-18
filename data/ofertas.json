@@ -2,10 +2,11 @@
   {
     "id": "o-mxt5uyvvgyr",
     "titulo": "O ladrão de raios",
-    "edicao": "",
     "autor": "Rick Riordan",
     "editora": "Intrínseca",
     "genero": "Infantojuvenil",
+    "serie": "",
+    "edicao": "",
     "isbn": "9786555606539",
     "asin": "6555606533",
     "idLoja": "",
@@ -14,13 +15,13 @@
     "menorPreco": 43.81,
     "loja": "Amazon",
     "link": "https://www.amazon.com.br/ladr%C3%A3o-raios-S%C3%A9rie-Jackson-olimpianos/dp/6555606533?dib=eyJ2IjoiMSJ9.miOvwJhyrqhi0Slo5_wrCIDvEgENGsnPm0sSgmW7jMYImmqwyBxeEOz7Ab0DoDsZhGtSlRYsxybWXFKz7RSDIGb5UwIzsaw6L9Wi0C_hbhPAmToDRObBSuH3Wa062w3n81Wa__ecbKqu33f4Ndvxq7YxovWKegATsinx7WVumG0lpBqntY-JJhhD6qrwrdJk7SwOVnJYKtD7s-1uxqIMXafpsM2cRwiE95mcZbpK_n4.HyhPsijsPnbQtQOMZuYZMh0u7VihDmskF-Gpv1XEcIA&dib_tag=se&keywords=Percy+Jackson+e+o+ladr%C3%A3o+de+raios+Rick+Riordan&qid=1797608758&s=books&sr=1-1",
-    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_751479-MLU74094520876_012024-F.jpg",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_688910-MLB71436310546_092023-F-livro-o-ladrao-de-raios.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-18T15:46:29.274Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaTentativaEm": "2026-12-18T15:46:32.851Z"
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxt5t7mqsi7",
@@ -60,13 +61,15 @@
     "menorPreco": 37.91,
     "loja": "Amazon",
     "link": "https://www.amazon.com.br/%C3%89-isto-homem-nova-edi%C3%A7%C3%A3o/dp/6555325445?dib=eyJ2IjoiMSJ9.GI2LSi2MCP3uWOHZSZ-mP2pLoiek4KnaU87gIjAkIA-uMeuXyspEGNYop0NtzFOuuPGZs3RS99TC9siM0LtM31gaoIpZHBLPqVwnJzIGWP8.rM_-W65jo7HRsKsxaEsmNOOB6EOlroBjnkzdwyS4nfA&dib_tag=se&keywords=%C3%A9+isto+um+homem%3F+primo+levi&qid=1797608633&s=books&sr=1-1",
-    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_649514-MLA112165617970_062026-F.jpg",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_649514-MLA112165617970_062026-O.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-18T15:44:06.617Z",
     "destaque": false,
     "preVenda": "",
     "monitorar": false,
-    "capaTentativaEm": "2026-12-18T15:44:10.731Z"
+    "capaNaoEncontrada": 105,
+    "capaTentativaEm": "2026-12-18T15:44:10.731Z",
+    "capaVerificada": 5
   },
   {
     "id": "o-mxt5rohf5xv",
@@ -1263,7 +1266,7 @@
   },
   {
     "id": "o-mxqd6xjorhu",
-    "titulo": "O Homem Mais Rico da Babilônia: Fantástico...",
+    "titulo": "O Homem Mais Rico da Babilônia",
     "autor": "George S. Clason",
     "editora": "Harpercollins",
     "genero": "Negócios e economia",
@@ -1837,7 +1840,7 @@
   {
     "id": "o-mxq80lz4hi9",
     "titulo": "O nabo gigante",
-    "autor": "Aleksei Tolstói, Junior Caramez, Yuri Martins",
+    "autor": "Aleksei Tolstói",
     "editora": "Ciranda Cultural Editora e Distribuidora Ltda.",
     "genero": "Infantojuvenil",
     "serie": "",
