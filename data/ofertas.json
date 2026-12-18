@@ -240,10 +240,11 @@
   {
     "id": "o-mxt5qz9qcvx",
     "titulo": "Mulherzinhas",
-    "edicao": "",
     "autor": "Louisa May Alcott",
     "editora": "Principis",
     "genero": "Clássicos",
+    "serie": "",
+    "edicao": "",
     "isbn": "9786550970000",
     "asin": "6550970008",
     "idLoja": "",
@@ -252,13 +253,13 @@
     "menorPreco": 16.48,
     "loja": "Amazon",
     "link": "https://www.amazon.com.br/Mulherzinhas-Louisa-May-Alcott/dp/6550970008?dib=eyJ2IjoiMSJ9.u4O_tcDEco7z2JyDA0ZP_dUaLESUgHdeL05GUtsoN8aj5IKzlO8T6bprsph0GLjkeiwcwMmpuoq7XvQ7BaLLv50R0SGDxEvTsoLvRKAFuxgWGjaq7b76VBThUSvLlH97nU-qC8aadDYDOsxiX5qGMz0cNkLcp2tNHbHMI_9N701i8dm1XWAzmijMmPyLd5yGYFYPF1h42SWdd2sYJfIai7_YGgKFSby_M2OFfCInG5Y.eSgoRaiuFXK3ynKgvQWJhAV2ubJLCLzpY1-KO8_XNdw&dib_tag=se&keywords=Mulherzinhas+Louisa+May+Alcott&qid=1797608597&s=books&sr=1-1",
-    "capaUrl": "https://books.google.com/books/content?id=rqXT0AEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_923966-MLA116383503956_092026-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-18T15:43:23.149Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxt2jbo3ede",
@@ -2285,13 +2286,14 @@
     "menorPreco": 14.24,
     "loja": "Amazon",
     "link": "",
-    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_604168-MLU78255572143_082024-F.jpg",
+    "capaUrl": "https://raw.githubusercontent.com/guilhermerdscorreia/colecionador-de-historias/main/img/capas/angustia-mxtmgbf0.jpg",
     "atualizadoEm": "2026-12-18T14:02:35.826Z",
     "destaque": false,
     "preVenda": "",
     "aviso": "",
     "monitorar": false,
-    "capaVerificada": 5
+    "capaVerificada": 5,
+    "capaAproximada": false
   },
   {
     "id": "o-mxq6d6fj5fn",
