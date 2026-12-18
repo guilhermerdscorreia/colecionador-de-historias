@@ -460,6 +460,12 @@
         if (!r.editora && ml.editora) r.editora = ml.editora;
         if (ml.capa) { r.capaUrl = ml.capa; r.capaAproximada = false; }
         r.linkMl = ml.link; r.produtoMl = ml.produto;
+        // edição: o nome do produto no ML costuma trazer "Capa Dura", "Edição de Luxo", "Almofadada"...
+        try {
+          var ed = C.separarEdicao(String(ml.titulo || '').replace(/\s[-–]\s/g, ' - '), '', ml.autor || '').edicao || '';
+          if (!ed && /dura/i.test(ml.formato || '')) ed = 'Capa dura';
+          if (ed) r.edicao = ed;
+        } catch (e) {}
         r.fonte = (d && d.fonte ? d.fonte + ' + ' : '') + 'capa do Mercado Livre';
         if (!r.genero) { try { r.genero = mapearGenero([], r.titulo, r.autor, r.editora); } catch (e) {} }
         return r;

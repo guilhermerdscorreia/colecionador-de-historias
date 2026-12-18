@@ -893,6 +893,7 @@
       .then(function (d) {
         if (!d) { mostrar($('msg-form'), 'ISBN não encontrado nas 3 bases (BrasilAPI, Open Library e Google Books). Preencha à mão.', 'erro'); return; }
         if (d.titulo) $('f-titulo').value = d.titulo;
+        if (d.edicao && !$('f-edicao').value.trim()) { $('f-edicao').value = d.edicao; marcarChipsEdicao(); }
         if (d.autor) $('f-autor').value = d.autor;
         if (d.editora) $('f-editora').value = d.editora;
         if (d.capaUrl) { $('f-capa').value = d.capaUrl; capaAuto = { url: d.capaUrl, aproximada: !!d.capaAproximada }; }
@@ -966,7 +967,7 @@
           feitos++;
           lote.push({
             isbn: isbn, achou: !!d, fonte: d ? (d.fonte || '') + (d.avisoMl ? ' · ML não usado: ' + d.avisoMl : '') : '',
-            titulo: d ? d.titulo : '', autor: d ? d.autor : '', editora: d ? d.editora : '',
+            titulo: d ? d.titulo : '', autor: d ? d.autor : '', editora: d ? d.editora : '', edicao: d ? (d.edicao || '') : '',
             capaUrl: d ? d.capaUrl : '', capaAproximada: !!(d && d.capaAproximada), genero: d ? d.genero : '',
             loja: 'Amazon', precoAtual: '', precoCapa: d ? (d.precoCapa || '') : '', link: ''
           });
@@ -1001,7 +1002,7 @@
       }
       var link = (r.link || '').trim();
       ofertas.unshift({
-        id: novoId(), titulo: C.separarEdicao(r.titulo.trim(), '', r.autor).titulo, edicao: C.separarEdicao(r.titulo.trim(), '', r.autor).edicao,
+        id: novoId(), titulo: C.separarEdicao(r.titulo.trim(), r.edicao || '', r.autor).titulo, edicao: C.separarEdicao(r.titulo.trim(), r.edicao || '', r.autor).edicao,
         autor: (r.autor || '').trim(), editora: r.editora || '',
         genero: r.genero, isbn: isbn,
         asin: C.extrairAsin(link) || (r.loja === 'Amazon' ? C.isbn13Para10(isbn) : ''),
@@ -1419,7 +1420,7 @@
       }
       var titulo = (d && d.titulo) || l.titulo, autor = C.limparAutor ? C.limparAutor((d && d.autor) || l.autor, d && d.editora) : ((d && d.autor) || l.autor);
       if (!autor) autor = l.autor;
-      var sep = C.separarEdicao(titulo, '', autor);
+      var sep = C.separarEdicao(titulo, (d && d.edicao) || '', autor);
       var editora = (d && d.editora) || '';
       var genero = (d && d.genero) || '';
       if (genero === 'HQs e mangás') { try { genero = C.mapearGenero(['comics'], sep.titulo, autor, editora); } catch (e) {} }
