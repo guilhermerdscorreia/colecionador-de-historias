@@ -154,8 +154,8 @@
     "menorPreco": 72.36,
     "loja": "Amazon",
     "link": "https://www.amazon.com.br/Jane-Eyre-Charlotte-Bront%C3%AB/dp/8582851391?dib=eyJ2IjoiMSJ9.1mAOlNA5VIEgvvy4UGgBaDCKC8_1s3RxJwe1B4sMJeqKSRaEkPUfmr8L8T_3nIgSkLMs1wBWKXSL6MQfS7xX3HQHfoGyv4-dqVGN4thx1MUL33Yq61MRKkBowoWAsF_vIZAB9jtxVSOrCBrgNJzGLHcC1tE_feIN74FMod8oSl2wZV4QLVTO9JV3yk3Oa-na1Od7-GIVynvmV4aM7s7ypGJgFl_-8mY1m8GozBIjNQo.De0m07jd7gK7blV1nvVii2TYUWabR-ZSuWvV7MMmdVE&dib_tag=se&keywords=Jane+Eyre+Charlotte+Bront%C3%AB&qid=1797603094&s=books&sr=1-2",
-    "capaUrl": "https://colecionadordelivros.com.br/img/capas/jane-eyre-penguin.jpg",
-    "capaAproximada": false,
+    "capaUrl": "https://covers.openlibrary.org/b/id/8235363-L.jpg",
+    "capaAproximada": true,
     "atualizadoEm": "2026-12-18T14:11:44.630Z",
     "destaque": false,
     "preVenda": "",
@@ -178,13 +178,14 @@
     "menorPreco": 27.3,
     "loja": "Amazon",
     "link": "https://www.amazon.com.br/Orgulho-Preconceito-Acompanha-marcador-p%C3%A1ginas/dp/6584956229?dib=eyJ2IjoiMSJ9.UeWToNrBQGPdjWa14vGxI_xqgpFUPrnKkr0NLWCEqoJn_kFc2b4mr6ZT7ePUpK-SsvVPfCh_8t8HFWPgHD2PNHL_XV_0VppGldEl5cOcl-C9O5uxBCRSy-wFfYlIH4W8JzpEDaksneIps_Mz2w34V4BRF3htL1KCapbCP1dxh7rP5SXS5LorPHAlWYBN31G1iIDrkvd-6tcPVhQlw90ARmx7Gd7Y-408kc1oegq8CVE.vF9fO_O5_jein44Y-RSpcYvQPXGFlFus65XRCAT8uQU&dib_tag=se&keywords=Orgulho+e+preconceito+Jane+Austen&qid=1797603048&s=books&sr=1-1",
-    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_725334-MLA116384306384_092026-F.webp",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_725334-MLA116384306384_092026-O.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-18T14:10:59.183Z",
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxt2fsik1qt",
