@@ -386,6 +386,16 @@
   }
 
   function buscarCapa(isbn, titulo, autor) {
+    // 1º o catálogo do Mercado Livre (foto da edição exata; só no painel online)
+    var limpo = String(isbn || '').replace(/[^0-9Xx]/g, '');
+    var ml = limpo.length >= 10 ? buscarMl(limpo) : Promise.resolve(null);
+    return ml.then(function (m) {
+      if (m && !m.falhou && m.capa) return { url: m.capa, aproximada: false, fonte: 'Mercado Livre' };
+      return buscarCapaBases(isbn, titulo, autor);
+    }, function () { return buscarCapaBases(isbn, titulo, autor); });
+  }
+
+  function buscarCapaBases(isbn, titulo, autor) {
     return capaOpenLibraryPorId(isbn).then(function (ol) {
       return provarCapa(ol);
     }).then(function (ol) {
@@ -457,6 +467,16 @@
           r.titulo = t;
         }
         if (!r.autor && ml.autor) r.autor = C.limparAutor(ml.autor.replace(/^([^,]+),\s*(.+)$/, '$2 $1'), ml.editora);
+        // as bases misturam tradutor e ilustrador com o autor ("Rick Riordan, Ricardo Gouveia"); o ML lista só o autor:
+        // fica só quem o ML confirma
+        if (r.autor && ml.autor && /,/.test(r.autor)) {
+          var alvoMl = semAcento(ml.autor);
+          var confirmados = r.autor.split(/\s*,\s*/).filter(function (n) {
+            var partes = semAcento(n).split(/\s+/).filter(function (x) { return x.length > 2; });
+            return partes.length && partes.some(function (x) { return alvoMl.indexOf(x) !== -1; });
+          });
+          if (confirmados.length) r.autor = confirmados.join(', ');
+        }
         if (!r.editora && ml.editora) r.editora = ml.editora;
         if (ml.capa) { r.capaUrl = ml.capa; r.capaAproximada = false; }
         r.linkMl = ml.link; r.produtoMl = ml.produto;

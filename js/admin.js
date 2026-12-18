@@ -1148,6 +1148,11 @@
   /* preços atualizados pela automação depois do seu último carregamento não podem ser sobrescritos */
   /* correções de dados aplicadas uma vez ao rascunho (só mudam o que ainda estiver com o valor errado) */
   var CORRECOES = {
+    "o-mxt5uyvvgyr": { de: { capaUrl: '' }, para: { capaUrl: 'https://http2.mlstatic.com/D_NQ_NP_751479-MLU74094520876_012024-F.jpg', capaAproximada: false } },
+    "o-mxt5rwt6tjy": { de: { capaUrl: '' }, para: { capaUrl: 'https://http2.mlstatic.com/D_NQ_NP_649514-MLA112165617970_062026-F.jpg', capaAproximada: false } },
+    'To-mxt5rwt6tjy': { de: { titulo: 'É isto um homem?: Nova edição' }, para: { titulo: 'É isto um homem?' } },
+    'Ao-mxt5rwt6tjy': { de: { autor: 'Primo Levi, Luigi Del Re.' }, para: { autor: 'Primo Levi' } },
+    'Ao-mxt5uyvvgyr': { de: { autor: 'Rick Riordan, Ricardo Gouveia' }, para: { autor: 'Rick Riordan' } },
     "To-mxqd6xjorhu": { de: { titulo: "O Homem Mais Rico da Babilônia: Fantástico..." }, para: { titulo: "O Homem Mais Rico da Babilônia" } },
     "Ao-mxq80lz4hi9": { de: { autor: "Aleksei Tolstói, Junior Caramez, Yuri Martins" }, para: { autor: "Aleksei Tolstói" } },
     'Go-mxt2jbo3ede': { de: { genero: 'HQs e mangás' }, para: { genero: 'Clássicos' } },
