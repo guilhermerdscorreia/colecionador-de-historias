@@ -361,20 +361,6 @@ async function mlLivro(request, env) {
   await caches.default.put(chave, new Response(JSON.stringify(r), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=2592000' } }));
   return json(r);
 }
-// teste temporário: mostra só os códigos de resposta do ML para um livro fixo (sem dados, guardado por 1 minuto)
-async function mlTeste(request, env, ctx) {
-  const chave = new Request('https://cache.colecionadordelivros.interno/ml-teste');
-  const g = await caches.default.match(chave);
-  if (g) return g;
-  const passos = [];
-  let r = {};
-  if (!env.ML_CLIENT_ID || !env.ML_CLIENT_SECRET) r = { erro: 'sem-chaves' };
-  else r = await produtoMl(env, '9786559801367', passos);
-  const resp = new Response(JSON.stringify({ ok: !r.erro, erro: r.erro || '', temCapa: !!r.capa, passos }), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=60' } });
-  ctx.waitUntil(caches.default.put(chave, resp.clone()));
-  return resp;
-}
-
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 
 export default {
@@ -383,7 +369,6 @@ export default {
     if (url.pathname === '/admin' || url.pathname === '/admin.html' || url.pathname.startsWith('/admin/')) return painel(request, env);
     if (url.pathname === '/capa') return servirCapa(request, ctx, env);
     if (url.pathname === '/livro.html' || url.pathname === '/livro') return paginaLivro(request, env);
-    if (url.pathname === '/api/ml-teste') return mlTeste(request, env, ctx);
     if (url.pathname === '/api/ao-vivo') {
       if (request.method !== 'GET' && request.method !== 'POST') return new Response(null, { status: 405 });
       const stub = env.PRESENCA.get(env.PRESENCA.idFromName('site'));

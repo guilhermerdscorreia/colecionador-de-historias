@@ -1174,6 +1174,7 @@
     'Co-mxnhmcmi3h2': { de: { capaUrl: 'https://covers.openlibrary.org/b/id/15249744-L.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/a-hora-da-estrela-rocco.jpg', capaAproximada: false } },
     'Co-mxq6d6fjqb8': { de: { capaUrl: 'https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/71KUlUAcdLL._SL1500_.jpg' }, para: { capaUrl: 'https://http2.mlstatic.com/D_NQ_NP_604168-MLU78255572143_082024-F.jpg', capaAproximada: false } },
     'Co-mxq6t2v67jc': { de: { capaUrl: 'https://books.google.com/books/content?id=iXXEzwEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/o-alienista-camelot.jpg', capaAproximada: false } },
+    'Co-mxnckls75wr': { de: { capaUrl: 'https://covers.openlibrary.org/b/id/15231561-L.jpg' }, para: { capaUrl: 'https://http2.mlstatic.com/D_NQ_NP_2X_894998-MLA113307863247_062026-F.webp', capaAproximada: false } },
     'Co-mxtkspukf3d': [{ de: { capaUrl: 'https://raw.githubusercontent.com/guilhermerdscorreia/colecionador-de-historias/main/img/capas/mistborn-mxtlpvqy.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/mistborn-trama.jpg', capaAproximada: false } }, { de: { capaUrl: 'https://http2.mlstatic.com/D_NQ_NP_614553-MLA84799203293_052025-O.webp' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/mistborn-trama.jpg', capaAproximada: false } }, { de: { capaUrl: 'https://raw.githubusercontent.com/guilhermerdscorreia/colecionador-de-historias/main/img/capas/mistborn-mxtlme7o.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/mistborn-trama.jpg', capaAproximada: false } }],
     "Ao-mxt2h4l253t": { de: { autor: "Charlotte Brontë, Fernanda Abreu" }, para: { autor: "Charlotte Brontë" } },
     "Ao-mxt2ewh05kg": { de: { autor: "Colleen Hoover, Priscila Catão" }, para: { autor: "Colleen Hoover" } },
@@ -1328,6 +1329,72 @@
     return remoto.filter(function (o) { return o && o.id && !ids[o.id] && !apagados[o.id]; });
   }
 
+  /* ---------- sincronização entre painéis (PC × online × celular) ----------
+     "base" = a versão publicada que este painel conhece. Ao juntar com o que está no site, vale campo a campo:
+     o que foi mudado AQUI desde a base ganha; o resto vem do publicado. Assim um painel aberto há horas
+     não desfaz a capa (ou o preço) que você trocou em outro painel. */
+  var KEY_BASE = 'cdh_base_publicada_v1';
+  function lerBase() { try { var b = JSON.parse(localStorage.getItem(KEY_BASE) || 'null'); return Array.isArray(b) ? b : null; } catch (e) { return null; } }
+  function guardarBase(lista) { try { localStorage.setItem(KEY_BASE, JSON.stringify(lista)); } catch (e) {} }
+  function mesmoValor(a, b) { return JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b); }
+  function mesclar3(base, local, remoto) {
+    if (!base) return mesclarAuto(local, remoto);
+    var B = {}, R = {}, L = {}, apagados = lerApagados();
+    base.forEach(function (o) { if (o && o.id) B[o.id] = o; });
+    remoto.forEach(function (o) { if (o && o.id) R[o.id] = o; });
+    local.forEach(function (o) { L[o.id] = o; });
+    var novosDeFora = remoto.filter(function (r) { return r && r.id && !L[r.id] && !B[r.id] && !apagados[r.id]; });
+    var daqui = [];
+    local.forEach(function (l) {
+      var b = B[l.id], r = R[l.id];
+      if (!r) {
+        if (b && mesmoValor(l, b)) return;      // outro painel apagou e aqui ninguém mexeu: sai também
+        daqui.push(l); return;                  // novo daqui (ou editado aqui): fica
+      }
+      if (!b) { daqui.push(l); return; }
+      var n = {}, chaves = {};
+      [l, r, b].forEach(function (o) { Object.keys(o).forEach(function (k) { chaves[k] = 1; }); });
+      Object.keys(chaves).forEach(function (k) {
+        var v = mesmoValor(l[k], b[k]) ? r[k] : l[k];
+        if (v !== undefined) n[k] = v;
+      });
+      daqui.push(n);
+    });
+    return novosDeFora.concat(daqui);
+  }
+  var ultimaSinc = 0;
+  /* traz para este painel o que foi publicado por outro (lê direto do GitHub quando há token: é o mais novo) */
+  function sincronizar() {
+    if (C.getOrigem() === 'exemplo' || publicando) return Promise.resolve(false);
+    var gh = lerGh();
+    var ler = gh.token && !validarGh(gh, true)
+      ? ghLer(gh, 'data/ofertas.json').then(function (rem) { return rem ? JSON.parse(rem.texto) : null; })
+      : fetch('data/ofertas.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; });
+    return ler.then(function (pub) {
+      if (!Array.isArray(pub) || publicando) return false;
+      ultimaSinc = Date.now();
+      var base = lerBase(), antes = JSON.stringify(ofertas), novo;
+      if (base) novo = mesclar3(base, ofertas, pub);
+      else if (!temPendente()) {
+        // primeira vez com a sincronização: sem nada pendente aqui, o publicado é a versão certa
+        novo = pub.slice();
+      } else novo = mesclarAuto(ofertas, pub);
+      guardarBase(pub);
+      if (JSON.stringify(novo) === antes) return false;
+      var qtdNovos = novo.length - ofertas.length;
+      ofertas = novo;
+      var corr = aplicarCorrecoes(ofertas); if (corr.mudou) ofertas = corr.lista;
+      if (mesmoValor(ofertas, pub)) marcarPendente(false);
+      salvarSemMarcar(); if (listaCaca) desenharLista();
+      mostrar($('msg-lista'), 'Painel atualizado com o que está publicado' + (qtdNovos > 0 ? ' (' + qtdNovos + ' livro(s) novos de outro painel)' : '') + '.');
+      return true;
+    }).catch(function () { return false; });
+  }
+  // aba que ficou aberta: ao voltar para ela, pega o que mudou em outro painel
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && Date.now() - ultimaSinc > 60000) sincronizar();
+  });
+
   function mesclarAuto(local, remoto) {
     var mapa = {};
     remoto.forEach(function (o) { mapa[o.id] = o; });
@@ -1383,7 +1450,7 @@
     var final, mudou = 0;
     return ghLer(gh, 'data/ofertas.json').then(function (rem) {
       var lista = ofertas;
-      if (rem) { try { lista = mesclarAuto(ofertas, JSON.parse(rem.texto)); } catch (er) { /* arquivo remoto inválido: usa o local */ } }
+      if (rem) { try { lista = mesclar3(lerBase(), ofertas, JSON.parse(rem.texto)); } catch (er) { /* arquivo remoto inválido: usa o local */ } }
       final = lista;
       var texto = JSON.stringify(lista, null, 2) + '\n';
       if (rem && rem.texto === texto) return null;
@@ -1404,6 +1471,8 @@
       return ghEscrever(gh, 'data/config.json', texto, rem ? rem.sha : null, 'Atualiza configurações pelo painel');
     }).then(function () {
       ofertas = final;
+      guardarBase(final);
+      ultimaSinc = Date.now();
       salvarSemMarcar();
       marcarPendente(false);
       C.saveConfig({ githubRepo: gh.repo, githubBranch: gh.branch });
@@ -1881,18 +1950,12 @@
     renderStatus();
     renderLista();
     renderLote();
-    procurarCapas(true);
-    setTimeout(function () { if ((C.getConfig().dominio || '')) carregarPedidos(); verificarCapas(); }, 1500);
-    // traz para este rascunho os livros publicados por outro painel (ex.: cadastrados no painel do PC)
-    fetch('data/ofertas.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (pub) {
-      if (!Array.isArray(pub) || C.getOrigem() === 'exemplo') return;
-      var novos = faltandoDoPublicado(ofertas, pub);
-      if (!novos.length) return;
-      ofertas = novos.concat(ofertas);
-      persistir(); renderLista(); if (listaCaca) desenharLista();
-      mostrar($('msg-lista'), novos.length + ' livro(s) publicados por outro painel foram trazidos para este rascunho.');
-    }).catch(function () {});
+    // primeiro pega o que está publicado (outro painel pode ter mudado algo); depois as rotinas de capas
+    sincronizar().then(function () {
+      procurarCapas(true);
+      setTimeout(function () { if ((C.getConfig().dominio || '')) carregarPedidos(); verificarCapas(); }, 1500);
+    });
   });
 
-  window.CDHAdmin = { mesclarAuto: mesclarAuto, mapearGenero: mapearGenero, b64ParaTexto: b64ParaTexto, textoParaB64: textoParaB64 };
+  window.CDHAdmin = { mesclarAuto: mesclarAuto, mesclar3: mesclar3, mapearGenero: mapearGenero, b64ParaTexto: b64ParaTexto, textoParaB64: textoParaB64 };
 })();
