@@ -16,6 +16,7 @@
   var elTitulo = document.getElementById('titulo-ofertas');
   var elQ = document.getElementById('q');
 
+  var est = null;   // estatísticas do servidor (chegam depois das ofertas)
   function cardHTML(o) {
     var p = C.pct(o);
     var href = 'livro.html?id=' + encodeURIComponent(o.id);
@@ -24,6 +25,7 @@
       C.capaHTML(o) +
       (p > 0 ? '<span class="fita">-' + p + '%</span>' : '') +
       (o.preVenda ? '<span class="tag-pre">Pré-venda</span>' : '') +
+      (C.menorEm30(o, est) ? '<span class="tag-menor">🔥 Menor preço em 30 dias</span>' : '') +
       '</a>' +
       '<div class="card-corpo">' +
       (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
@@ -310,9 +312,46 @@
       '<h2 class="spot-titulo"><a href="' + esc(href) + '">' + esc(o.titulo) + '</a></h2>' +
       '<p class="spot-autor">' + esc(o.autor) + '</p>' +
       '<div class="spot-preco"><strong>' + C.brl(o.precoAtual) + '</strong>' + precoAntigo + '</div>' +
+      (C.menorEm30(o, est) ? '<span class="tag-menor tag-menor-spot">🔥 Menor preço dos últimos 30 dias</span>' : '') +
       (o.aviso ? '<p class="aviso-oferta aviso-escuro">⚠ ' + esc(o.aviso) + '</p>' : '') +
       '<div class="spot-acoes"><a class="spot-cta" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' + (o.preVenda ? 'Garantir na ' : 'Ver na ') + esc(o.loja) + ' ↗</a>' +
       C.botaoColecaoHTML(o, true) + '</div></div>';
+  }
+
+  /* faixa que corre com os maiores descontos do momento */
+  function renderFaixa() {
+    var el = document.getElementById('faixa-ofertas');
+    if (!el) return;
+    var l = todas.filter(function (o) { return C.pct(o) >= 30 && !o.preVenda; })
+      .sort(function (a, b) { return C.pct(b) - C.pct(a); }).slice(0, 14);
+    el.hidden = l.length < 4;
+    if (el.hidden) return;
+    var itens = l.map(function (o) {
+      return '<a href="livro.html?id=' + encodeURIComponent(o.id) + '"><span class="fx-tit">' + esc(o.titulo) + '</span>' +
+        '<span class="fx-pct">-' + C.pct(o) + '%</span></a><span class="fx-sep" aria-hidden="true">★</span>';
+    }).join('');
+    // duas cópias seguidas: a animação anda metade e recomeça sem emenda
+    el.innerHTML = '<div class="fx-trilho"><div class="fx-grupo">' + itens + '</div><div class="fx-grupo" aria-hidden="true">' + itens + '</div></div>';
+    var dur = Math.max(30, l.length * 5);
+    el.querySelector('.fx-trilho').style.animationDuration = dur + 's';
+  }
+
+  /* "Em alta agora": os livros mais clicados hoje e ontem (contagem real do site) */
+  function renderEmAlta() {
+    var sec = document.getElementById('em-alta');
+    if (!sec) return;
+    var c = est && est.cliques2 || {};
+    var l = todas.filter(function (o) { return c[o.id] > 0; })
+      .sort(function (a, b) { return c[b.id] - c[a.id] || C.pct(b) - C.pct(a); }).slice(0, 10);
+    sec.hidden = l.length < 3;
+    if (sec.hidden) return;
+    document.getElementById('lista-em-alta').innerHTML = l.map(function (o, i) {
+      var href = 'livro.html?id=' + encodeURIComponent(o.id), p = C.pct(o);
+      return '<li><a href="' + esc(href) + '"><span class="ea-n">' + (i + 1) + '</span>' +
+        '<span class="ea-capa">' + C.capaHTML(o) + '</span>' +
+        '<span class="ea-info"><strong>' + esc(o.titulo) + '</strong><small>' + esc(o.autor) + '</small>' +
+        '<span class="ea-preco">' + C.brl(o.precoAtual) + (p > 0 ? ' <em>-' + p + '%</em>' : '') + '</span></span></a></li>';
+    }).join('');
   }
 
   var idSpot = null;
@@ -362,6 +401,7 @@
     var vazio = document.getElementById('aviso-vazio');
     if (vazio) vazio.hidden = todas.length > 0 || !C.IS_LOCAL;
     renderSpotlight();
+    renderFaixa();
     renderRecentes();
     renderDestaques();
     renderChips();
@@ -370,6 +410,13 @@
     renderCanais();
     C.marcarBotoes();
     C.avisarPedidosAtendidos();
+    // estatísticas chegam depois: aí entram "Em alta agora" e os selos de menor preço em 30 dias
+    C.estatisticas().then(function (d) {
+      if (!d) return;
+      est = d;
+      renderEmAlta();
+      if (todas.some(function (o) { return C.menorEm30(o, d); })) { renderSpotlight(); renderRecentes(); renderGrade(); C.marcarBotoes(); }
+    });
     if (/^#(lancamentos|canais|pedir|ofertas)$/.test(location.hash)) {   // seções que só aparecem depois de carregar
       var alvo = document.querySelector(location.hash); if (alvo) setTimeout(function () { alvo.scrollIntoView(); }, 60);
     }

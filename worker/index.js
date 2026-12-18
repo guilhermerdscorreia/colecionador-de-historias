@@ -110,7 +110,8 @@ export class Estatisticas extends DurableObject {
     }
     // GET: resumo para o painel (cliques em 7 e 30 dias; menor preço em 30 dias e dias de histórico)
     const dias = (n) => new Date(Date.now() - 3 * 3600000 - n * 86400000).toISOString().slice(0, 10);
-    const out = { cliques7: {}, cliques30: {}, precos: {} };
+    const out = { cliques2: {}, cliques7: {}, cliques30: {}, precos: {} };
+    for (const r of this.sql.exec('SELECT id, SUM(n) AS t FROM cliques WHERE dia >= ? GROUP BY id', dias(1)).toArray()) out.cliques2[r.id] = r.t;
     for (const r of this.sql.exec('SELECT id, SUM(n) AS t FROM cliques WHERE dia >= ? GROUP BY id', dias(6)).toArray()) out.cliques7[r.id] = r.t;
     for (const r of this.sql.exec('SELECT id, SUM(n) AS t FROM cliques WHERE dia >= ? GROUP BY id', dias(29)).toArray()) out.cliques30[r.id] = r.t;
     for (const r of this.sql.exec('SELECT id, MIN(preco) AS min30, COUNT(*) AS dias, MIN(dia) AS desde FROM precos WHERE dia >= ? GROUP BY id', dias(29)).toArray()) {

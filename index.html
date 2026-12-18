@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612181131">
+  <link rel="stylesheet" href="css/style.css?v=202612181137">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
     {"@type":"Question","name":"O Colecionador de Livros é gratuito?","acceptedAnswer":{"@type":"Answer","text":"Sim. Você não paga nada para usar o site nem para entrar nos canais. Quando você compra por um dos nossos links, a loja nos paga uma pequena comissão, sem custo extra para você."}},
@@ -61,6 +61,8 @@
     </div>
   </section>
 
+  <div class="faixa-ofertas" id="faixa-ofertas" hidden aria-label="Maiores descontos do momento"></div>
+
   <main class="wrap">
     <div class="aviso-demo" id="aviso-vazio" hidden>
       <strong>Nenhuma oferta cadastrada ainda.</strong> Abra o <a href="admin.html">painel</a> para cadastrar seus primeiros livros. Esta mensagem só aparece no seu computador.
@@ -93,6 +95,17 @@
       <div class="carrossel" id="carrossel-recentes" tabindex="0"></div>
     </section>
 
+    <section class="secao" id="em-alta" hidden>
+      <div class="secao-topo">
+        <div>
+          <div><span class="rotulo-secao">Popularidade</span></div>
+          <h2 class="secao-tit">Em alta agora</h2>
+          <p class="secao-sub">Os livros mais clicados no site hoje e ontem.</p>
+        </div>
+      </div>
+      <ol class="lista-em-alta" id="lista-em-alta"></ol>
+    </section>
+
     <section class="secao" id="destaques" hidden>
       <div class="secao-topo"><h2 class="secao-tit">Ofertas do dia</h2></div>
       <div class="grade" id="grade-destaques"></div>
@@ -103,6 +116,7 @@
         <div>
           <h2 class="secao-tit" id="titulo-ofertas">Todas as ofertas</h2>
           <p class="secao-sub" id="contagem"></p>
+          <p class="nota-ofertas">Oferta sem conferência há mais de 7 dias sai da lista. O preço final é sempre o da loja.</p>
         </div>
         <a class="nao-achou nao-achou-topo" href="#pedir" data-focar-pedido><span class="na-ico" aria-hidden="true">📚</span><span>Não achou? <strong>Peça um livro</strong></span></a>
       </div>
@@ -171,7 +185,7 @@
     <section class="canais" id="canais">
       <div>
         <h2>Receba as ofertas na hora</h2>
-        <p>Entre no nosso canal e seja avisado das melhores promoções de livros antes de acabarem. Grátis, e você sai quando quiser.</p>
+        <p>Entre no nosso canal e seja avisado das melhores promoções de livros antes de acabarem. <strong>Grátis</strong>, ninguém vê o seu número e você sai quando quiser.</p>
       </div>
       <div class="canais-btns" id="canais-btns"></div>
     </section>
@@ -189,7 +203,7 @@
 
   <div id="site-footer"></div>
 
-  <script src="js/common.js?v=202612181131"></script>
-  <script src="js/app.js?v=202612181131"></script>
+  <script src="js/common.js?v=202612181137"></script>
+  <script src="js/app.js?v=202612181137"></script>
 </body>
 </html>

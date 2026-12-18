@@ -218,6 +218,21 @@
     return r;
   }
 
+
+  /* estatísticas do site (cliques e menor preço em 30 dias), guardadas pelo servidor; carregadas uma vez por página */
+  var promessaEst = null;
+  function estatisticas() {
+    if (promessaEst) return promessaEst;
+    promessaEst = (IS_LOCAL || location.protocol === 'file:') ? Promise.resolve(null)
+      : fetch('/api/estatisticas', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return promessaEst;
+  }
+  /* "menor preço em 30 dias": só quando há histórico suficiente (pelo menos 14 dias de registro) */
+  function menorEm30(o, est) {
+    var h = est && est.precos && est.precos[o.id];
+    return !!(h && h.dias >= 14 && o.precoAtual > 0 && o.precoAtual <= h.min30 + 0.001);
+  }
+
   function ready(opcoes) {
     if (promessaReady && !(opcoes && opcoes.forcar)) return promessaReady;
     var ehAdmin = !!(opcoes && opcoes.admin);
@@ -1131,6 +1146,8 @@
     amostras: amostras,
     configPadrao: configPadrao,
     ready: ready,
+    estatisticas: estatisticas,
+    menorEm30: menorEm30,
     getOrigem: getOrigem,
     getOfertas: getOfertas,
     getOfertasPublicas: getOfertasPublicas,

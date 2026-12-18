@@ -58,6 +58,11 @@
     var forte = generoForte(titulo, autor, editora);
     if (forte && forte.genero !== 'Clássicos') return forte.genero;
     var porCategoria = generoPorCategorias(categorias, titulo);
+    // as bases às vezes marcam como quadrinho um livro comum (O Grande Gatsby, O Estrangeiro): só aceita HQ
+    // quando o título ou a editora confirmam
+    if (porCategoria === 'HQs e mangás' && !/graphic|\bhq\b|manga|quadrinh|comic|volume \d/.test(semAcento(titulo || '')) && !EDITORAS_HQ.test(semAcento(editora || ''))) {
+      porCategoria = forte ? forte.genero : 'Literatura e ficção';
+    }
     // "Clássicos" é genérico: se a base de livros apontar um gênero específico (terror, infantil, filosofia...), ele vence
     if (forte) return GENEROS_ESPECIFICOS.indexOf(porCategoria) !== -1 ? porCategoria : forte.genero;
     return porCategoria;

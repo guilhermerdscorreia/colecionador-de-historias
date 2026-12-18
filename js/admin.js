@@ -1147,6 +1147,8 @@
   /* preços atualizados pela automação depois do seu último carregamento não podem ser sobrescritos */
   /* correções de dados aplicadas uma vez ao rascunho (só mudam o que ainda estiver com o valor errado) */
   var CORRECOES = {
+    'Go-mxt2jbo3ede': { de: { genero: 'HQs e mangás' }, para: { genero: 'Clássicos' } },
+    'Go-mxt2htfymx6': { de: { genero: 'HQs e mangás' }, para: { genero: 'Clássicos' } },
     'o-mxt2h4l253t': { de: { capaUrl: 'https://covers.openlibrary.org/b/id/8235363-L.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/jane-eyre-penguin.jpg', capaAproximada: false } },
     'To-mxq80lz384q': { de: { titulo: 'São Bernando' }, para: { titulo: 'São Bernardo' } },
     'o-mxrn3orcowb': { de: { capaUrl: 'https://covers.openlibrary.org/b/id/15156101-L.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/quincas-borba-principis.jpg', capaAproximada: false } },
@@ -1418,6 +1420,7 @@
       var sep = C.separarEdicao(titulo, '', autor);
       var editora = (d && d.editora) || '';
       var genero = (d && d.genero) || '';
+      if (genero === 'HQs e mangás') { try { genero = C.mapearGenero(['comics'], sep.titulo, autor, editora); } catch (e) {} }
       try { var f = C.generoForte(sep.titulo, autor, editora); if (f && (f.genero !== 'Clássicos' || !genero)) genero = f.genero; } catch (e) {}
       if (!genero) { try { genero = C.mapearGenero([], sep.titulo, autor, editora); } catch (e) {} }
       if (!genero) genero = 'Literatura e ficção';
