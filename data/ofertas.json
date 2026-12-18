@@ -71,10 +71,11 @@
   {
     "id": "o-mxtks2kdyy9",
     "titulo": "Jogos vorazes",
-    "edicao": "Capa dura · Edição ilustrada",
     "autor": "Suzanne Collins",
     "editora": "Rocco",
     "genero": "Literatura e ficção",
+    "serie": "",
+    "edicao": "Capa dura · Edição ilustrada",
     "isbn": "9786555324792",
     "asin": "6555324791",
     "idLoja": "",
@@ -83,13 +84,13 @@
     "menorPreco": 153.34,
     "loja": "Amazon",
     "link": "https://www.amazon.com.br/Jogos-vorazes-ilustrado-Suzanne-Collins/dp/6555324791?_encoding=UTF8&dib_tag=se&dib=eyJ2IjoiMSJ9.BH38FpbKX_6NMxQsI9bBjW8ykmSacJ7GpTnzbibbck4EjhOgXlgaLTaiHKTUybLh7xQX6ALoYsYQHJMr3BFrckOYuOxC20L2bL-F8VD542qPl8LuSU5GaeAuBgWjisAPNbAGiiSb9GIq_3HqEZ4FegjA2TYbCdegSR5ADmR4WyWA7reu2IdGYiM1QHeNCxSx3QDyZMT0vqbPxYYHTzt9d4-yIG9A5Phnw2yzAG_d6dk.tmYPSG8VvbURBkVuifouSmL-rhDfg4ParojHZlNX0do&qid=1797633839&sr=1-3",
-    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_881899-MLA112165584128_062026-O.webp",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_803465-MLA113307863627_062026-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-18T22:44:08.317Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxtkqt01a40",
