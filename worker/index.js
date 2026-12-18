@@ -126,6 +126,9 @@ export class Estatisticas extends DurableObject {
 
 // Capas: guarda no Cloudflare uma cópia das imagens das fontes permitidas (carrega rápido e sem depender da fonte).
 const HOSTS_CAPA = /^(covers\.openlibrary\.org|archive\.org|[a-z0-9-]+\.us\.archive\.org|books\.google\.com|books\.googleusercontent\.com|http2\.mlstatic\.com|down-[a-z0-9-]+\.img\.susercontent\.com|raw\.githubusercontent\.com)$/;
+// só imagens comuns: SVG pode levar código e rodaria com o endereço do site
+const TIPOS_CAPA = /^image\/(jpeg|jpg|png|webp|gif|avif)\b/i;
+const SEGURANCA_CAPA = { 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" };
 const UM_MES = 30 * 24 * 3600;
 async function servirCapa(request, ctx, env) {
   const url = new URL(request.url);
@@ -136,9 +139,11 @@ async function servirCapa(request, ctx, env) {
     if (!/^\/img\/[a-z0-9\/._-]+\.(jpe?g|png|webp)$/i.test(alvo.pathname)) return new Response('fonte não permitida', { status: 400 });
     const a = await env.ASSETS.fetch(new Request(url.origin + alvo.pathname));
     if (!a.ok) return new Response('capa indisponível', { status: 404 });
-    return new Response(a.body, { headers: { 'content-type': a.headers.get('content-type') || 'image/jpeg', 'cache-control': 'public, max-age=86400', 'access-control-allow-origin': '*' } });
+    return new Response(a.body, { headers: { ...SEGURANCA_CAPA, 'content-type': a.headers.get('content-type') || 'image/jpeg', 'cache-control': 'public, max-age=86400', 'access-control-allow-origin': '*' } });
   }
   if (!/^https?:$/.test(alvo.protocol) || !HOSTS_CAPA.test(alvo.hostname)) return new Response('fonte não permitida', { status: 400 });
+  // do GitHub, só as capas do próprio repositório do site
+  if (alvo.hostname === 'raw.githubusercontent.com' && !/^\/guilhermerdscorreia\/colecionador-de-historias\//.test(alvo.pathname)) return new Response('fonte não permitida', { status: 400 });
   alvo.protocol = 'https:';
   const cache = caches.default;
   const chave = new Request(url.toString(), { method: 'GET' });
@@ -146,8 +151,9 @@ async function servirCapa(request, ctx, env) {
   if (guardada) return guardada;
   const r = await fetch(alvo.toString(), { redirect: 'follow', cf: { cacheTtl: UM_MES, cacheEverything: true } });
   const tipo = r.headers.get('content-type') || '';
-  if (!r.ok || !/^image\//.test(tipo)) return new Response('capa indisponível', { status: 404, headers: { 'cache-control': 'public, max-age=3600' } });
+  if (!r.ok || !TIPOS_CAPA.test(tipo)) return new Response('capa indisponível', { status: 404, headers: { 'cache-control': 'public, max-age=3600' } });
   const resp = new Response(r.body, { headers: {
+    ...SEGURANCA_CAPA,
     'content-type': tipo,
     'cache-control': 'public, max-age=' + UM_MES + ', immutable',
     'access-control-allow-origin': '*'
