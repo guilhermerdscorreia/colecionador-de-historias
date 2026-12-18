@@ -1,5 +1,28 @@
 [
   {
+    "id": "o-mxtfec5weni",
+    "titulo": "A guerra dos tronos",
+    "edicao": "",
+    "autor": "George R. R. Martin",
+    "editora": "Suma",
+    "genero": "Fantasia",
+    "isbn": "9788556510785",
+    "asin": "8556510787",
+    "idLoja": "",
+    "precoCapa": 119.9,
+    "precoAtual": 73.7,
+    "menorPreco": 73.7,
+    "loja": "Amazon",
+    "link": "https://www.amazon.com.br/Guerra-dos-Tronos-Cr%C3%B4nicas-Gelo/dp/8556510787?dib=eyJ2IjoiMSJ9.uqs1nHIpTjTu0TddyXAkOZ_4UoMcYPPnez7-g7m3Seg2OYUXPb1CpFseIibt1WPLbYDjMblcqYdcJfKOV4WIXsAWbiPrEDpY2fPTKuIV5DUopxnZyf421asiALgaD9bN1xcXSrqqJXMWpzWIL4t23z0XmMOCWdkU3bjhVh9j2R7Vog5egKtqd7r0N80sGmjECLWLgf7QbhDOg5DCVXTTKllcT681tHEKUeTOBCiEISM.5MRizmNuDCrvODwXFs8eihEN_EmxW2_3OnQjUvPDaTg&dib_tag=se&keywords=A+guerra+dos+tronos+George+R.R.+Martin&qid=1797624796&s=books&sr=1-1",
+    "capaUrl": "https://covers.openlibrary.org/b/id/15139462-L.jpg",
+    "capaAproximada": false,
+    "atualizadoEm": "2026-12-18T20:13:29.492Z",
+    "destaque": false,
+    "preVenda": "",
+    "monitorar": false,
+    "capaVerificada": 5
+  },
+  {
     "id": "o-mxt5uyvvgyr",
     "titulo": "O ladrão de raios",
     "autor": "Rick Riordan",
@@ -21,7 +44,8 @@
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxt5t7mqsi7",
