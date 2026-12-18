@@ -179,6 +179,7 @@
       mostrar($('msg-lista'), 'Preço de "' + o.titulo + '" marcado como conferido agora.');
     } else if (confirm('Excluir "' + o.titulo + '"?')) {
       ofertas = ofertas.filter(function (x) { return x.id !== id; });
+      marcarApagados([id]);
       persistir();
       mostrar($('msg-lista'), 'Oferta excluída.');
     }
@@ -1060,6 +1061,7 @@
 
   $('btn-limpar').addEventListener('click', function () {
     if (!confirm('Apagar TODAS as ofertas do rascunho? (O site publicado só muda quando você publicar.)')) return;
+    marcarApagados(ofertas.map(function (o) { return o.id; }));
     ofertas = [];
     persistir();
     mostrar($('msg-lista'), 'Rascunho esvaziado.');
@@ -1226,10 +1228,27 @@
     return { lista: r, mudou: mudou };
   }
 
+  /* livros excluídos neste painel: não voltam quando juntamos com o que está publicado */
+  var KEY_APAGADOS = 'cdh_apagados_v1';
+  function lerApagados() { try { return JSON.parse(localStorage.getItem(KEY_APAGADOS) || '{}'); } catch (e) { return {}; } }
+  function marcarApagados(ids) {
+    var a = lerApagados(), agora = Date.now();
+    ids.forEach(function (id) { a[id] = agora; });
+    Object.keys(a).forEach(function (id) { if (agora - a[id] > 90 * 86400000) delete a[id]; });   // guarda 90 dias
+    try { localStorage.setItem(KEY_APAGADOS, JSON.stringify(a)); } catch (e) {}
+  }
+  /* livros publicados por OUTRO painel (o do PC × o online) que este rascunho ainda não tem */
+  function faltandoDoPublicado(local, remoto) {
+    var ids = {}, apagados = lerApagados();
+    local.forEach(function (o) { ids[o.id] = 1; });
+    return remoto.filter(function (o) { return o && o.id && !ids[o.id] && !apagados[o.id]; });
+  }
+
   function mesclarAuto(local, remoto) {
     var mapa = {};
     remoto.forEach(function (o) { mapa[o.id] = o; });
-    return local.map(function (o) {
+    var faltando = faltandoDoPublicado(local, remoto);   // nunca apaga do site o que outro painel publicou
+    return faltando.concat(local.map(function (o) {
       var r = mapa[o.id];
       if (r && !o.capaUrl && !o.semCapa && r.capaUrl) {   // capa preenchida pela automação (catálogo do Mercado Livre)
         o = Object.assign({}, o, { capaUrl: r.capaUrl, capaAproximada: !!r.capaAproximada });
@@ -1241,7 +1260,7 @@
         });
       }
       return o;
-    });
+    }));
   }
 
   function validarGh(gh, exigirToken) {
@@ -1607,6 +1626,15 @@
     renderLista();
     renderLote();
     procurarCapas(true);
+    // traz para este rascunho os livros publicados por outro painel (ex.: cadastrados no painel do PC)
+    fetch('data/ofertas.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (pub) {
+      if (!Array.isArray(pub) || C.getOrigem() === 'exemplo') return;
+      var novos = faltandoDoPublicado(ofertas, pub);
+      if (!novos.length) return;
+      ofertas = novos.concat(ofertas);
+      persistir(); renderLista(); if (listaCaca) desenharLista();
+      mostrar($('msg-lista'), novos.length + ' livro(s) publicados por outro painel foram trazidos para este rascunho.');
+    }).catch(function () {});
   });
 
   window.CDHAdmin = { mesclarAuto: mesclarAuto, mapearGenero: mapearGenero, b64ParaTexto: b64ParaTexto, textoParaB64: textoParaB64 };
