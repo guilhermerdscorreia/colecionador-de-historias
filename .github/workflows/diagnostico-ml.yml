@@ -1,0 +1,20 @@
+name: Diagnóstico Mercado Livre
+on:
+  workflow_dispatch:
+    inputs:
+      isbns:
+        description: 'ISBNs separados por vírgula'
+        required: true
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        env:
+          ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
+          ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+          ISBNS: ${{ inputs.isbns }}
+        run: ./automacao/diagnostico-ml.ps1 -Isbns $env:ISBNS
