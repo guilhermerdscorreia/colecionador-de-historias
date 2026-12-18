@@ -25,7 +25,7 @@
   var AUTORES_GENERO = [
     [/conan doyle|sherlock|agatha christie|poirot|miss marple|raymond chandler|dashiell hammett|georges simenon|maigret|edgar wallace|wilkie collins|harlan coben|patricia highsmith/, 'Suspense'],
     [/stephen king|lovecraft|clive barker|shirley jackson|anne rice|bram stoker|dracula|mary shelley|frankenstein|edgar allan poe|medico e o monstro|dr\. jekyll/, 'Terror'],
-    [/tolkien|narnia|george r\. ?r\. ?martin|brandon sanderson|terry pratchett|ursula k|sarah j\. ?maas|stephanie garber|jay kristoff/, 'Fantasia'],
+    [/tolkien|narnia|george r\. ?r\. ?martin|brandon sanderson|terry pratchett|ursula k|sarah j\. ?maas|stephanie garber|jay kristoff|jennifer l\. ?armentrout|rebecca yarros|leigh bardugo|holly black|v\. ?e\. ?schwab|rick riordan|percy jackson|christopher paolini|patrick rothfuss|robin hobb|andrzej sapkowski/, 'Fantasia'],
     [/isaac asimov|philip k\. ?dick|frank herbert|arthur c\. ?clarke|ray bradbury|h\. ?g\.? ?wells|julio verne|jules verne|aldous huxley|admiravel mundo novo|george orwell|andy weir/, 'Ficção científica'],
     [/platao|aristoteles|maquiavel|nietzsche|seneca|marco aurelio|epicteto|schopenhauer|kant|descartes|espinosa|spinoza|hobbes|john locke|montesquieu|karl marx|hannah arendt|simone de beauvoir|sartre|kierkegaard|confucio|sun tzu|tocqueville|mito da caverna/, 'Política, filosofia e sociedade'],
     [/jane austen|bronte|nicholas sparks|colleen hoover|lynn painter|emily henry|julia quinn/, 'Romance'],

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612182011">
+  <link rel="stylesheet" href="css/style.css?v=202612182025">
 </head>
 <body>
   <div id="site-header"></div>
@@ -27,6 +27,7 @@
       <a class="chip" href="#sec-lote">1. Cadastro rápido (ISBN)</a>
       <a class="chip" href="#sec-oferta">Cadastro individual</a>
       <a class="chip" href="#sec-lista">Ofertas cadastradas</a>
+      <a class="chip" href="#sec-posts">📣 Posts do dia</a>
       <a class="chip" href="#sec-pedidos">Pedidos dos leitores</a>
       <a class="chip" href="#sec-garimpo">⛏️ Lista de caça</a>
       <a class="chip" href="#sec-publicar">2. Publicar</a>
@@ -124,6 +125,7 @@
       <div class="busca-lista-barra" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0">
         <input type="search" id="busca-lista" placeholder="🔎 Buscar por título, autor, editora, gênero ou ISBN" style="flex:1;min-width:240px;padding:10px 12px;font-size:1rem" autocomplete="off">
         <label style="white-space:nowrap"><input type="checkbox" id="so-alertas"> só com alerta</label>
+        <label style="white-space:nowrap"><input type="checkbox" id="so-capas"> 🖼 capas para revisar<span id="n-capas"></span></label>
       </div>
       <div class="tabela-wrap">
         <table class="tabela-admin lista-compacta">
@@ -152,6 +154,23 @@
     </section>
 
     <!-- ===== Publicar ===== -->
+    <section class="painel" id="sec-posts">
+      <h2>📣 Posts do dia</h2>
+      <p class="dica">As 5 melhores ofertas para postar hoje: maior desconto, preço conferido nas últimas 72 horas, gêneros variados e sem repetir o que você postou nos últimos 3 dias. Baixe as artes para o Story e copie o post pronto para o canal do WhatsApp.</p>
+      <div id="msg-posts" class="msg" hidden></div>
+      <div id="posts-lista" class="lista-posts"></div>
+      <div id="posts-acoes" hidden>
+        <div class="acoes" style="margin-top:12px">
+          <button class="btn" type="button" id="btn-posts-artes">⬇️ Baixar as artes do Story</button>
+          <button class="btn btn-claro" type="button" id="btn-posts-novo">↻ Montar de novo</button>
+          <button class="btn btn-claro" type="button" id="btn-posts-feito" title="Anota que essas ofertas foram postadas: elas não voltam aqui por 3 dias">✓ Já postei estas</button>
+        </div>
+        <h3 class="posts-sub">Post para o canal do WhatsApp</h3>
+        <textarea id="posts-wa" rows="14" class="posts-wa" aria-label="Post do dia para o WhatsApp"></textarea>
+        <div class="acoes"><button class="btn" type="button" id="btn-posts-wa">📋 Copiar post do WhatsApp</button></div>
+      </div>
+    </section>
+
     <section class="painel" id="sec-pedidos">
       <h2>Pedidos dos leitores</h2>
       <p class="dica">Livros que os visitantes pediram em "Não achou? Peça um livro". Os mais pedidos são boas ideias de próximas ofertas.</p>
@@ -247,8 +266,8 @@
     </div>
   </div>
 
-  <script src="js/common.js?v=202612182011"></script>
-  <script src="js/busca-livros.js?v=202612182011"></script>
-  <script src="js/admin.js?v=202612182011"></script>
+  <script src="js/common.js?v=202612182025"></script>
+  <script src="js/busca-livros.js?v=202612182025"></script>
+  <script src="js/admin.js?v=202612182025"></script>
 </body>
 </html>

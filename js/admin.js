@@ -98,11 +98,14 @@
     var ord = ofertas.slice().sort(function (a, b) { return new Date(b.atualizadoEm) - new Date(a.atualizadoEm); });
     var termos = C.semAcento($('busca-lista') ? $('busca-lista').value : '').split(/\s+/).filter(Boolean);
     var soAlerta = $('so-alertas') && $('so-alertas').checked;
+    var soCapas = $('so-capas') && $('so-capas').checked;
+    var nRev = ofertas.filter(function (o) { return capaParaRevisar(o); }).length;
+    if ($('n-capas')) $('n-capas').textContent = nRev ? ' (' + nRev + ')' : '';
     if (termos.length) ord = ord.filter(function (o) {
       var txt = C.semAcento([o.titulo, o.autor, o.editora, o.genero, o.serie, o.loja, o.isbn, o.asin].join(' '));
       return termos.every(function (t) { return txt.indexOf(t) !== -1 || txt.replace(/[^0-9a-z ]/g, '').indexOf(t) !== -1; });
     });
-    var filtrando = termos.length || soAlerta;
+    var filtrando = termos.length || soAlerta || soCapas;
     $('tbody').innerHTML = ord.length ? ord.map(function (o) {
       var p = C.pct(o);
       var velha = !o.monitorar && horasDesde(o.atualizadoEm) > HORAS_VELHA;
@@ -134,6 +137,12 @@
       else if (o.capaAproximada) badges.push('<span class="badge alerta" title="Capa encontrada pelo título: pode ser de outra edição. Confira e, se precisar, troque a URL da capa.">capa de outra edição?</span>');
       if (o.capaUrl && ofertas.some(function (x) { return x !== o && x.capaUrl === o.capaUrl && x.titulo !== o.titulo; }))
         badges.push('<span class="badge alerta" title="Outro livro usa a mesma imagem de capa. Confira se o link da capa está certo.">capa repetida</span>');
+      var rev = capaParaRevisar(o);
+      var DICA_REV = { 'faixas brancas': 'A imagem tem faixas brancas dos lados (é uma foto de produto, não a capa recortada). Use ✂️ para cortar ou troque a URL da capa.',
+        'imagem da Amazon': 'Imagens copiadas da página da Amazon não podem ser usadas fora das ferramentas da Amazon. Troque por outra capa (✏️ Editar → buscar capa).',
+        'não carrega': 'A imagem não abriu agora. Se continuar assim, troque a URL da capa.' };
+      if (DICA_REV[rev]) badges.push('<span class="badge alerta" title="' + DICA_REV[rev] + '">capa: ' + rev + '</span>');
+      if (soCapas && !rev) return '';
       var sus = C.autorSuspeito(o.autor, o.editora);
       if (sus) badges.push('<span class="badge alerta" title="Confira o autor em Editar: o campo está vazio ou tem nome de editora.">' + sus + '</span>');
       if (soAlerta && !badges.some(function (b) { return /badge (alerta|erro)/.test(b); })) return '';
@@ -159,6 +168,7 @@
 
   $('busca-lista').addEventListener('input', renderLista);
   $('so-alertas').addEventListener('change', renderLista);
+  $('so-capas').addEventListener('change', renderLista);
   $('tbody').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-a]');
     if (!b) return;
@@ -307,6 +317,22 @@
   async function gerarStory(o, botao) {
     var antes = botao.textContent; botao.textContent = 'Gerando…'; botao.disabled = true;
     try {
+      var r = await desenharStory(o);
+      baixarBlob(r.blob, nomeArte(o));
+      try { await navigator.clipboard.writeText(r.link); } catch (e) {}
+      mostrar($('msg-lista'), 'Arte de "' + o.titulo + '" baixada' + (r.temFoto ? '' : ' (sem foto da capa: usei a capa desenhada)') + '. O link do livro foi copiado: no Story, use o adesivo "Link" e cole. ' + r.link);
+    } catch (e) {
+      mostrar($('msg-lista'), 'Não consegui gerar a arte: ' + e.message, 'erro');
+    } finally { botao.textContent = antes; botao.disabled = false; }
+  }
+  function nomeArte(o, n) { return (n ? String(n).padStart(2, '0') + '-' : 'story-') + C.semAcento(o.titulo).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) + '.png'; }
+  function baixarBlob(blob, nome) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 8000);
+  }
+  /* desenha a arte do Story (1080x1920) e devolve a imagem + o link da página do livro */
+  async function desenharStory(o) {
+    {
       try { await Promise.all(['700 64px "Playfair Display"', '900 64px "Playfair Display"', '400 40px Inter', '700 40px Inter'].map(function (f) { return document.fonts.load(f); })); } catch (e) {}
       var cfg = C.getConfig();
       var dominio = (cfg.dominio || 'https://colecionadordelivros.com.br').replace(/\/$/, '');
@@ -373,15 +399,8 @@
       ctx.font = '400 28px Inter, sans-serif'; ctx.fillStyle = 'rgba(247,240,225,.65)';
       ctx.fillText(o.loja + ' · preço sujeito a alteração' + (o.loja === 'Amazon' ? ' · link de afiliado' : ''), W / 2, 1830);
       var blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
-      var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-      a.download = 'story-' + C.semAcento(o.titulo).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) + '.png';
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-      var link = dominio + '/livro?id=' + encodeURIComponent(o.id);
-      try { await navigator.clipboard.writeText(link); } catch (e) {}
-      mostrar($('msg-lista'), 'Arte de "' + o.titulo + '" baixada' + (img ? '' : ' (sem foto da capa: usei a capa desenhada)') + '. O link do livro foi copiado: no Story, use o adesivo "Link" e cole. ' + link);
-    } catch (e) {
-      mostrar($('msg-lista'), 'Não consegui gerar a arte: ' + e.message, 'erro');
-    } finally { botao.textContent = antes; botao.disabled = false; }
+      return { blob: blob, temFoto: !!img, link: dominio + '/livro?id=' + encodeURIComponent(o.id) };
+    }
   }
 
   /* ---------- procurar capas que faltam ---------- */
@@ -793,7 +812,7 @@
   });
 
   /* ---------- abas: uma seção por vez, sem rolar a página inteira ---------- */
-  var ABAS = ['sec-lote', 'sec-oferta', 'sec-lista', 'sec-pedidos', 'sec-garimpo', 'sec-publicar', 'sec-config'];
+  var ABAS = ['sec-lote', 'sec-oferta', 'sec-lista', 'sec-posts', 'sec-pedidos', 'sec-garimpo', 'sec-publicar', 'sec-config'];
   function abrirAba(id) {
     if (ABAS.indexOf(id) === -1) id = 'sec-lista';
     ABAS.forEach(function (a) { var el = $(a); if (el) el.hidden = a !== id; });
@@ -1150,6 +1169,9 @@
   /* preços atualizados pela automação depois do seu último carregamento não podem ser sobrescritos */
   /* correções de dados aplicadas uma vez ao rascunho (só mudam o que ainda estiver com o valor errado) */
   var CORRECOES = {
+    'Co-mxowe4jgdgo': { de: { capaUrl: 'https://covers.openlibrary.org/b/id/12369526-L.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/agua-viva-rocco.jpg', capaAproximada: false } },
+    'Co-mxnhmcmi3h2': { de: { capaUrl: 'https://covers.openlibrary.org/b/id/15249744-L.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/a-hora-da-estrela-rocco.jpg', capaAproximada: false } },
+    'Co-mxq6d6fjqb8': { de: { capaUrl: 'https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/71KUlUAcdLL._SL1500_.jpg' }, para: { capaUrl: 'https://http2.mlstatic.com/D_NQ_NP_604168-MLU78255572143_082024-F.jpg', capaAproximada: false } },
     'Co-mxtkspukf3d': [{ de: { capaUrl: 'https://raw.githubusercontent.com/guilhermerdscorreia/colecionador-de-historias/main/img/capas/mistborn-mxtlpvqy.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/mistborn-trama.jpg', capaAproximada: false } }, { de: { capaUrl: 'https://http2.mlstatic.com/D_NQ_NP_614553-MLA84799203293_052025-O.webp' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/mistborn-trama.jpg', capaAproximada: false } }, { de: { capaUrl: 'https://raw.githubusercontent.com/guilhermerdscorreia/colecionador-de-historias/main/img/capas/mistborn-mxtlme7o.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/mistborn-trama.jpg', capaAproximada: false } }],
     "Ao-mxt2h4l253t": { de: { autor: "Charlotte Brontë, Fernanda Abreu" }, para: { autor: "Charlotte Brontë" } },
     "Ao-mxt2ewh05kg": { de: { autor: "Colleen Hoover, Priscila Catão" }, para: { autor: "Colleen Hoover" } },
@@ -1254,6 +1276,7 @@
     'Go-mxqd6xjoryu': { de: { genero: 'Infantojuvenil' }, para: { genero: 'Clássicos' } },
     'Go-mxq80lz43xb': { de: { genero: 'Religião e espiritualidade' }, para: { genero: 'Arte e fotografia' } },
     'Go-mxnpwu0u20y': { de: { genero: 'Romance' }, para: { genero: 'HQs e mangás' } },
+    'Go-mxrn3orc8pk': { de: { genero: 'Estudos e idiomas' }, para: { genero: 'Fantasia' } },
     'o-mxnxtzkmj4h': { de: { autor: 'Editora Garnier' }, para: { autor: 'Nicolau Maquiavel', titulo: 'O Príncipe de Maquiavel - Edição Luxo' } },
     'o-mxnh4fsk75k': { de: { autor: 'Editora Garnier' }, para: { autor: 'Sun Tzu' } },
     'o-mxngv6uhzm5': { de: { autor: 'Garnier Editora' }, para: { autor: 'Fiódor Dostoiévski' } },
@@ -1407,16 +1430,30 @@
     fetch(dom + '/api/pedidos', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
       var ok = pedidosAtendidos();
       var lista = ((d && d.pedidos) || []).filter(function (p) { return !ok[C.semAcento(p.texto).toLowerCase()]; });
-      lista.sort(function (a, b) { return b.vezes - a.vezes || b.ultimo - a.ultimo; });
+      var validas = ofertas.filter(function (x) { return !x.expirado && !x.exemplo; });
+      lista.forEach(function (p) { p.oferta = C.ofertaParaPedido(p.texto, validas); });
+      // os que já estão no site primeiro: é só postar
+      lista.sort(function (a, b) { return (!!b.oferta - !!a.oferta) || b.vezes - a.vezes || b.ultimo - a.ultimo; });
+      var achados = lista.filter(function (p) { return p.oferta; }).length;
+      marcarAbaPedidos(achados);
       if (!lista.length) { tab.hidden = true; mostrar(msg, 'Nenhum pedido novo por enquanto.', 'fixo'); return; }
-      msg.hidden = true; tab.hidden = false;
+      if (achados) mostrar(msg, '📬 ' + achados + ' pedido(s) já estão no site! Clique em "Postar atendido" para copiar o aviso para os canais.', 'fixo');
+      else msg.hidden = true;
+      tab.hidden = false;
       $('tbody-pedidos').innerHTML = lista.map(function (p) {
-        return '<tr><td>' + esc(p.texto) + '</td><td>' + p.vezes + '</td><td>' + esc(new Date(p.ultimo).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</td>' +
-          '<td><button class="btn btn-claro" style="padding:6px 12px;font-size:.85rem" type="button" data-pedido="' + esc(p.texto) + '" title="Marca como atendido e copia o post para os canais">Atendido ✓</button></td></tr>';
+        var o = p.oferta;
+        return '<tr' + (o ? ' class="pedido-achado"' : '') + '><td>' + esc(p.texto) +
+          (o ? '<br><small class="pedido-no-site">✓ Já está no site: ' + esc(o.titulo) + ' · ' + C.brl(o.precoAtual) + '</small>' : '') + '</td>' +
+          '<td>' + p.vezes + '</td><td>' + esc(new Date(p.ultimo).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</td>' +
+          '<td><button class="btn ' + (o ? '' : 'btn-claro') + '" style="padding:6px 12px;font-size:.85rem" type="button" data-pedido="' + esc(p.texto) + '" title="Marca como atendido e copia o post para os canais">' + (o ? 'Postar atendido ✓' : 'Atendido ✓') + '</button></td></tr>';
       }).join('');
     }).catch(function () { mostrar(msg, 'Não consegui buscar os pedidos agora (o site está no ar?).', 'erro'); });
   }
   $('btn-pedidos').addEventListener('click', carregarPedidos);
+  function marcarAbaPedidos(n) {
+    var a = document.querySelector('.abas-admin a[href="#sec-pedidos"]');
+    if (a) a.innerHTML = 'Pedidos dos leitores' + (n ? ' <span class="aba-aviso">' + n + ' ✓</span>' : '');
+  }
 
   /* ---------- Lista de caça: livros populares (data/lista-garimpo.json) ----------
      Cada livro: abrir na Amazon, colar o link + preço e salvar (o resto é buscado sozinho pelo ISBN),
@@ -1673,6 +1710,164 @@
     location.reload();
   });
 
+
+  /* ---------- 📣 Posts do dia: as melhores ofertas para Story e para o canal do WhatsApp ---------- */
+  var KEY_POSTADOS = 'cdh_posts_usados_v1';
+  var postsDia = [];
+  function lerPostados() { try { return JSON.parse(localStorage.getItem(KEY_POSTADOS) || '{}'); } catch (e) { return {}; } }
+  function candidatosPosts() {
+    var usados = lerPostados(), agora = Date.now();
+    return ofertas.filter(function (o) {
+      return !o.exemplo && !o.expirado && !o.preVenda && !C.ofertaParada(o) && horasDesde(o.atualizadoEm) <= 72 && C.pct(o) >= 25 &&
+        !(usados[o.id] && agora - usados[o.id] < 3 * 86400000);    // não repete o que foi postado nos últimos 3 dias
+    }).map(function (o) {
+      var nota = C.pct(o) + (C.menorEm30(o, estatisticas) ? 12 : 0) + (o.capaUrl && !o.capaAproximada ? 4 : -8) + (horasDesde(o.atualizadoEm) < 24 ? 3 : 0);
+      return { o: o, nota: nota };
+    }).sort(function (a, b) { return b.nota - a.nota; }).map(function (x) { return x.o; });
+  }
+  function montarPostsDia() {
+    var c = candidatosPosts();
+    // no máximo 2 do mesmo gênero, para variar
+    var por = {}; postsDia = [];
+    c.forEach(function (o) { if (postsDia.length < 5 && (por[o.genero] || 0) < 2) { postsDia.push(o); por[o.genero] = (por[o.genero] || 0) + 1; } });
+    c.forEach(function (o) { if (postsDia.length < 5 && postsDia.indexOf(o) === -1) postsDia.push(o); });
+    desenharPostsDia();
+  }
+  function linkLivro(o) { return (C.getConfig().dominio || 'https://colecionadordelivros.com.br').replace(/\/$/, '') + '/livro?id=' + encodeURIComponent(o.id); }
+  function textoWhatsAppDia(l) {
+    var hoje = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    var t = ['📚 *' + l.length + ' ofertas de livro de hoje* (' + hoje + ')', ''];
+    var NUM = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣'];
+    l.forEach(function (o, i) {
+      var d = C.pct(o);
+      t.push(NUM[i] + (d >= 50 ? ' 🔥' : '') + ' *' + o.titulo + '*' + (o.autor ? ' — ' + o.autor : '') + (o.edicao ? ' _(' + o.edicao + ')_' : ''));
+      t.push((o.precoCapa > o.precoAtual ? 'De ~' + C.brl(o.precoCapa) + '~ por *' + C.brl(o.precoAtual) + '* (-' + d + '%)' : 'Por *' + C.brl(o.precoAtual) + '*') +
+        (C.menorEm30(o, estatisticas) ? ' · menor preço em 30 dias' : ''));
+      t.push('👉 ' + linkLivro(o));
+      t.push('');
+    });
+    t.push('_Preços conferidos nas últimas horas; podem mudar na loja._');
+    t.push('Mais ofertas: ' + (C.getConfig().dominio || 'https://colecionadordelivros.com.br').replace(/\/$/, ''));
+    return t.join('\n');
+  }
+  function desenharPostsDia() {
+    var box = $('posts-lista');
+    if (!postsDia.length) {
+      box.innerHTML = '<p class="dica">Nenhuma oferta boa para postar agora (precisa de 25% ou mais de desconto e preço conferido nas últimas 72 horas). Faça uma ⚡ Conferência rápida e volte aqui.</p>';
+      $('posts-wa').value = ''; $('posts-acoes').hidden = true; return;
+    }
+    $('posts-acoes').hidden = false;
+    box.innerHTML = postsDia.map(function (o, i) {
+      var d = C.pct(o);
+      return '<div class="post-item"><span class="post-n">' + (i + 1) + '</span>' +
+        (o.capaUrl ? '<img src="' + esc(o.capaUrl) + '" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">' : '<span class="post-sem"></span>') +
+        '<div class="post-info"><strong>' + esc(o.titulo) + '</strong><small>' + esc(o.autor) + '</small>' +
+        '<span><b>' + C.brl(o.precoAtual) + '</b> <em>-' + d + '%</em>' + (C.menorEm30(o, estatisticas) ? ' <span class="gar-tag">menor preço em 30 dias</span>' : '') + '</span></div>' +
+        '<div class="post-acoes"><button class="btn btn-claro btn-peq" type="button" data-post="arte" data-i="' + i + '">🖼️ Arte</button>' +
+        '<button class="btn btn-claro btn-peq" type="button" data-post="link" data-i="' + i + '">🔗 Copiar link</button>' +
+        '<button class="btn btn-claro btn-peq" type="button" data-post="trocar" data-i="' + i + '" title="Trocar por outra oferta">↻ Trocar</button></div></div>';
+    }).join('');
+    $('posts-wa').value = textoWhatsAppDia(postsDia);
+  }
+  function copiarTexto(t, botao, okMsg) {
+    var feito = function () { if (botao) { var a = botao.textContent; botao.textContent = '✓ Copiado'; setTimeout(function () { botao.textContent = a; }, 1600); } if (okMsg) mostrar($('msg-posts'), okMsg); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(feito, function () { window.prompt('Copie:', t); });
+    else window.prompt('Copie:', t);
+  }
+  $('posts-lista').addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-post]'); if (!b) return;
+    var i = +b.getAttribute('data-i'), o = postsDia[i], acao = b.getAttribute('data-post');
+    if (acao === 'link') copiarTexto(linkLivro(o), b, 'Link de "' + o.titulo + '" copiado: no Story, use o adesivo "Link" e cole.');
+    else if (acao === 'trocar') {
+      var proximo = candidatosPosts().filter(function (x) { return postsDia.indexOf(x) === -1; })[0];
+      if (!proximo) { mostrar($('msg-posts'), 'Não há outra oferta boa para trocar agora.', 'erro'); return; }
+      postsDia[i] = proximo; desenharPostsDia();
+    } else if (acao === 'arte') {
+      var antes = b.textContent; b.textContent = 'Gerando…'; b.disabled = true;
+      try { var r = await desenharStory(o); baixarBlob(r.blob, nomeArte(o, i + 1)); } catch (er) { mostrar($('msg-posts'), 'Não consegui gerar a arte: ' + er.message, 'erro'); }
+      b.textContent = antes; b.disabled = false;
+    }
+  });
+  $('btn-posts-artes').addEventListener('click', async function () {
+    var b = this, antes = b.textContent; b.disabled = true;
+    try {
+      for (var i = 0; i < postsDia.length; i++) {
+        b.textContent = 'Gerando ' + (i + 1) + ' de ' + postsDia.length + '…';
+        var r = await desenharStory(postsDia[i]);
+        baixarBlob(r.blob, nomeArte(postsDia[i], i + 1));
+        await new Promise(function (ok) { setTimeout(ok, 700); });   // o navegador aceita melhor downloads espaçados
+      }
+      mostrar($('msg-posts'), postsDia.length + ' artes baixadas (01, 02, 03…). Poste nessa ordem e use "Copiar link" de cada uma no adesivo de link. Se o navegador perguntar, permita baixar vários arquivos.');
+    } catch (e) { mostrar($('msg-posts'), 'Não consegui gerar as artes: ' + e.message, 'erro'); }
+    b.textContent = antes; b.disabled = false;
+  });
+  $('btn-posts-wa').addEventListener('click', function () { copiarTexto($('posts-wa').value, this, 'Post do dia copiado. Cole no canal do WhatsApp.'); });
+  $('btn-posts-feito').addEventListener('click', function () {
+    var u = lerPostados(), agora = Date.now();
+    postsDia.forEach(function (o) { u[o.id] = agora; });
+    Object.keys(u).forEach(function (id) { if (agora - u[id] > 30 * 86400000) delete u[id]; });
+    try { localStorage.setItem(KEY_POSTADOS, JSON.stringify(u)); } catch (e) {}
+    mostrar($('msg-posts'), 'Anotado! Essas ' + postsDia.length + ' ofertas não voltam aqui pelos próximos 3 dias.');
+    montarPostsDia();
+  });
+  $('btn-posts-novo').addEventListener('click', montarPostsDia);
+  document.querySelectorAll('.abas-admin a[href="#sec-posts"]').forEach(function (a) { a.addEventListener('click', function () { if (!postsDia.length) montarPostsDia(); }); });
+
+  /* ---------- capas para revisar: sem capa, de outra edição, repetidas ou com cara de foto 3D / fundo branco ---------- */
+  var KEY_CAPAS_CHECK = 'cdh_capas_check_v1';
+  var capasErro = {};   // erro de carregamento só vale nesta visita (pode ser instabilidade)
+  var capasCheck = (function () { try { return JSON.parse(localStorage.getItem(KEY_CAPAS_CHECK) || '{}'); } catch (e) { return {}; } })();
+  function capaParaRevisar(o) {
+    if (o.exemplo || o.expirado) return '';
+    if (!o.capaUrl) return o.semCapa ? '' : 'sem capa';
+    if (o.capaAproximada) return 'outra edição?';
+    if (ofertas.some(function (x) { return x !== o && x.capaUrl === o.capaUrl && x.titulo !== o.titulo; })) return 'repetida';
+    if (/media-amazon\.com/.test(o.capaUrl)) return 'imagem da Amazon';
+    if (capasCheck[o.capaUrl] === 'borda') return 'faixas brancas';
+    if (capasErro[o.capaUrl]) return 'não carrega';
+    return '';
+  }
+  // olha a imagem pequena: faixas brancas dos dois lados (ou em cima e embaixo) que deixam a imagem
+  // quadrada ou larga demais = foto de produto com fundo branco, não a capa recortada
+  function analisarCapa(url) {
+    return new Promise(function (ok) {
+      var dom = (C.getConfig().dominio || 'https://colecionadordelivros.com.br').replace(/\/$/, '');
+      var img = new Image(); img.crossOrigin = 'anonymous'; img.referrerPolicy = 'no-referrer';
+      img.onload = function () {
+        try {
+          var w = 40, h = Math.max(20, Math.round(40 * img.naturalHeight / img.naturalWidth));
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          var ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+          var px = ctx.getImageData(0, 0, w, h).data;
+          var claro = function (x, y) { var i = (y * w + x) * 4, r = px[i], g = px[i + 1], b = px[i + 2]; return Math.min(r, g, b) > 228 && Math.max(r, g, b) - Math.min(r, g, b) < 18; };
+          var coluna = function (x) { var n = 0; for (var y = 0; y < h; y++) if (claro(x, y)) n++; return n / h; };
+          var linha = function (y) { var n = 0; for (var x = 0; x < w; x++) if (claro(x, y)) n++; return n / w; };
+          var prop = img.naturalWidth / img.naturalHeight;
+          var lados = coluna(1) >= 0.9 && coluna(w - 2) >= 0.9, topoBase = linha(1) >= 0.9 && linha(h - 2) >= 0.9;
+          ok((lados && prop > 0.78) || (topoBase && prop < 0.58) ? 'borda' : 'ok');
+        } catch (e) { ok(''); }
+      };
+      img.onerror = function () { ok('erro'); };
+      img.src = /^https?:/.test(url) ? dom + '/capa?u=' + encodeURIComponent(url) : url;
+    });
+  }
+  async function verificarCapas() {
+    var urls = ofertas.filter(function (o) { return o.capaUrl && !(o.capaUrl in capasCheck) && !/media-amazon\.com/.test(o.capaUrl) && !o.expirado && !o.exemplo; }).map(function (o) { return o.capaUrl; });
+    urls = urls.filter(function (u, i) { return urls.indexOf(u) === i; }).slice(0, 60);
+    for (var i = 0; i < urls.length; i++) {
+      var r = await analisarCapa(urls[i]);
+      if (r === 'erro') capasErro[urls[i]] = 1;
+      else if (r) capasCheck[urls[i]] = r;
+    }
+    // muitas falhas de uma vez = sem internet ou site fora do ar, não capas quebradas
+    var nErro = urls.filter(function (u) { return capasErro[u]; }).length;
+    if (nErro > Math.max(3, urls.length * 0.3)) capasErro = {};
+    var chaves = Object.keys(capasCheck);
+    if (chaves.length > 800) chaves.slice(0, chaves.length - 800).forEach(function (k) { delete capasCheck[k]; });
+    try { localStorage.setItem(KEY_CAPAS_CHECK, JSON.stringify(capasCheck)); } catch (e) {}
+    if (urls.length) renderLista();
+  }
+
   /* ---------- início ---------- */
   C.ready({ admin: true }).then(function () {
     ofertas = C.getOrigem() === 'exemplo' ? [] : C.getOfertas().slice();
@@ -1685,6 +1880,7 @@
     renderLista();
     renderLote();
     procurarCapas(true);
+    setTimeout(function () { if ((C.getConfig().dominio || '')) carregarPedidos(); verificarCapas(); }, 1500);
     // traz para este rascunho os livros publicados por outro painel (ex.: cadastrados no painel do PC)
     fetch('data/ofertas.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (pub) {
       if (!Array.isArray(pub) || C.getOrigem() === 'exemplo') return;
