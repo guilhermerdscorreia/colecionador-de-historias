@@ -417,29 +417,45 @@
     }).catch(function () { return ''; });
   }
 
-  /* 1ª fonte: catálogo do Mercado Livre (foto e dados da edição exata). Passa pelo servidor do site,
+  /* 1ª fonte de CAPA: catálogo do Mercado Livre (foto da edição exata). Passa pelo servidor do site,
      atrás da senha do painel, porque a chave do ML não pode ficar no navegador. Só funciona no painel online. */
+  var MOTIVOS_ML = { 401: 'painel sem senha digitada', 403: 'senha do painel não cadastrada', 404: 'livro não está no catálogo do ML',
+    502: 'o ML recusou a chave (confira ML_CLIENT_SECRET no Cloudflare)', 503: 'chaves do ML não estão no Cloudflare (Runtime variables)' };
   function buscarMl(isbn) {
-    if (!/^\/admin/.test(location.pathname) || /^(localhost|127\.|192\.168\.)/.test(location.hostname)) return Promise.resolve(null);
+    if (!/^\/admin/.test(location.pathname) || /^(localhost|127\.|192\.168\.)/.test(location.hostname) || location.protocol === 'file:') {
+      return Promise.resolve({ falhou: 'painel local: o ML só funciona em colecionadordelivros.com.br/admin' });
+    }
     return fetch('/admin/api/ml-livro?isbn=' + encodeURIComponent(isbn), { credentials: 'same-origin' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .catch(function () { return null; });
+      .then(function (r) {
+        if (r.ok) return r.json();
+        return { falhou: MOTIVOS_ML[r.status] || ('erro ' + r.status) };
+      })
+      .catch(function () { return { falhou: 'sem conexão com o servidor' }; });
   }
+  C.ultimoStatusMl = '';
 
   function consultarIsbn(isbn) {
     var limpo = String(isbn || '').replace(/[^0-9Xx]/g, '');
     if (limpo.length < 10) return Promise.resolve(null);
     return buscarMl(limpo).then(function (ml) {
+      C.ultimoStatusMl = ml && ml.falhou ? ml.falhou : (ml && ml.capa ? 'ok' : 'sem foto');
       return consultarIsbnBases(limpo).catch(function () { return null; }).then(function (d) {
-        if (!ml || !ml.titulo) return d;
-        // dados do ML vencem; as outras bases completam (gênero, preço de capa, autor se faltar)
+        if (!ml || ml.falhou || !ml.titulo) {
+          if (d && ml && ml.falhou) d.avisoMl = ml.falhou;
+          return d;
+        }
+        // do ML vem a CAPA (foto da edição exata) e o link; título e autor do ML vêm bagunçados
+        // ("Orgulho e Preconceito - Edição de Luxo - Austen, Jane - Editora Garnier"), então ficam os das outras bases
         var r = d || {};
-        r.titulo = ml.titulo || r.titulo;
-        if (ml.autor) r.autor = C.limparAutor(ml.autor, ml.editora || r.editora);
-        if (ml.editora) r.editora = ml.editora;
+        if (!r.titulo) {
+          var t = String(ml.titulo).replace(/^livro\s+/i, '').split(/\s[-–]\s/)[0].replace(/,\s*(os|as|o|a)$/i, '');
+          r.titulo = t;
+        }
+        if (!r.autor && ml.autor) r.autor = C.limparAutor(ml.autor.replace(/^([^,]+),\s*(.+)$/, '$2 $1'), ml.editora);
+        if (!r.editora && ml.editora) r.editora = ml.editora;
         if (ml.capa) { r.capaUrl = ml.capa; r.capaAproximada = false; }
         r.linkMl = ml.link; r.produtoMl = ml.produto;
-        r.fonte = 'Mercado Livre' + (d && d.fonte ? ' + ' + d.fonte : '');
+        r.fonte = (d && d.fonte ? d.fonte + ' + ' : '') + 'capa do Mercado Livre';
         if (!r.genero) { try { r.genero = mapearGenero([], r.titulo, r.autor, r.editora); } catch (e) {} }
         return r;
       });

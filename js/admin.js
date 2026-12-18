@@ -898,7 +898,7 @@
         if (d.capaUrl) { $('f-capa').value = d.capaUrl; capaAuto = { url: d.capaUrl, aproximada: !!d.capaAproximada }; }
         if (d.genero && !$('f-genero').value) $('f-genero').value = d.genero;
         if (d.precoCapa && !$('f-capa-preco').value) $('f-capa-preco').value = String(d.precoCapa);
-        mostrar($('msg-form'), 'Dados preenchidos via ' + (d.fonte || 'API') + '. Confira e informe preço e link.' +
+        mostrar($('msg-form'), 'Dados preenchidos via ' + (d.fonte || 'API') + (d.avisoMl ? ' (Mercado Livre não usado: ' + d.avisoMl + ')' : '') + '. Confira e informe preço e link.' +
           (!d.capaUrl ? ' Nenhuma capa encontrada: o site vai mostrar uma capa gerada.' :
             d.capaAproximada ? ' A capa foi encontrada pelo título e pode ser de outra edição: confira.' : ''));
       })
@@ -965,7 +965,7 @@
         return consultarIsbn(isbn).catch(function () { return null; }).then(function (d) {
           feitos++;
           lote.push({
-            isbn: isbn, achou: !!d, fonte: d ? (d.fonte || '') : '',
+            isbn: isbn, achou: !!d, fonte: d ? (d.fonte || '') + (d.avisoMl ? ' · ML não usado: ' + d.avisoMl : '') : '',
             titulo: d ? d.titulo : '', autor: d ? d.autor : '', editora: d ? d.editora : '',
             capaUrl: d ? d.capaUrl : '', capaAproximada: !!(d && d.capaAproximada), genero: d ? d.genero : '',
             loja: 'Amazon', precoAtual: '', precoCapa: d ? (d.precoCapa || '') : '', link: ''
@@ -1428,7 +1428,7 @@
         atualizadoEm: agora, destaque: false, preVenda: '', monitorar: false
       });
       persistir(); procurarCapas(true); marcarOlhado(chaveLivro(l.titulo));
-      msg(d ? 'Salvo ✓ ' + sep.titulo + (sep.edicao ? ' (' + sep.edicao + ')' : '') + ' · ' + genero + aviso : 'Salvo ✓ com os dados da lista (não achei o ISBN desse link; confira autor e capa depois em Ofertas cadastradas).');
+      msg(d ? 'Salvo ✓ ' + sep.titulo + (sep.edicao ? ' (' + sep.edicao + ')' : '') + ' · ' + genero + (d.avisoMl ? ' · capa sem ML: ' + d.avisoMl : (d.produtoMl ? ' · capa do ML' : '')) + aviso : 'Salvo ✓ com os dados da lista (não achei o ISBN desse link; confira autor e capa depois em Ofertas cadastradas).');
       return true;
     });
   }
