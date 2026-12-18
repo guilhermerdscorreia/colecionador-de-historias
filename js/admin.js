@@ -1150,6 +1150,7 @@
   /* preços atualizados pela automação depois do seu último carregamento não podem ser sobrescritos */
   /* correções de dados aplicadas uma vez ao rascunho (só mudam o que ainda estiver com o valor errado) */
   var CORRECOES = {
+    'Co-mxtkspukf3d': [{ de: { capaUrl: 'https://raw.githubusercontent.com/guilhermerdscorreia/colecionador-de-historias/main/img/capas/mistborn-mxtlpvqy.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/mistborn-trama.jpg', capaAproximada: false } }, { de: { capaUrl: 'https://http2.mlstatic.com/D_NQ_NP_614553-MLA84799203293_052025-O.webp' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/mistborn-trama.jpg', capaAproximada: false } }, { de: { capaUrl: 'https://raw.githubusercontent.com/guilhermerdscorreia/colecionador-de-historias/main/img/capas/mistborn-mxtlme7o.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/mistborn-trama.jpg', capaAproximada: false } }],
     "Ao-mxt2h4l253t": { de: { autor: "Charlotte Brontë, Fernanda Abreu" }, para: { autor: "Charlotte Brontë" } },
     "Ao-mxt2ewh05kg": { de: { autor: "Colleen Hoover, Priscila Catão" }, para: { autor: "Colleen Hoover" } },
     "Ao-mxrquh6qdf6": { de: { autor: "Sarah J. Maas, Bruno Galiza, Lia Raposo, Rodrigo Santos, Mariana Kohnert" }, para: { autor: "Sarah J. Maas" } },
@@ -1271,7 +1272,7 @@
     var mudou = false;
     var r = lista.map(function (o) {
       var n = o;
-      [].concat(CORRECOES[o.id] || [], CORRECOES['G' + o.id] || [], CORRECOES['T' + o.id] || [], CORRECOES['A' + o.id] || []).forEach(function (c) {
+      [].concat(CORRECOES[o.id] || [], CORRECOES['G' + o.id] || [], CORRECOES['T' + o.id] || [], CORRECOES['A' + o.id] || [], CORRECOES['C' + o.id] || []).forEach(function (c) {
         if (Object.keys(c.de).every(function (k) { return n[k] === c.de[k]; })) n = Object.assign({}, n, c.para);
       });
       if (n.link && C.ehLinkDeImagem(n.link)) { n = Object.assign({}, n, { link: '' }); }
