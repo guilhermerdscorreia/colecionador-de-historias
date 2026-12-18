@@ -214,7 +214,7 @@
   /* testa a versão grande da capa; se ela não existir, testa a original. Devolve a URL aprovada ou ''. */
   function provarCapa(url) {
     if (!url) return Promise.resolve('');
-    var g = capaGrande(url);
+    var g = /mlstatic\.com/.test(url) ? url : capaGrande(url);   // ML: guarda a foto como veio (a leve é escolhida ao mostrar)
     return testarImagem(g).then(function (ok) {
       if (ok) return g;
       if (g === url) return '';
@@ -435,6 +435,7 @@
   /* 1ª fonte de CAPA: catálogo do Mercado Livre (foto da edição exata). Passa pelo servidor do site,
      atrás da senha do painel, porque a chave do ML não pode ficar no navegador. Só funciona no painel online. */
   var MOTIVOS_ML = { 401: 'painel sem senha digitada', 403: 'senha do painel não cadastrada', 404: 'livro não está no catálogo do ML',
+    429: 'o ML está pedindo calma (muitas buscas seguidas): espere 1 minuto e clique em buscar capa de novo',
     502: 'o ML recusou a chave (confira ML_CLIENT_SECRET no Cloudflare)', 503: 'chaves do ML não estão no Cloudflare (Runtime variables)' };
   function buscarMl(isbn) {
     if (!/^\/admin/.test(location.pathname) || /^(localhost|127\.|192\.168\.)/.test(location.hostname) || location.protocol === 'file:') {

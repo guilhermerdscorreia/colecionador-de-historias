@@ -375,7 +375,7 @@
     // Mercado Livre: a foto "2X" tem 835x1200 (~130 KB). Nas listas basta a versão "-O" (348x500, ~30 KB, 4x mais leve);
     // a página do livro continua com a grande.
     var ml = url.match(/^(https?:\/\/http2\.mlstatic\.com\/)D_(?:NQ_)?(?:NP_)?(?:2X_)?(\d+-ML[A-Z]\d+_\d+)-[A-Z]\.(webp|jpe?g|png)$/);
-    if (ml && !/livro(\.html)?$/.test(location.pathname)) return ml[1] + 'D_NQ_NP_' + ml[2] + '-O.webp';
+    if (ml) return /livro(\.html)?$/.test(location.pathname) ? ml[1] + 'D_NQ_NP_2X_' + ml[2] + '-F.webp' : ml[1] + 'D_NQ_NP_' + ml[2] + '-O.webp';
     if (/books\.google\.[a-z.]+\/books\/(content|publisher)/.test(url) && url.indexOf('fife=') === -1) {
       return url.replace(/&edge=curl/, '') + '&fife=w800';
     }

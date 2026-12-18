@@ -418,7 +418,8 @@
         var grande = C.capaGrande(original);
         var min = C.LARGURA_MIN_CAPA;
         return C.medirImagem(grande).then(function (mg) {
-          if (mg.carregou && mg.largura >= min) return { url: grande };
+          // Mercado Livre: guarda sempre a foto grande (a versão leve das listas é escolhida na hora de mostrar)
+          if (mg.carregou && mg.largura >= min) return { url: /mlstatic\.com/.test(original) ? original : grande };
           return C.medirImagem(original).then(function (mo) {
             if (mo.carregou && mo.largura >= min) return { url: original };
             if (mo.carregou || mg.carregou) return { pequena: true };   // abriu, mas é pequena
