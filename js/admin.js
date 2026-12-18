@@ -1355,15 +1355,21 @@
   }
   function ofertaDoLivro(l) {
     var k = chaveLivro(l.titulo), pk = palavrasLivro(l.titulo);
+    var partesL = String(l.titulo || '').split(/[:–-]/).map(chaveLivro).filter(function (x) { return x.length >= 8; });
     return ofertas.filter(function (o) {
-      // cada parte do título ("To Kill a Mockingbird: O sol é para todos") começa igual ao da lista
-      var partes = String(o.titulo || '').split(/[:–-]/).map(chaveLivro);
-      if (partes.some(function (t) { return t === k || t.indexOf(k + ' ') === 0; })) return true;
-      // ou as palavras batem, mesmo com erro de plural ("Os irmão Karamázov"), e o autor também
-      if (!pk.length) return false;
-      var po = palavrasLivro(partes[0]);
+      var t = chaveLivro(o.titulo);
+      if (t === k || t.indexOf(k + ' ') === 0) return true;
       var autorBate = palavrasLivro(l.autor).some(function (w) { return w.length > 3 && palavrasLivro(o.autor).indexOf(w) !== -1; });
-      return autorBate && po.length === pk.length && pk.every(function (w) { return po.indexOf(w) !== -1; });
+      // partes do título ("O senhor dos anéis: a sociedade do anel" × "A sociedade do anel"; "To Kill a Mockingbird: O sol é para todos")
+      var partesO = String(o.titulo || '').split(/[:–-]/).map(chaveLivro);
+      if (partesO.some(function (t2) { return t2 === k || t2.indexOf(k + ' ') === 0; })) return true;
+      if (autorBate && partesO.some(function (t2) { return t2.length >= 8 && partesL.indexOf(t2) !== -1; })) return true;
+      // o título cadastrado é o fim do título da lista ("Percy Jackson e o ladrão de raios" × "O ladrão de raios")
+      if (autorBate && t.length >= 10 && (k.slice(-t.length - 1) === ' ' + t)) return true;
+      // as palavras batem, mesmo com erro de plural ("Os irmão Karamázov"), e o autor também
+      if (!pk.length || !autorBate) return false;
+      var po = palavrasLivro(partesO[0]);
+      return po.length === pk.length && pk.every(function (w) { return po.indexOf(w) !== -1; });
     })[0] || null;
   }
   function haQuanto(ms) {
