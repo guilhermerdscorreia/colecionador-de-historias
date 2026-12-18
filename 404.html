@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <base href="/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#1E4D3A">
+  <title>Página não encontrada · Colecionador de Livros</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="As regras de uso do Colecionador de Livros: como funcionam as ofertas, os links de afiliado e a responsabilidade pelas compras.">
+    <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Colecionador de Livros">
+  <meta property="og:title" content="Página não encontrada · Colecionador de Livros">
+  <meta property="og:description" content="As regras de uso do Colecionador de Livros: como funcionam as ofertas, os links de afiliado e a responsabilidade pelas compras.">
+  <meta property="og:image" content="https://colecionadordelivros.com.br/img/og-logo.jpg?v=2">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=202612182000">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="wrap pagina pagina-404">
+    <div class="p404-topo">
+      <span class="p404-num" aria-hidden="true">404</span>
+      <div>
+        <h1>Essa página sumiu da estante</h1>
+        <p class="lede">O endereço pode estar errado, ou a oferta acabou e saiu do site. Procure o livro aqui:</p>
+        <form class="p404-busca" action="/index.html" method="get" role="search">
+          <input type="search" name="q" placeholder="Título ou autor" aria-label="Buscar livro" autocomplete="off">
+          <button class="btn btn-verde" type="submit">Buscar</button>
+        </form>
+        <p class="p404-links"><a href="/index.html#ofertas">Ver todas as ofertas</a> · <a href="/series.html">Séries</a> · <a href="/index.html#pedir">Peça um livro</a></p>
+      </div>
+    </div>
+    <section class="secao" id="p404-ofertas" hidden>
+      <div class="secao-topo"><div><h2 class="secao-tit">Maiores descontos agora</h2></div></div>
+      <div class="grade" id="p404-grade"></div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="/js/common.js?v=202612182000"></script>
+  <script>
+    (function () {
+      var C = window.CDH;
+      C.renderHeader(document.getElementById('site-header'));
+      C.renderFooter(document.getElementById('site-footer'));
+      C.ready().then(function () {
+        var l = C.getOfertasPublicas().filter(function (o) { return !o.preVenda; })
+          .sort(function (a, b) { return C.pct(b) - C.pct(a); }).slice(0, 8);
+        if (!l.length) return;
+        document.getElementById('p404-grade').innerHTML = l.map(function (o) {
+          var href = '/livro.html?id=' + encodeURIComponent(o.id), p = C.pct(o);
+          return '<article class="card"><a class="card-capa" href="' + C.esc(href) + '">' + C.capaHTML(o) +
+            (p > 0 ? '<span class="fita">-' + p + '%</span>' : '') + '</a><div class="card-corpo">' +
+            '<h3 class="card-titulo"><a href="' + C.esc(href) + '">' + C.esc(o.titulo) + '</a></h3>' +
+            '<p class="card-autor">' + C.esc(o.autor) + '</p>' +
+            '<div class="preco-linha"><strong class="preco">' + C.brl(o.precoAtual) + '</strong></div></div></article>';
+        }).join('');
+        document.getElementById('p404-ofertas').hidden = false;
+      });
+    })();
+  </script>
+</body>
+</html>

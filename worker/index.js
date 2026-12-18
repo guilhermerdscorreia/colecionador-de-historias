@@ -187,6 +187,32 @@ async function paginaLivro(request, env) {
     if (h && h.hostname === url.hostname) capa = h.href;                       // capa guardada no próprio site (img/capas)
     else if (h && HOSTS_CAPA.test(h.hostname)) capa = url.origin + '/capa?u=' + encodeURIComponent(o.capaUrl);
   } catch (e) { capa = ''; }
+  // dados estruturados: o Google pode mostrar o livro com preço direto na busca
+  const isbn13 = String(o.isbn || '').replace(/[^0-9]/g, '');
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: o.titulo + (o.edicao ? ' (' + o.edicao + ')' : ''),
+    description: desc,
+    category: 'Livros' + (o.genero ? ' > ' + o.genero : ''),
+    url: pagina
+  };
+  if (capa) ld.image = [capa];
+  if (o.autor) ld.brand = { '@type': 'Brand', name: o.editora || o.autor };
+  if (isbn13.length === 13) { ld.gtin13 = isbn13; ld.isbn = isbn13; }
+  if (o.precoAtual > 0) {
+    ld.offers = {
+      '@type': 'Offer',
+      price: Number(o.precoAtual).toFixed(2),
+      priceCurrency: 'BRL',
+      availability: o.preVenda ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/NewCondition',
+      url: pagina,
+      seller: { '@type': 'Organization', name: o.loja || 'Amazon' }
+    };
+    if (o.atualizadoEm) ld.offers.priceValidUntil = new Date(Date.parse(o.atualizadoEm) + 7 * 86400000).toISOString().slice(0, 10);
+  }
+  const ldTexto = JSON.stringify(ld).replace(/</g, '\\u003c');
   const meta = (attr, valor) => ({ element(el) { el.setAttribute(attr, valor); } });
   let rw = new HTMLRewriter()
     .on('title', { element(el) { el.setInnerContent(titulo); } })
@@ -195,7 +221,8 @@ async function paginaLivro(request, env) {
     .on('meta[property="og:description"]', meta('content', desc))
     .on('meta[property="og:type"]', meta('content', 'product'))
     .on('head', { element(el) {
-      el.append('<link rel="canonical" href="' + pagina.replace(/"/g, '&quot;') + '">\n<meta property="og:url" content="' + pagina.replace(/"/g, '&quot;') + '">', { html: true });
+      el.append('<link rel="canonical" href="' + pagina.replace(/"/g, '&quot;') + '">\n<meta property="og:url" content="' + pagina.replace(/"/g, '&quot;') + '">' +
+        '\n<script type="application/ld+json">' + ldTexto + '</script>', { html: true });
     } });
   if (capa) {
     rw = rw.on('meta[property="og:image"]', meta('content', capa))

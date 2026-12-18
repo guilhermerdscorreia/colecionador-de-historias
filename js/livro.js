@@ -110,6 +110,84 @@
         : '');
 
     C.marcarBotoes(el);
+    graficoPreco(o);
+  }
+
+  /* ---------- histórico de preço (registrado pelo servidor, 1 ponto por dia) ---------- */
+  function dataCurta(d) { var p = d.split('-'); return p[2] + '/' + p[1]; }
+  function graficoPreco(o) {
+    if (/^(localhost|127\.)/.test(location.hostname) || location.protocol === 'file:') return;
+    fetch('/api/estatisticas?id=' + encodeURIComponent(o.id), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var h = (d && d.historico || []).filter(function (x) { return x.preco > 0; });
+        if (h.length < 2) return;
+        var info = document.querySelector('.livro-info');
+        if (!info) return;
+        var box = document.createElement('section');
+        box.className = 'hist-preco';
+        info.appendChild(box);
+        desenharGrafico(box, h, o);
+      }).catch(function () {});
+  }
+  function desenharGrafico(box, h, o) {
+    // largura real da caixa: no celular o texto do gráfico não encolhe
+    var W = Math.max(280, Math.min(720, (box.clientWidth || 560) - 14)), H = W < 420 ? 170 : 190, mE = 58, mD = 18, mT = 16, mB = 30;
+    var precos = h.map(function (x) { return x.preco; });
+    var min = Math.min.apply(null, precos), max = Math.max.apply(null, precos);
+    var iMin = precos.indexOf(min);
+    var folga = Math.max((max - min) * 0.15, max * 0.04);
+    var y0 = Math.max(0, min - folga), y1 = max + folga;
+    var X = function (i) { return mE + (W - mE - mD) * (h.length === 1 ? 0.5 : i / (h.length - 1)); };
+    var Y = function (v) { return mT + (H - mT - mB) * (1 - (v - y0) / (y1 - y0)); };
+    // degraus: o preço vale do dia em que foi visto até o dia seguinte
+    var d = 'M' + X(0) + ' ' + Y(h[0].preco);
+    for (var i = 1; i < h.length; i++) d += ' H' + X(i) + ' V' + Y(h[i].preco);
+    var area = d + ' V' + (H - mB) + ' H' + X(0) + ' Z';
+    var grade = [y0 + (y1 - y0) * 0.25, y0 + (y1 - y0) * 0.75].map(function (v) {
+      return '<line x1="' + mE + '" x2="' + (W - mD) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="hp-grade"/>' +
+        '<text x="' + (mE - 8) + '" y="' + (Y(v) + 4) + '" class="hp-eixo" text-anchor="end">' + C.brl(v).replace(',00', '') + '</text>';
+    }).join('');
+    var ult = h[h.length - 1];
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="hp-svg" role="img" aria-label="Gráfico do preço de ' + C.esc(o.titulo) +
+      ': de ' + C.brl(h[0].preco) + ' em ' + dataCurta(h[0].dia) + ' a ' + C.brl(ult.preco) + ' em ' + dataCurta(ult.dia) + '">' +
+      grade +
+      '<line x1="' + mE + '" x2="' + (W - mD) + '" y1="' + (H - mB) + '" y2="' + (H - mB) + '" class="hp-base"/>' +
+      '<path d="' + area + '" class="hp-area"/>' +
+      '<path d="' + d + '" class="hp-linha"/>' +
+      '<circle cx="' + X(iMin) + '" cy="' + Y(min) + '" r="5" class="hp-min"/>' +
+      '<circle cx="' + X(h.length - 1) + '" cy="' + Y(ult.preco) + '" r="5" class="hp-atual"/>' +
+      '<text x="' + mE + '" y="' + (H - 9) + '" class="hp-eixo">' + dataCurta(h[0].dia) + '</text>' +
+      '<text x="' + (W - mD) + '" y="' + (H - 9) + '" class="hp-eixo" text-anchor="end">' + dataCurta(ult.dia) + '</text>' +
+      '<line class="hp-mira" y1="' + mT + '" y2="' + (H - mB) + '" x1="0" x2="0" visibility="hidden"/>' +
+      '<circle class="hp-ponto" r="5" visibility="hidden"/>' +
+      '<rect x="' + mE + '" y="' + mT + '" width="' + (W - mE - mD) + '" height="' + (H - mT - mB) + '" fill="transparent" class="hp-alvo"/>' +
+      '</svg>';
+    var dias = h.length;
+    box.innerHTML = '<h2 class="hp-tit">Histórico de preço</h2>' +
+      '<p class="hp-resumo">Menor preço: <strong>' + C.brl(min) + '</strong> em ' + dataCurta(h[iMin].dia) +
+      ' · Maior: <strong>' + C.brl(max) + '</strong> · ' + dias + ' dias registrados</p>' +
+      '<div class="hp-caixa">' + svg + '<div class="hp-dica" hidden></div></div>' +
+      '<p class="hp-nota">Preço mais baixo visto em cada dia pelo Colecionador de Livros. O preço final é sempre o da loja.</p>';
+    // passar o dedo ou o mouse mostra o preço de cada dia
+    var el = box.querySelector('.hp-svg'), dica = box.querySelector('.hp-dica'), mira = box.querySelector('.hp-mira'), ponto = box.querySelector('.hp-ponto');
+    function mover(ev) {
+      var r = el.getBoundingClientRect();
+      var cx = ((ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left) * (W / r.width);
+      var i = Math.max(0, Math.min(h.length - 1, Math.round((cx - mE) / ((W - mE - mD) / Math.max(1, h.length - 1)))));
+      var x = X(i), y = Y(h[i].preco);
+      mira.setAttribute('x1', x); mira.setAttribute('x2', x); mira.setAttribute('visibility', 'visible');
+      ponto.setAttribute('cx', x); ponto.setAttribute('cy', y); ponto.setAttribute('visibility', 'visible');
+      dica.innerHTML = '<span>' + dataCurta(h[i].dia) + '</span><strong>' + C.brl(h[i].preco) + '</strong>';
+      dica.hidden = false;
+      var px = x * (r.width / W), larg = dica.offsetWidth;
+      dica.style.left = Math.max(0, Math.min(r.width - larg, px - larg / 2)) + 'px';
+      dica.style.top = Math.max(0, y * (r.height / H) - 52) + 'px';
+    }
+    function sair() { mira.setAttribute('visibility', 'hidden'); ponto.setAttribute('visibility', 'hidden'); dica.hidden = true; }
+    var alvo = box.querySelector('.hp-alvo');
+    alvo.addEventListener('mousemove', mover); alvo.addEventListener('mouseleave', sair);
+    alvo.addEventListener('touchstart', mover, { passive: true }); alvo.addEventListener('touchmove', mover, { passive: true }); alvo.addEventListener('touchend', sair);
   }
 
   C.ready().then(render);

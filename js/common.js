@@ -585,7 +585,7 @@
       '<a href="index.html#lancamentos">Lançamentos</a><a href="guias.html">Guias</a>' + linkAdmin + '</nav>' +
       '<nav class="rodape-col" aria-label="Sobre"><span class="rodape-h">Sobre</span>' +
       '<a href="sobre.html">Quem somos</a><a href="transparencia.html">Transparência</a>' +
-      '<a href="privacidade.html">Privacidade</a></nav>' +
+      '<a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a></nav>' +
       '<nav class="rodape-col rodape-canais" aria-label="Canais" data-rodape-canais></nav>' +
       '</div>' +
       '<div class="rodape-legal">' +

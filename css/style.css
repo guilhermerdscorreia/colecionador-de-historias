@@ -921,3 +921,31 @@ select.chip.cs-mais option { background: #fff; color: var(--tinta); }
 #em-alta .rotulo-secao { margin-bottom: 6px; }
 @media (max-width: 640px) { .lista-em-alta li:nth-child(n+6) { display: none; } }
 @media (max-width: 640px) { .tag-menor { left: 5px; right: 5px; bottom: 6px; font-size: .58rem; padding: 3px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; } .tag-menor-spot { font-size: .78rem; white-space: normal; } }
+
+/* página 404 */
+.p404-topo { display: grid; grid-template-columns: auto 1fr; gap: 34px; align-items: center; padding: 30px 0 10px; }
+.p404-num { font-family: var(--serif); font-weight: 900; font-size: clamp(5rem, 16vw, 10rem); line-height: 1; color: var(--vinho); }
+.p404-busca { display: flex; gap: 8px; max-width: 520px; margin: 14px 0 10px; }
+.p404-busca input { flex: 1; min-width: 0; font: inherit; padding: 11px 14px; border: 1.5px solid var(--tinta); border-radius: 8px; background: #fff; }
+.p404-links { color: var(--suave); }
+@media (max-width: 640px) { .p404-topo { grid-template-columns: 1fr; gap: 6px; padding-top: 14px; } }
+
+/* histórico de preço (página do livro) */
+.hist-preco { margin-top: 26px; }
+.hp-tit { font-family: var(--serif); font-size: 1.25rem; margin: 0 0 4px; }
+.hp-resumo { margin: 0 0 10px; color: var(--suave); font-size: .92rem; }
+.hp-resumo strong { color: var(--tinta); }
+.hp-caixa { position: relative; background: #fff; border: 1px solid var(--linha); border-radius: 10px; padding: 8px 6px 2px; }
+.hp-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.hp-grade { stroke: #E9E2D3; stroke-width: 1; }
+.hp-base { stroke: #CFC6B4; stroke-width: 1; }
+.hp-eixo { fill: #7A7266; font-size: 12px; font-family: Inter, sans-serif; }
+.hp-linha { fill: none; stroke: var(--verde); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.hp-area { fill: var(--verde); opacity: .08; }
+.hp-min { fill: #F6D32D; stroke: #fff; stroke-width: 2; }
+.hp-atual, .hp-ponto { fill: var(--verde); stroke: #fff; stroke-width: 2; }
+.hp-mira { stroke: #9C9384; stroke-width: 1; stroke-dasharray: 3 3; }
+.hp-alvo { cursor: crosshair; }
+.hp-dica { position: absolute; pointer-events: none; background: var(--tinta); color: #fff; border-radius: 6px; padding: 5px 9px; font-size: .82rem; line-height: 1.25; display: flex; flex-direction: column; align-items: center; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,.2); }
+.hp-dica span { opacity: .75; font-size: .75rem; }
+.hp-nota { margin: 6px 0 0; color: var(--suave); font-size: .78rem; }
