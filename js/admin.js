@@ -1148,6 +1148,8 @@
   /* preços atualizados pela automação depois do seu último carregamento não podem ser sobrescritos */
   /* correções de dados aplicadas uma vez ao rascunho (só mudam o que ainda estiver com o valor errado) */
   var CORRECOES = {
+    "To-mxt2hi9hrio": { de: { titulo: "Os irmão Karamázov: romance em quatro partes com epílogo" }, para: { titulo: "Os irmãos Karamázov" } },
+    "Go-mxt2hi9hrio": { de: { genero: "Romance" }, para: { genero: "Clássicos" } },
     "o-mxt5uyvvgyr": { de: { capaUrl: '' }, para: { capaUrl: 'https://http2.mlstatic.com/D_NQ_NP_751479-MLU74094520876_012024-F.jpg', capaAproximada: false } },
     "o-mxt5rwt6tjy": { de: { capaUrl: '' }, para: { capaUrl: 'https://http2.mlstatic.com/D_NQ_NP_649514-MLA112165617970_062026-F.jpg', capaAproximada: false } },
     'To-mxt5rwt6tjy': { de: { titulo: 'É isto um homem?: Nova edição' }, para: { titulo: 'É isto um homem?' } },
@@ -1346,11 +1348,22 @@
   function lerOlhados() { try { return JSON.parse(localStorage.getItem(CHAVE_OLHADOS) || '{}'); } catch (e) { return {}; } }
   function marcarOlhado(k) { var o = lerOlhados(); o[k] = Date.now(); try { localStorage.setItem(CHAVE_OLHADOS, JSON.stringify(o)); } catch (e) {} }
   function chaveLivro(t) { return C.semAcento(String(t || '')).replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  // palavras que contam para comparar títulos: sem artigos e sem o "s" do plural ("irmão" = "irmãos")
+  function palavrasLivro(t) {
+    return chaveLivro(t).split(' ').filter(function (w) { return w.length > 2 && !/^(os|as|uma|um|dos|das|del|the|and)$/.test(w); })
+      .map(function (w) { return w.replace(/s$/, ''); });
+  }
   function ofertaDoLivro(l) {
-    var k = chaveLivro(l.titulo);
+    var k = chaveLivro(l.titulo), pk = palavrasLivro(l.titulo);
     return ofertas.filter(function (o) {
-      var t = chaveLivro(o.titulo);
-      return t === k || t.indexOf(k + ' ') === 0 || (k.length > 8 && t.indexOf(k) !== -1);
+      // cada parte do título ("To Kill a Mockingbird: O sol é para todos") começa igual ao da lista
+      var partes = String(o.titulo || '').split(/[:–-]/).map(chaveLivro);
+      if (partes.some(function (t) { return t === k || t.indexOf(k + ' ') === 0; })) return true;
+      // ou as palavras batem, mesmo com erro de plural ("Os irmão Karamázov"), e o autor também
+      if (!pk.length) return false;
+      var po = palavrasLivro(partes[0]);
+      var autorBate = palavrasLivro(l.autor).some(function (w) { return w.length > 3 && palavrasLivro(o.autor).indexOf(w) !== -1; });
+      return autorBate && po.length === pk.length && pk.every(function (w) { return po.indexOf(w) !== -1; });
     })[0] || null;
   }
   function haQuanto(ms) {
