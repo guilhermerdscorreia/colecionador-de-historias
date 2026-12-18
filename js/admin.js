@@ -1147,6 +1147,8 @@
   /* preços atualizados pela automação depois do seu último carregamento não podem ser sobrescritos */
   /* correções de dados aplicadas uma vez ao rascunho (só mudam o que ainda estiver com o valor errado) */
   var CORRECOES = {
+    "To-mxqd6xjorhu": { de: { titulo: "O Homem Mais Rico da Babilônia: Fantástico..." }, para: { titulo: "O Homem Mais Rico da Babilônia" } },
+    "Ao-mxq80lz4hi9": { de: { autor: "Aleksei Tolstói, Junior Caramez, Yuri Martins" }, para: { autor: "Aleksei Tolstói" } },
     'Go-mxt2jbo3ede': { de: { genero: 'HQs e mangás' }, para: { genero: 'Clássicos' } },
     'Go-mxt2htfymx6': { de: { genero: 'HQs e mangás' }, para: { genero: 'Clássicos' } },
     'o-mxt2h4l253t': { de: { capaUrl: 'https://covers.openlibrary.org/b/id/8235363-L.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/jane-eyre-penguin.jpg', capaAproximada: false } },
@@ -1201,7 +1203,7 @@
     var mudou = false;
     var r = lista.map(function (o) {
       var n = o;
-      [].concat(CORRECOES[o.id] || [], CORRECOES['G' + o.id] || [], CORRECOES['T' + o.id] || []).forEach(function (c) {
+      [].concat(CORRECOES[o.id] || [], CORRECOES['G' + o.id] || [], CORRECOES['T' + o.id] || [], CORRECOES['A' + o.id] || []).forEach(function (c) {
         if (Object.keys(c.de).every(function (k) { return n[k] === c.de[k]; })) n = Object.assign({}, n, c.para);
       });
       if (n.link && C.ehLinkDeImagem(n.link)) { n = Object.assign({}, n, { link: '' }); }
