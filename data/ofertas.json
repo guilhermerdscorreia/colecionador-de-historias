@@ -142,10 +142,11 @@
   {
     "id": "o-mxt2h4l253t",
     "titulo": "Jane Eyre",
-    "edicao": "",
     "autor": "Charlotte Brontë, Fernanda Abreu",
     "editora": "Penguin-Companhia das Letras",
     "genero": "Romance",
+    "serie": "",
+    "edicao": "",
     "isbn": "9788582851395",
     "asin": "8582851391",
     "idLoja": "",
@@ -154,13 +155,13 @@
     "menorPreco": 72.36,
     "loja": "Amazon",
     "link": "https://www.amazon.com.br/Jane-Eyre-Charlotte-Bront%C3%AB/dp/8582851391?dib=eyJ2IjoiMSJ9.1mAOlNA5VIEgvvy4UGgBaDCKC8_1s3RxJwe1B4sMJeqKSRaEkPUfmr8L8T_3nIgSkLMs1wBWKXSL6MQfS7xX3HQHfoGyv4-dqVGN4thx1MUL33Yq61MRKkBowoWAsF_vIZAB9jtxVSOrCBrgNJzGLHcC1tE_feIN74FMod8oSl2wZV4QLVTO9JV3yk3Oa-na1Od7-GIVynvmV4aM7s7ypGJgFl_-8mY1m8GozBIjNQo.De0m07jd7gK7blV1nvVii2TYUWabR-ZSuWvV7MMmdVE&dib_tag=se&keywords=Jane+Eyre+Charlotte+Bront%C3%AB&qid=1797603094&s=books&sr=1-2",
-    "capaUrl": "https://covers.openlibrary.org/b/id/8235363-L.jpg",
-    "capaAproximada": true,
+    "capaUrl": "https://colecionadordelivros.com.br/img/capas/jane-eyre-penguin.jpg",
+    "capaAproximada": false,
     "atualizadoEm": "2026-12-18T14:11:44.630Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "monitorar": false
   },
   {
     "id": "o-mxt2g5ioifz",
