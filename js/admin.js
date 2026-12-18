@@ -1147,6 +1147,7 @@
   /* preços atualizados pela automação depois do seu último carregamento não podem ser sobrescritos */
   /* correções de dados aplicadas uma vez ao rascunho (só mudam o que ainda estiver com o valor errado) */
   var CORRECOES = {
+    'o-mxt2h4l253t': { de: { capaUrl: 'https://covers.openlibrary.org/b/id/8235363-L.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/jane-eyre-penguin.jpg', capaAproximada: false } },
     'To-mxq80lz384q': { de: { titulo: 'São Bernando' }, para: { titulo: 'São Bernardo' } },
     'o-mxrn3orcowb': { de: { capaUrl: 'https://covers.openlibrary.org/b/id/15156101-L.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/quincas-borba-principis.jpg', capaAproximada: false } },
     'o-mxrn3orc0b8': { de: { capaUrl: 'https://covers.openlibrary.org/b/id/15200524-L.jpg' }, para: { capaUrl: 'https://colecionadordelivros.com.br/img/capas/revolucao-dos-bichos-principis.jpg', capaAproximada: false } },
