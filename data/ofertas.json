@@ -253,13 +253,14 @@
     "menorPreco": 16.48,
     "loja": "Amazon",
     "link": "https://www.amazon.com.br/Mulherzinhas-Louisa-May-Alcott/dp/6550970008?dib=eyJ2IjoiMSJ9.u4O_tcDEco7z2JyDA0ZP_dUaLESUgHdeL05GUtsoN8aj5IKzlO8T6bprsph0GLjkeiwcwMmpuoq7XvQ7BaLLv50R0SGDxEvTsoLvRKAFuxgWGjaq7b76VBThUSvLlH97nU-qC8aadDYDOsxiX5qGMz0cNkLcp2tNHbHMI_9N701i8dm1XWAzmijMmPyLd5yGYFYPF1h42SWdd2sYJfIai7_YGgKFSby_M2OFfCInG5Y.eSgoRaiuFXK3ynKgvQWJhAV2ubJLCLzpY1-KO8_XNdw&dib_tag=se&keywords=Mulherzinhas+Louisa+May+Alcott&qid=1797608597&s=books&sr=1-1",
-    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_923966-MLA116383503956_092026-F.webp",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_923966-MLA116383503956_092026-O.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-18T15:43:23.149Z",
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxt2jbo3ede",
@@ -3553,13 +3554,12 @@
     "menorPreco": 10.95,
     "loja": "Amazon",
     "link": "https://www.amazon.com.br/Pequeno-Pr%C3%ADncipe-Edi%C3%A7%C3%A3o-Luxo-Almofadada/dp/6589647194?__mk_pt_BR=%C3%85M%C3%85%C5%BD%C3%95%C3%91&crid=391XLGRH6CDYK&dib=eyJ2IjoiMSJ9.ZbKFxRRtUvRocDQsqRVfWai6uP_qOfzndQwePL-1bo3TDuAT5dQ2sGtdjxc_7mJe9H-cQm7FolA-nOZlp3MTbzKG78ixxYD_iVayfy3Jyql53Oh59PVElkC-hBtCTTFRusjRt1c7uVmQIZMOwdjTmJ9wwkMbY0lSPgwylKHfqQrCG_7oPmkJ_sH2TbmqSulUmyqkqslbwTLUKwM9wXaYY061Dn-Z8125amqCqTwoOxMrMLGKhPFHeqemMdB14chR54ZhgRLZp8GavFQRliVcGcohHFlcVD_2Vu6X6wGRDPU.rIcv-HW-7YuCl3HCEkgq6A-D-FJ4DlgXI48MA--vrHA&dib_tag=se&keywords=o+pequeno+principe&qid=1797636044&sprefix=o+pequeno+princi%2Caps%2C235&sr=8-5",
-    "capaUrl": "https://covers.openlibrary.org/b/id/15231561-L.jpg",
-    "capaAproximada": true,
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_894998-MLA113307863247_062026-F.webp",
+    "capaAproximada": false,
     "atualizadoEm": "2026-12-18T23:21:13.208Z",
     "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "monitorar": false
   }
 ]
