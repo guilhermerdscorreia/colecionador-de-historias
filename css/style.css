@@ -1083,3 +1083,5 @@ body.com-barra-compra .rodape { padding-bottom: 90px; }
 .ex-mais[open] .ex-fechar { display: inline; }
 .ex-mais summary:focus { outline: none; }
 .ex-mais summary:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; border-radius: 4px; }
+/* capas montadas pelo servidor trazem width/height no <img>: a altura segue a proporção 2:3, não os 600 px fixos */
+.capa-img { height: auto; }
