@@ -1,5 +1,28 @@
 [
   {
+    "id": "o-mxun26jyl3y",
+    "titulo": "O Código Da Vinci",
+    "edicao": "",
+    "autor": "Dan Brown",
+    "editora": "Editora Arqueiro Ltda",
+    "genero": "Literatura e ficção",
+    "isbn": "9786555658118",
+    "asin": "6555658118",
+    "idLoja": "",
+    "precoCapa": 79.9,
+    "precoAtual": 46.99,
+    "menorPreco": 46.99,
+    "loja": "Amazon",
+    "link": "https://www.amazon.com.br/C%C3%B3digo-Vinci-Robert-Langdon-Livro/dp/6555658118?dib=eyJ2IjoiMSJ9.JDX4dBH2bTGNxUr5zWUFBxwrxTrYVolSMcvN0GH91U801OYPQjFoaxOieObVQ3b2OJ0XY6ZV7zo7hr7t6nM4ADLd9PiTmmRZaTDS6M-mrATk_wVEezoGU-8HYdJukDyBzWGiWIQnvVz3_RTSLNZL50cqDDNDr3QX6phieuxcqDekaGmsAZo78OtgCbsMd29TMKn-tWI__QKo9qEi7Xqar3-RKBGfETitTT74_hQvY8Q.28-4uIVogrO1up3fihe7nHao0InaTyiVPfJEh1T3XBs&dib_tag=se&keywords=O+c%C3%B3digo+Da+Vinci+Dan+Brown&qid=1797698137&s=books&sr=1-2",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_857571-MLA112165556746_062026-F.jpg",
+    "capaAproximada": false,
+    "atualizadoEm": "2026-12-19T16:35:45.454Z",
+    "destaque": false,
+    "preVenda": "",
+    "monitorar": false,
+    "capaVerificada": 5
+  },
+  {
     "id": "o-mxun0qh25lk",
     "titulo": "Coraline",
     "edicao": "Capa dura",
