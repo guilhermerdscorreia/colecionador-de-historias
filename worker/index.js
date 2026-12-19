@@ -42,35 +42,6 @@ export class Pedidos extends DurableObject {
     this.porIp = new Map(); // ip -> [instantes] (só em memória)
   }
   async fetch(request) {
-    if (url.pathname === '/interno/robo') {
-      let c = {}; try { c = await request.json(); } catch (e) {}
-      const robo = String(c.robo || '').slice(0, 30), tipo = String(c.tipo || '').slice(0, 20);
-      if (robo && tipo) this.sql.exec('INSERT INTO robos (dia, robo, tipo, n) VALUES (?, ?, ?, 1) ON CONFLICT(dia, robo, tipo) DO UPDATE SET n = n + 1', hojeSP(), robo, tipo);
-      return Response.json({ ok: true });
-    }
-    if (url.pathname === '/interno/livro') {
-      let id = url.searchParams.get('id') || '';
-      const slug = url.searchParams.get('slug') || '';
-      if (!id && slug) { const r = this.sql.exec('SELECT id FROM slugs WHERE slug = ?', slug).toArray()[0]; id = r ? r.id : ''; }
-      const l = id ? this.sql.exec('SELECT slug, dados, visto FROM livros WHERE id = ?', id).toArray()[0] : null;
-      const historico = id ? this.sql.exec('SELECT dia, preco FROM precos WHERE id = ? ORDER BY dia', id).toArray() : [];
-      return Response.json({ id, slug: l ? l.slug : '', visto: l ? l.visto : '', dados: l ? JSON.parse(l.dados) : null, historico });
-    }
-    if (url.pathname === '/interno/arquivo') {
-      return Response.json(this.sql.exec("SELECT slug, visto FROM livros WHERE visto >= date('now', '-180 days')").toArray());
-    }
-    if (url.pathname === '/api/entrada' && request.method === 'POST') {
-      let c = {}; try { c = await request.json(); } catch (e) {}
-      const origem = String(c.origem || '');
-      if (!ORIGENS.has(origem)) return Response.json({ ok: false }, { status: 400 });
-      const ip = request.headers.get('cf-connecting-ip') || 'x', agora = Date.now();
-      const lista = (this.porIpEntrada.get(ip) || []).filter((t) => t > agora - 3600000);
-      if (lista.length >= 30) return Response.json({ ok: false }, { status: 429 });
-      lista.push(agora); this.porIpEntrada.set(ip, lista);
-      if (this.porIpEntrada.size > 5000) this.porIpEntrada.clear();
-      this.sql.exec('INSERT INTO entradas (dia, origem, n) VALUES (?, ?, 1) ON CONFLICT(dia, origem) DO UPDATE SET n = n + 1', hojeSP(), origem);
-      return Response.json({ ok: true });
-    }
     if (request.method === 'POST') {
       let corpo = {};
       try { corpo = await request.json(); } catch (e) { /* corpo inválido */ }
@@ -145,6 +116,35 @@ export class Estatisticas extends DurableObject {
     if (url.pathname === '/interno/precos') {
       const ofertas = await request.json();
       return Response.json({ gravados: this.registrarPrecos(Array.isArray(ofertas) ? ofertas : []) });
+    }
+    if (url.pathname === '/interno/robo') {
+      let c = {}; try { c = await request.json(); } catch (e) {}
+      const robo = String(c.robo || '').slice(0, 30), tipo = String(c.tipo || '').slice(0, 20);
+      if (robo && tipo) this.sql.exec('INSERT INTO robos (dia, robo, tipo, n) VALUES (?, ?, ?, 1) ON CONFLICT(dia, robo, tipo) DO UPDATE SET n = n + 1', hojeSP(), robo, tipo);
+      return Response.json({ ok: true });
+    }
+    if (url.pathname === '/interno/livro') {
+      let id = url.searchParams.get('id') || '';
+      const slug = url.searchParams.get('slug') || '';
+      if (!id && slug) { const r = this.sql.exec('SELECT id FROM slugs WHERE slug = ?', slug).toArray()[0]; id = r ? r.id : ''; }
+      const l = id ? this.sql.exec('SELECT slug, dados, visto FROM livros WHERE id = ?', id).toArray()[0] : null;
+      const historico = id ? this.sql.exec('SELECT dia, preco FROM precos WHERE id = ? ORDER BY dia', id).toArray() : [];
+      return Response.json({ id, slug: l ? l.slug : '', visto: l ? l.visto : '', dados: l ? JSON.parse(l.dados) : null, historico });
+    }
+    if (url.pathname === '/interno/arquivo') {
+      return Response.json(this.sql.exec("SELECT slug, visto FROM livros WHERE visto >= date('now', '-180 days')").toArray());
+    }
+    if (url.pathname === '/api/entrada' && request.method === 'POST') {
+      let c = {}; try { c = await request.json(); } catch (e) {}
+      const origem = String(c.origem || '');
+      if (!ORIGENS.has(origem)) return Response.json({ ok: false }, { status: 400 });
+      const ip = request.headers.get('cf-connecting-ip') || 'x', agora = Date.now();
+      const lista = (this.porIpEntrada.get(ip) || []).filter((t) => t > agora - 3600000);
+      if (lista.length >= 30) return Response.json({ ok: false }, { status: 429 });
+      lista.push(agora); this.porIpEntrada.set(ip, lista);
+      if (this.porIpEntrada.size > 5000) this.porIpEntrada.clear();
+      this.sql.exec('INSERT INTO entradas (dia, origem, n) VALUES (?, ?, 1) ON CONFLICT(dia, origem) DO UPDATE SET n = n + 1', hojeSP(), origem);
+      return Response.json({ ok: true });
     }
     if (request.method === 'POST') {
       let corpo = {};
@@ -307,7 +307,8 @@ async function paginaInicio(request, env) {
 async function sitemap(request, env) {
   const url = new URL(request.url);
   const ix = await carregar(env, url.origin);
-  const arquivo = (await interno(env, '/interno/arquivo')) || [];
+  const r = await interno(env, '/interno/arquivo');
+  const arquivo = Array.isArray(r) ? r : [];
   return new Response(sitemapXML(ix, arquivo), { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 }
 
