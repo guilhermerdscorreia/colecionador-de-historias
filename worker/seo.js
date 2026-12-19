@@ -352,20 +352,20 @@ export function paginaHub(ix, tipo, g, origin) {
 export function explorarHTML(ix) {
   // um cartão por tipo: os 4 com mais ofertas à vista e o resto guardado em "ver todos" (os links seguem na página para o Google)
   const GRUPOS = [
-    ['genero', 'Gêneros', '📚', 'Comece pelo tipo de livro que você gosta.', 'gêneros'],
-    ['autor', 'Autores', '✍️', 'Todas as ofertas de quem você já lê.', 'autores'],
-    ['serie', 'Séries', '🔢', 'Os volumes em oferta, na ordem de leitura.', 'séries'],
-    ['edicoes', 'Compare edições', '⚖️', 'Capa comum, capa dura e luxo lado a lado.', 'livros'],
-    ['editora', 'Editoras', '🏷️', 'Ofertas da sua editora favorita.', 'editoras']
+    ['genero', 'Gêneros', '📚', 'Comece pelo tipo de livro que você gosta.', 'os', 'gêneros'],
+    ['autor', 'Autores', '✍️', 'Todas as ofertas de quem você já lê.', 'os', 'autores'],
+    ['serie', 'Séries', '🔢', 'Os volumes em oferta, na ordem de leitura.', 'as', 'séries'],
+    ['edicoes', 'Compare edições', '⚖️', 'Capa comum, capa dura e luxo lado a lado.', 'os', 'livros'],
+    ['editora', 'Editoras', '🏷️', 'Ofertas da sua editora favorita.', 'as', 'editoras']
   ];
   const item = (tipo, g) => '<li><a href="/' + tipo + '/' + g.slug + '"><span>' + esc(g.nome) + '</span><small>' + g.livros.length + (g.livros.length === 1 ? ' oferta' : ' ofertas') + '</small></a></li>';
-  const cartoes = GRUPOS.map(([tipo, nome, ico, frase, plural]) => {
+  const cartoes = GRUPOS.map(([tipo, nome, ico, frase, artigo, plural]) => {
     const l = [...ix.hubs[tipo].values()].filter((g) => indexavel(tipo, g)).sort((a, b) => b.livros.length - a.livros.length);
     if (!l.length) return '';
     const vis = l.slice(0, 4), resto = l.slice(4);
     return '<div class="explorar-cartao"><h3><span class="ex-ico" aria-hidden="true">' + ico + '</span>' + nome + '</h3><p class="ex-frase">' + frase + '</p>' +
       '<ul class="ex-lista">' + vis.map((g) => item(tipo, g)).join('') + '</ul>' +
-      (resto.length ? '<details class="ex-mais"><summary>Ver todos os ' + l.length + ' ' + plural + '</summary><ul class="ex-lista">' + resto.map((g) => item(tipo, g)).join('') + '</ul></details>' : '') +
+      (resto.length ? '<details class="ex-mais"><summary><span class="ex-abrir">Ver ' + (artigo === 'as' ? 'todas as ' : 'todos os ') + l.length + ' ' + plural + '</span><span class="ex-fechar">Mostrar menos</span></summary><ul class="ex-lista">' + resto.map((g) => item(tipo, g)).join('') + '</ul></details>' : '') +
       '</div>';
   }).join('');
   return '<section class="wrap secao explorar" aria-labelledby="explorar-tit"><div class="secao-topo"><div><h2 class="secao-tit" id="explorar-tit">Explore as ofertas</h2>' +
