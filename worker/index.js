@@ -469,6 +469,7 @@ export default {
         return redirecionar(url.origin + '/serie/' + N.slugify(url.searchParams.get('s')));
       }
     } catch (e) {
+      if (url.searchParams.get('diag') === 'seo') return new Response(String(e && e.stack || e), { status: 500, headers: { 'content-type': 'text/plain; charset=utf-8' } });
       // qualquer falha aqui: entrega a página normal (o site nunca fica fora do ar por causa do SEO)
       if (url.pathname.startsWith('/livro/') || /^\/(autor|editora|serie|genero|edicoes)\//.test(url.pathname)) return env.ASSETS.fetch(new Request(url.origin + '/'));
       return env.ASSETS.fetch(request);
