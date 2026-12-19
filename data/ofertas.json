@@ -805,7 +805,8 @@
     "preVenda": "",
     "aviso": "",
     "comentario": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxrxag7tr1s",
