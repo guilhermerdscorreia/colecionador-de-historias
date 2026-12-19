@@ -8,7 +8,16 @@
   C.renderFooter(document.getElementById('site-footer'));
 
   var todas = [];
-  var estado = { genero: 'Todos', teto: 0, ultimoTeto: 30, q: '', ordem: 'populares' };   // teto 0 = sem limite de preço
+  var estado = { genero: 'Todos', teto: 0, ultimoTeto: 30, q: '', ordem: 'populares', formato: '', descMin: 0 };
+  /* formato pela edição, pelo título e pela categoria: capa dura, luxo, box, bolso, especial */
+  var FORMATOS = {
+    'capa-dura': function (t, o) { return /capa dura/.test(t); },
+    'luxo': function (t, o) { return /luxo/.test(t); },
+    'box': function (t, o) { return o.genero === 'Box e coleções' || /\bbox\b|colecao completa|kit /.test(t); },
+    'bolso': function (t, o) { return /bolso|pocket/.test(t); },
+    'especial': function (t, o) { return /especial|comemorativa|colecionador|ilustrad/.test(t); }
+  };
+  function textoFormato(o) { return C.semAcento([o.edicao, o.titulo].join(' ')); }   // teto 0 = sem limite de preço
 
   var elChips = document.getElementById('chips');
   var elGrade = document.getElementById('grade');
@@ -24,7 +33,7 @@
       '<a class="card-capa" href="' + esc(href) + '" aria-label="Ver detalhes de ' + esc(o.titulo) + '">' +
       C.capaHTML(o) +
       (p > 0 ? '<span class="fita">-' + p + '%</span>' : '') +
-      (o.preVenda ? '<span class="tag-pre">Pré-venda</span>' : '') +
+      (o.preVenda ? '<span class="tag-pre">Pré-venda</span>' : (C.ehNovo(o) ? '<span class="tag-pre tag-novo">Novo</span>' : '')) +
       (C.menorEm30(o, est) ? '<span class="tag-menor">🔥 Menor preço em 30 dias</span>' : '') +
       '</a>' +
       '<div class="card-corpo">' +
@@ -34,6 +43,7 @@
       '<div class="preco-linha"><strong class="preco">' + C.brl(o.precoAtual) + '</strong>' +
       (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + C.brl(o.precoCapa) + '</s>' : '') + '</div>' +
       (o.aviso ? '<p class="aviso-oferta">⚠ ' + esc(o.aviso) + '</p>' : '') +
+      (est && est.cliques1 && est.cliques1[o.id] >= 5 ? '<p class="cliques-hoje">🔥 ' + est.cliques1[o.id] + ' cliques hoje</p>' : '') +
       '<p class="card-meta"><span class="loja loja-' + C.slugLoja(o.loja) + '">' + esc(o.loja) + '</span>' +
       '<span>' + esc(C.quando(o.atualizadoEm)) + '</span></p>' +
       '<div class="card-acoes"><a class="btn btn-verde" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Ver oferta ↗</a>' +
@@ -57,6 +67,8 @@
     return todas.filter(function (o) {
       if (estado.genero !== 'Todos' && o.genero !== estado.genero) return false;
       if (estado.teto && !(o.precoAtual <= estado.teto)) return false;
+      if (estado.formato && !FORMATOS[estado.formato](textoFormato(o), o)) return false;
+      if (estado.descMin && C.pct(o) < estado.descMin) return false;
       if (q) {
         var alvo = C.semAcento([o.titulo, o.autor, o.editora, o.isbn, o.genero].join(' '));
         if (alvo.indexOf(q) === -1) return false;
@@ -99,12 +111,14 @@
       itens[i].innerHTML = esc(t ? rotuloTeto(t) : 'Qualquer preço') + '<small>' + n + '</small>';
     }
     var bT = document.getElementById('f-todos');
-    bT.setAttribute('aria-pressed', String(estado.genero === 'Todos' && !estado.teto));
+    bT.setAttribute('aria-pressed', String(estado.genero === 'Todos' && !estado.teto && !estado.formato && !estado.descMin));
     bT.innerHTML = 'Todos<small>' + todas.length + '</small>';
   }
 
   function limparFiltros() {
-    estado.genero = 'Todos'; estado.teto = 0;
+    estado.genero = 'Todos'; estado.teto = 0; estado.formato = ''; estado.descMin = 0;
+    var ff = document.getElementById('f-formato'), fd = document.getElementById('f-desc');
+    if (ff) ff.value = ''; if (fd) fd.value = '0';
     renderChips(); renderGrade();
   }
 
@@ -115,7 +129,7 @@
     var antes = mostrando;
     mostrando = mais ? mostrando + POR_VEZ : POR_VEZ;
     var lista = ordenar(filtrar(), estado.ordem);
-    var filtrando = estado.genero !== 'Todos' || !!estado.teto || estado.q.trim() !== '';
+    var filtrando = estado.genero !== 'Todos' || !!estado.teto || !!estado.formato || !!estado.descMin || estado.q.trim() !== '';
     elTitulo.textContent = estado.q.trim() ? 'Resultados da busca' : (filtrando ? 'Ofertas filtradas' : 'Todas as ofertas');
     elContagem.textContent = lista.length + (lista.length === 1 ? ' oferta encontrada' : ' ofertas encontradas');
     if (!lista.length) {
@@ -230,6 +244,8 @@
     limparFiltros();
   });
 
+  document.getElementById('f-formato').addEventListener('change', function (e) { estado.formato = e.target.value; renderChips(); renderGrade(); });
+  document.getElementById('f-desc').addEventListener('change', function (e) { estado.descMin = Number(e.target.value) || 0; renderChips(); renderGrade(); });
   document.getElementById('ordem').addEventListener('change', function (e) {
     estado.ordem = e.target.value; renderGrade();
   });
@@ -415,7 +431,8 @@
       if (!d) return;
       est = d;
       renderEmAlta();
-      if (todas.some(function (o) { return C.menorEm30(o, d); })) { renderSpotlight(); renderRecentes(); renderGrade(); C.marcarBotoes(); }
+      var temCliques = d.cliques1 && Object.keys(d.cliques1).some(function (k) { return d.cliques1[k] >= 5; });
+      if (temCliques || todas.some(function (o) { return C.menorEm30(o, d); })) { renderSpotlight(); renderRecentes(); renderGrade(); C.marcarBotoes(); }
     });
     if (/^#(lancamentos|canais|pedir|ofertas)$/.test(location.hash)) {   // seções que só aparecem depois de carregar
       var alvo = document.querySelector(location.hash); if (alvo) setTimeout(function () { alvo.scrollIntoView(); }, 60);

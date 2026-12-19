@@ -589,7 +589,7 @@
       '<a href="index.html#ofertas">Ofertas</a><a href="series.html">Séries</a>' +
       '<a href="index.html#lancamentos">Lançamentos</a><a href="guias.html">Guias</a>' + linkAdmin + '</nav>' +
       '<nav class="rodape-col" aria-label="Sobre"><span class="rodape-h">Sobre</span>' +
-      '<a href="sobre.html">Quem somos</a><a href="transparencia.html">Transparência</a>' +
+      '<a href="sobre.html">Quem somos</a><a href="como-funciona.html">Como funciona</a><a href="transparencia.html">Transparência</a>' +
       '<a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a></nav>' +
       '<nav class="rodape-col rodape-canais" aria-label="Canais" data-rodape-canais></nav>' +
       '</div>' +
@@ -976,6 +976,13 @@
   /* endereços legíveis: /livro/o-pequeno-principe-harperkids-capa-dura (montados no servidor para o Google).
      No PC (localhost) não há servidor de páginas: usa o endereço antigo. */
   function urlLivro(o) { return IS_LOCAL ? 'livro.html?id=' + encodeURIComponent(o.id) : '/livro/' + NUCLEO.slugLivro(o); }
+  /* oferta cadastrada há menos de 24 h (o id guarda o momento do cadastro: o-<tempo em base 36>...) */
+  function ehNovo(o) {
+    var m = /^o-([0-9a-z]{8})/.exec(String(o && o.id || ''));
+    if (!m) return false;
+    var t = parseInt(m[1], 36);
+    return t > 1.6e12 && Date.now() - t < 864e5 && Date.now() - t >= 0;
+  }
   function urlSerie(nome) { var s = NUCLEO.slugify(nome); return IS_LOCAL ? 'series.html?s=' + encodeURIComponent(s) : '/serie/' + s; }
 
   /* de onde veio a visita (só o tipo do site: google, instagram...; nada pessoal), guardado até fechar a aba */
@@ -1000,7 +1007,9 @@
   function registrarEntrada() {
     if (IS_LOCAL || /admin/.test(location.pathname)) return;
     try { if (sessionStorage.getItem('cdh_entrada')) return; sessionStorage.setItem('cdh_entrada', '1'); } catch (e) { return; }
-    var corpo = JSON.stringify({ origem: origemVisita() });
+    var volta = false;
+    try { volta = !!localStorage.getItem('cdh_ja_visitou'); localStorage.setItem('cdh_ja_visitou', new Date().toISOString().slice(0, 10)); } catch (e) {}
+    var corpo = JSON.stringify({ origem: origemVisita(), volta: volta });
     try { if (navigator.sendBeacon && navigator.sendBeacon('/api/entrada', new Blob([corpo], { type: 'application/json' }))) return; } catch (e) {}
     fetch('/api/entrada', { method: 'POST', headers: { 'content-type': 'application/json' }, body: corpo, keepalive: true }).catch(function () {});
   }
@@ -1047,6 +1056,7 @@
     brl: brl,
     pct: pct,
     urlLivro: urlLivro,
+    ehNovo: ehNovo,
     urlSerie: urlSerie,
     slugify: NUCLEO.slugify,
     slugLoja: slugLoja,

@@ -1,0 +1,32 @@
+# Bot de avisos de preço: mostra o nome do bot (info) ou liga o webhook no site (ligar).
+# O segredo do webhook é derivado do token, do mesmo jeito que o servidor (worker/index.js) calcula.
+name: Telegram - avisos de preço
+on:
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: 'info = mostra o nome do bot; ligar = liga o webhook; desligar = remove o webhook'
+        required: true
+        default: info
+permissions:
+  contents: read
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bot
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ACAO: ${{ github.event.inputs.acao }}
+        run: |
+          set -e
+          if [ -z "$TOKEN" ]; then echo "TELEGRAM_BOT_TOKEN não configurado"; exit 1; fi
+          API="https://api.telegram.org/bot$TOKEN"
+          echo "Bot:"; curl -s "$API/getMe" | python3 -c "import json,sys; d=json.load(sys.stdin)['result']; print('username =', d.get('username'))"
+          if [ "$ACAO" = "ligar" ]; then
+            SECRET=$(printf 'cdh-webhook:%s' "$TOKEN" | sha256sum | cut -c1-48)
+            curl -s "$API/setWebhook" -d "url=https://colecionadordelivros.com.br/api/telegram" -d "secret_token=$SECRET" -d 'allowed_updates=["message"]' -d "drop_pending_updates=true" | python3 -c "import json,sys; print(json.load(sys.stdin))"
+            curl -s "$API/setMyCommands" -H 'content-type: application/json' -d '{"commands":[{"command":"avisos","description":"Livros que você acompanha"},{"command":"parar","description":"Cancelar todos os avisos"}]}' > /dev/null
+          fi
+          if [ "$ACAO" = "desligar" ]; then curl -s "$API/deleteWebhook" | python3 -c "import json,sys; print(json.load(sys.stdin))"; fi
+          echo "Webhook:"; curl -s "$API/getWebhookInfo" | python3 -c "import json,sys; d=json.load(sys.stdin)['result']; print({k: d.get(k) for k in ('url','pending_update_count','last_error_message','last_error_date')})"

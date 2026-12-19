@@ -223,6 +223,8 @@ export function paginaLivroDados(ix, o, hist, origin, arquivado) {
     (o.edicao ? '<dt>Edição</dt><dd>' + esc(o.edicao) + '</dd>' : '') + (o.genero ? '<dt>Gênero</dt><dd>' + esc(o.genero) + '</dd>' : '') + (o.isbn ? '<dt>ISBN</dt><dd>' + esc(o.isbn) + '</dd>' : '') + '</dl>';
   const autorHub = hubDe(ix, 'autor', o);
   const autorHTML = o.autor ? (autorHub ? '<a href="/autor/' + autorHub.slug + '">' + esc(o.autor) + '</a>' : esc(o.autor)) : '';
+  const bot = String(ix.cfg.telegramBot || '').replace(/^@/, '');
+  const avisoBtn = (txt) => bot ? '<a class="btn btn-claro btn-aviso" href="https://t.me/' + esc(bot) + '?start=a_' + esc(o.id) + '" target="_blank" rel="noopener">' + txt + '</a>' : '';
   const capaHTML = capa ? '<img class="capa-img" src="' + esc(capa) + '" alt="Capa de ' + esc(o.titulo) + '" width="400" height="600">' : '';
   let principal;
   if (ativo) {
@@ -234,6 +236,7 @@ export function paginaLivroDados(ix, o, hist, origin, arquivado) {
       (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + brl(o.precoCapa) + '</s>' : '') + (p > 0 ? '<span class="desc">-' + p + '%</span>' : '') + '</div>' +
       '<p class="card-meta">' + esc(o.loja) + ' · conferido em ' + dataBR(o.atualizadoEm) + '</p>' +
       '<a class="btn btn-verde" href="' + esc(linkFinal(o, ix.cfg)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Ver oferta na ' + esc(o.loja) + ' ↗</a>' +
+      avisoBtn('🔔 Avisar quando baixar') +
       '<p class="nota">O preço final é sempre o mostrado na loja no momento da compra. Você não paga nada a mais por comprar pelo nosso link.</p></div>' +
       ficha + '</div></section>';
   } else {
@@ -244,7 +247,7 @@ export function paginaLivroDados(ix, o, hist, origin, arquivado) {
       '<div class="caixa-preco sem-oferta"><p><strong>Sem oferta boa agora.</strong> ' +
       (ult ? 'O último preço registrado foi ' + brl(ult.preco) + ' na ' + esc(o.loja || 'loja') + ', em ' + dataBR(ult.dia) + '.' : 'Este livro saiu da lista de ofertas.') + '</p>' +
       '<a class="btn btn-claro" href="' + esc(linkFinal(o, ix.cfg)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Ver o preço de hoje na ' + esc(o.loja || 'loja') + ' ↗</a>' +
-      '<p class="nota">Quer ser avisado quando ele voltar a ficar barato? <a href="/#pedir">Peça o livro</a> e acompanhe os canais do site.</p></div>' +
+      (bot ? avisoBtn('🔔 Avisar quando voltar') + '<p class="nota">O aviso chega pelo Telegram, sem cadastro.</p>' : '<p class="nota">Quer ser avisado quando ele voltar a ficar barato? <a href="/#pedir">Peça o livro</a> e acompanhe os canais do site.</p>') + '</div>' +
       ficha + '</div></section>';
   }
   let extra = '';
@@ -373,7 +376,7 @@ export function sitemapXML(ix, arquivo) {
   const dia = (iso) => String(iso || '').slice(0, 10);
   const maisNovo = (l) => l.map((x) => dia(x.atualizadoEm)).filter(Boolean).sort().pop() || '';
   add('/', maisNovo(ix.pub));
-  ['/guias', '/series', '/guia-livro-barato', '/guia-onde-comprar', '/guia-qual-edicao', '/sobre', '/transparencia'].forEach((u) => add(u, ''));
+  ['/guias', '/series', '/guia-livro-barato', '/guia-onde-comprar', '/guia-qual-edicao', '/sobre', '/como-funciona', '/transparencia'].forEach((u) => add(u, ''));
   const vistos = new Set();
   for (const o of ix.pub) {
     const s = ix.slugDe.get(o.id);

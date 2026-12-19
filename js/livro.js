@@ -42,7 +42,11 @@
 
     var edicoes = C.outrasEdicoes(o, todas);
     var idsEd = edicoes.map(function (x) { return x.id; });
-    var relacionados = todas.filter(function (x) { return x.genero === o.genero && x.id !== o.id && !x.preVenda && idsEd.indexOf(x.id) === -1; }).slice(0, 4);
+    // "Você também pode gostar": mesmo autor e mesma série primeiro, depois o mesmo gênero (com mais desconto)
+    var autor1 = String(o.autor || '').split(',')[0].trim(), serie = C.serieDe(o);
+    var pontos = function (x) { return (serie && C.serieDe(x) === serie ? 4 : 0) + (autor1 && String(x.autor || '').split(',')[0].trim() === autor1 ? 3 : 0) + (x.genero === o.genero ? 1 : 0); };
+    var relacionados = todas.filter(function (x) { return x.id !== o.id && !x.preVenda && idsEd.indexOf(x.id) === -1 && pontos(x) > 0; })
+      .sort(function (a, b) { return pontos(b) - pontos(a) || C.pct(b) - C.pct(a); }).slice(0, 8);
 
     function cardEdicao(x) {
       var href = C.urlLivro(x);
@@ -68,6 +72,7 @@
         '<div class="preco-linha"><strong class="preco">' + C.brl(x.precoAtual) + '</strong></div></div></article>';
     }
 
+    var bot = String(C.getConfig().telegramBot || '').replace(/^@/, '');
     var menorBadge = (o.menorPreco && o.precoAtual <= o.menorPreco && p > 0)
       ? '<span class="menor-preco-tag">Menor preço registrado</span>'
       : '';
@@ -94,6 +99,7 @@
       '<a class="btn ' + (o.preVenda ? 'btn-vinho' : 'btn-verde') + '" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' +
       (o.preVenda ? 'Garantir na ' : 'Ver oferta na ') + esc(o.loja) + ' ↗</a>' +
       C.botaoColecaoHTML(o, true) +
+      (bot ? '<a class="btn btn-claro btn-aviso" href="https://t.me/' + esc(bot) + '?start=a_' + esc(o.id) + '" target="_blank" rel="noopener" data-aviso-tg>🔔 Avisar quando baixar</a>' : '') +
       '<p class="nota">O preço final é sempre o mostrado na loja no momento da compra. Você não paga nada a mais por comprar pelo nosso link.</p>' +
       '</div>' +
       '<dl class="ficha">' +
@@ -103,6 +109,7 @@
       (o.isbn ? '<dt>ISBN</dt><dd>' + esc(o.isbn) + '</dd>' : '') +
       (o.preVenda ? '<dt>Chegada prevista</dt><dd>' + esc(C.dataBR(o.preVenda)) + '</dd>' : '') +
       '</dl>' + comparacao +
+      '<p class="avisar-preco"><button type="button" class="link-btn" data-preco-errado>Preço diferente na loja? Avise a gente</button><span class="avisar-preco-ok" hidden>Obrigado! Vamos conferir este preço.</span></p>' +
       '</div></section>' +
       (edicoes.length
         ? '<section class="secao" id="outras-edicoes"><div class="secao-topo"><div><h2 class="secao-tit">Outras edições deste livro</h2>' +
@@ -110,11 +117,17 @@
         '<div class="grade">' + edicoes.map(cardEdicao).join('') + '</div></section>'
         : '') +
       (relacionados.length
-        ? '<section class="secao"><div class="secao-topo"><h2 class="secao-tit">Mais em ' + esc(o.genero) + '</h2></div>' +
+        ? '<section class="secao" id="voce-tambem"><div class="secao-topo"><div><h2 class="secao-tit">Você também pode gostar</h2><p class="secao-sub">Do mesmo autor, da mesma série e do mesmo gênero, em oferta agora.</p></div></div>' +
         '<div class="grade">' + relacionados.map(cardMini).join('') + '</div></section>'
         : '');
 
     if (extra) el.appendChild(extra);
+    var bErr = el.querySelector('[data-preco-errado]');
+    if (bErr) bErr.addEventListener('click', function () {
+      bErr.disabled = true;
+      fetch('/api/pedidos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ texto: ('[preço] ' + o.titulo + (o.edicao ? ' (' + o.edicao + ')' : '') + ' · ' + C.brl(o.precoAtual)).slice(0, 120) }) })
+        .catch(function () {}).then(function () { bErr.hidden = true; bErr.nextElementSibling.hidden = false; });
+    });
     C.marcarBotoes(el);
     graficoPreco(o);
   }

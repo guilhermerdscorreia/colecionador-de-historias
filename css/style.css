@@ -1009,3 +1009,10 @@ select.chip.cs-mais option { background: #fff; color: var(--tinta); }
   .lista-compacta td.acoes-cel { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
   .busca-lista-barra select { flex: 1 1 45%; }
 }
+
+.tag-novo { background: var(--vinho); }
+.cliques-hoje { margin: 4px 0 0; font-size: .8rem; font-weight: 700; color: var(--vinho); }
+.btn-aviso { margin-top: 8px; }
+.avisar-preco { margin: 14px 0 0; font-size: .88rem; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--suave); text-decoration: underline; cursor: pointer; font: inherit; }
+.avisar-preco-ok { color: var(--verde); font-weight: 600; }

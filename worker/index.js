@@ -2,7 +2,7 @@
 // Serve o site (arquivos estáticos de _site) e cuida de: /api/* (pedidos, cliques e estatísticas; contador "ao vivo",
 // hoje desligado no site), /capa (cópia em cache das capas) e /livro.html (prévia de cada livro para redes sociais).
 import { DurableObject } from 'cloudflare:workers';
-import { N, HOSTS_CAPA, carregar, ehPublica, urlLivro, paginaLivroDados, paginaHub, explorarHTML, ldSite, reescrever, sitemapXML, roboDe, cardHTML, pct } from './seo.js';
+import { N, HOSTS_CAPA, carregar, ehPublica, brl as brlSeo, linkFinal, urlLivro, paginaLivroDados, paginaHub, explorarHTML, ldSite, reescrever, sitemapXML, roboDe, cardHTML, pct } from './seo.js';
 
 const JANELA_MS = 150 * 1000;
 
@@ -82,8 +82,33 @@ export class Estatisticas extends DurableObject {
     // arquivo: todo livro que já foi publicado continua com página (mesmo depois que a oferta sai)
     this.sql.exec('CREATE TABLE IF NOT EXISTS livros (id TEXT PRIMARY KEY, slug TEXT NOT NULL, dados TEXT NOT NULL, visto TEXT NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS slugs (slug TEXT PRIMARY KEY, id TEXT NOT NULL, visto TEXT NOT NULL)');
+    // visitante novo × que voltou (só um sim/não guardado no navegador dele; nada pessoal aqui)
+    this.sql.exec('CREATE TABLE IF NOT EXISTS retornos (dia TEXT NOT NULL, tipo TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, tipo))');
+    // avisos pelo Telegram: quem pediu (id do chat no Telegram), qual livro e o preço de referência (0 = avisar quando voltar)
+    this.sql.exec('CREATE TABLE IF NOT EXISTS avisos (chat TEXT NOT NULL, id TEXT NOT NULL, ref REAL NOT NULL, criado TEXT NOT NULL, PRIMARY KEY (chat, id))');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS avisos_enviados (dia TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia))');
     this.porIp = new Map();
     this.porIpEntrada = new Map();
+  }
+  /* avisos que devem sair agora: preço caiu pelo menos 3% (e R$ 1) desde o último aviso, ou o livro voltou a ter oferta */
+  avisosParaDisparar(ofertas) {
+    const porId = new Map(ofertas.filter(ehPublica).map((o) => [String(o.id), o]));
+    const sair = [];
+    for (const a of this.sql.exec('SELECT chat, id, ref FROM avisos').toArray()) {
+      const o = porId.get(a.id);
+      if (!o) continue;
+      const p = Number(o.precoAtual);
+      const voltou = !(a.ref > 0);
+      if (voltou || (p <= a.ref * 0.97 && a.ref - p >= 1)) {
+        sair.push({ chat: a.chat, id: a.id, de: a.ref, por: p, voltou });
+        this.sql.exec('UPDATE avisos SET ref = ? WHERE chat = ? AND id = ?', p, a.chat, a.id);
+      }
+      if (sair.length >= 300) break;
+    }
+    // livro que saiu das ofertas: o aviso passa a ser "quando voltar"
+    for (const a of this.sql.exec('SELECT chat, id FROM avisos WHERE ref > 0').toArray()) if (!porId.has(a.id)) this.sql.exec('UPDATE avisos SET ref = 0 WHERE chat = ? AND id = ?', a.chat, a.id);
+    if (sair.length) this.sql.exec('INSERT INTO avisos_enviados (dia, n) VALUES (?, ?) ON CONFLICT(dia) DO UPDATE SET n = n + excluded.n', hojeSP(), sair.length);
+    return sair;
   }
   registrarPrecos(ofertas) {
     const dia = hojeSP();
@@ -115,7 +140,20 @@ export class Estatisticas extends DurableObject {
     const url = new URL(request.url);
     if (url.pathname === '/interno/precos') {
       const ofertas = await request.json();
-      return Response.json({ gravados: this.registrarPrecos(Array.isArray(ofertas) ? ofertas : []) });
+      const lista = Array.isArray(ofertas) ? ofertas : [];
+      const gravados = this.registrarPrecos(lista);
+      return Response.json({ gravados, disparar: this.avisosParaDisparar(lista) });
+    }
+    if (url.pathname === '/interno/aviso') {
+      let c = {}; try { c = await request.json(); } catch (e) {}
+      const chat = String(c.chat || '').slice(0, 30), id = String(c.id || '').slice(0, 80);
+      if (c.acao === 'listar') return Response.json(this.sql.exec('SELECT id, ref FROM avisos WHERE chat = ? ORDER BY criado', chat).toArray());
+      if (c.acao === 'parar') { this.sql.exec('DELETE FROM avisos WHERE chat = ?' + (id ? ' AND id = ?' : ''), ...(id ? [chat, id] : [chat])); return Response.json({ ok: true }); }
+      if (!chat || !id) return Response.json({ ok: false }, { status: 400 });
+      const n = this.sql.exec('SELECT COUNT(*) AS n FROM avisos WHERE chat = ?', chat).toArray()[0].n;
+      if (n >= 50) return Response.json({ ok: false, erro: 'limite' });
+      this.sql.exec('INSERT INTO avisos (chat, id, ref, criado) VALUES (?, ?, ?, ?) ON CONFLICT(chat, id) DO UPDATE SET ref = excluded.ref', chat, id, Number(c.ref) || 0, new Date().toISOString());
+      return Response.json({ ok: true });
     }
     if (url.pathname === '/interno/robo') {
       let c = {}; try { c = await request.json(); } catch (e) {}
@@ -144,6 +182,7 @@ export class Estatisticas extends DurableObject {
       lista.push(agora); this.porIpEntrada.set(ip, lista);
       if (this.porIpEntrada.size > 5000) this.porIpEntrada.clear();
       this.sql.exec('INSERT INTO entradas (dia, origem, n) VALUES (?, ?, 1) ON CONFLICT(dia, origem) DO UPDATE SET n = n + 1', hojeSP(), origem);
+      this.sql.exec('INSERT INTO retornos (dia, tipo, n) VALUES (?, ?, 1) ON CONFLICT(dia, tipo) DO UPDATE SET n = n + 1', hojeSP(), c.volta ? 'retorno' : 'nova');
       return Response.json({ ok: true });
     }
     if (request.method === 'POST') {
@@ -175,6 +214,12 @@ export class Estatisticas extends DurableObject {
     out.entradas30 = somar('SELECT origem AS k, SUM(n) AS t FROM entradas WHERE dia >= ? GROUP BY origem', dias(29));
     out.cliquesOrigem7 = somar('SELECT origem AS k, SUM(n) AS t FROM cliques_origem WHERE dia >= ? GROUP BY origem', dias(6));
     out.cliquesOrigem30 = somar('SELECT origem AS k, SUM(n) AS t FROM cliques_origem WHERE dia >= ? GROUP BY origem', dias(29));
+    out.cliques1 = {};
+    for (const r of this.sql.exec('SELECT id, n FROM cliques WHERE dia = ?', hojeSP()).toArray()) out.cliques1[r.id] = r.n;
+    out.retorno7 = somar('SELECT tipo AS k, SUM(n) AS t FROM retornos WHERE dia >= ? GROUP BY tipo', dias(6));
+    out.retorno30 = somar('SELECT tipo AS k, SUM(n) AS t FROM retornos WHERE dia >= ? GROUP BY tipo', dias(29));
+    out.avisos = { ativos: this.sql.exec('SELECT COUNT(*) AS n FROM avisos').toArray()[0].n, pessoas: this.sql.exec('SELECT COUNT(DISTINCT chat) AS n FROM avisos').toArray()[0].n,
+      enviados7: (this.sql.exec('SELECT SUM(n) AS t FROM avisos_enviados WHERE dia >= ?', dias(6)).toArray()[0] || {}).t || 0 };
     out.robos7 = {};
     for (const r of this.sql.exec('SELECT robo, tipo, SUM(n) AS t FROM robos WHERE dia >= ? GROUP BY robo, tipo', dias(6)).toArray()) {
       (out.robos7[r.robo] = out.robos7[r.robo] || {})[r.tipo] = r.t;
@@ -310,6 +355,61 @@ async function sitemap(request, env) {
   const r = await interno(env, '/interno/arquivo');
   const arquivo = Array.isArray(r) ? r : [];
   return new Response(sitemapXML(ix, arquivo), { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+}
+
+/* ---------- avisos pelo Telegram (bot do site) ---------- */
+const escTg = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+async function telegram(env, metodo, corpo) {
+  try {
+    const r = await fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/' + metodo, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
+    return await r.json();
+  } catch (e) { return null; }
+}
+// segredo do webhook derivado do token (o mesmo cálculo é feito ao registrar o webhook); ninguém precisa copiar outro segredo
+async function segredoWebhook(env) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cdh-webhook:' + env.TELEGRAM_BOT_TOKEN));
+  return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 48);
+}
+async function webhookTelegram(request, env) {
+  if (!env.TELEGRAM_BOT_TOKEN) return new Response('sem token', { status: 503 });
+  if (request.headers.get('x-telegram-bot-api-secret-token') !== await segredoWebhook(env)) return new Response('proibido', { status: 403 });
+  let up = {}; try { up = await request.json(); } catch (e) {}
+  const m = up.message || {};
+  const chat = m.chat && m.chat.type === 'private' ? String(m.chat.id) : '';
+  const texto = String(m.text || '').trim();
+  if (!chat || !texto) return new Response('ok');
+  const origin = new URL(request.url).origin;
+  const ix = await carregar(env, origin);
+  const responder = (t) => telegram(env, 'sendMessage', { chat_id: chat, parse_mode: 'HTML', text: t, disable_web_page_preview: true });
+  const aviso = (corpo) => stats(env).fetch(new Request('https://interno/interno/aviso', { method: 'POST', body: JSON.stringify(Object.assign({ chat }, corpo)) })).then((r) => r.json()).catch(() => null);
+  let mm = texto.match(/^\/start\s+a_([\w.-]{3,64})$/);
+  if (mm) {
+    const id = mm[1];
+    let o = ix.porId.get(id);
+    if (!o) { const a = await interno(env, '/interno/livro?id=' + encodeURIComponent(id)); o = a && a.dados; }
+    if (!o) { await responder('Não achei esse livro. Abra a página dele no site e toque de novo em "Avisar".'); return new Response('ok'); }
+    const ativo = ix.porId.get(id) && ehPublica(ix.porId.get(id));
+    const r = await aviso({ id, ref: ativo ? o.precoAtual : 0 });
+    if (r && r.erro === 'limite') await responder('Você já tem 50 avisos. Mande /avisos para ver e /parar para limpar.');
+    else await responder('🔔 Pronto! ' + (ativo
+      ? 'Vou te avisar aqui quando <b>' + escTg(o.titulo) + '</b> baixar de ' + brlSeo(o.precoAtual) + '.'
+      : 'Vou te avisar aqui quando <b>' + escTg(o.titulo) + '</b> voltar a ficar em oferta.') +
+      '\n\n/avisos mostra tudo o que você acompanha · /parar cancela todos');
+    return new Response('ok');
+  }
+  if (/^\/avisos/.test(texto)) {
+    const l = (await aviso({ acao: 'listar' })) || [];
+    if (!l.length) await responder('Você não acompanha nenhum livro. Na página de um livro do site, toque em "🔔 Avisar quando baixar".');
+    else await responder('Você acompanha ' + l.length + ' livro(s):\n\n' + l.map((a) => { const o = ix.porId.get(a.id); return '• ' + escTg(o ? o.titulo : a.id) + (a.ref > 0 ? ' (aviso abaixo de ' + brlSeo(a.ref) + ')' : ' (aviso quando voltar)'); }).join('\n') + '\n\n/parar cancela todos');
+    return new Response('ok');
+  }
+  if (/^\/parar/.test(texto)) {
+    await aviso({ acao: 'parar' });
+    await responder('Feito: cancelei todos os seus avisos. Para voltar, toque em "🔔 Avisar" na página de um livro.');
+    return new Response('ok');
+  }
+  await responder('Oi! Eu aviso quando um livro do <b>Colecionador de Livros</b> baixar de preço.\n\nNa página de qualquer livro do site (colecionadordelivros.com.br), toque em "🔔 Avisar quando baixar".\n\n/avisos mostra o que você acompanha · /parar cancela todos');
+  return new Response('ok');
 }
 
 function tipoPagina(p) {
@@ -458,6 +558,7 @@ export default {
     const tipoPag = tipoPagina(url.pathname);
     const robo = tipoPag ? roboDe(request.headers.get('user-agent')) : '';
     if (robo) ctx.waitUntil(stats(env).fetch(new Request('https://interno/interno/robo', { method: 'POST', body: JSON.stringify({ robo, tipo: tipoPag }) })).catch(() => {}));
+    if (url.pathname === '/api/telegram' && request.method === 'POST') return webhookTelegram(request, env);
     try {
       if (url.pathname === '/' || url.pathname === '/index.html') return await paginaInicio(request, env);
       if (url.pathname === '/livro.html' || url.pathname === '/livro') return await livroPorId(request, env);
@@ -510,6 +611,19 @@ export default {
     if (!r.ok) return;
     const ofertas = await r.json();
     const stub = env.ESTATISTICAS.get(env.ESTATISTICAS.idFromName('site'));
-    await stub.fetch(new Request('https://interno/interno/precos', { method: 'POST', body: JSON.stringify(ofertas) }));
+    const resp = await stub.fetch(new Request('https://interno/interno/precos', { method: 'POST', body: JSON.stringify(ofertas) }));
+    let d = {}; try { d = await resp.json(); } catch (e) {}
+    if (env.TELEGRAM_BOT_TOKEN && Array.isArray(d.disparar) && d.disparar.length) {
+      const ix = await carregar(env, 'https://colecionadordelivros.com.br');
+      for (const a of d.disparar) {
+        const o = ix.porId.get(a.id); if (!o) continue;
+        const url = 'https://colecionadordelivros.com.br' + urlLivro(ix, o);
+        const texto = a.voltou
+          ? '🔔 <b>' + escTg(o.titulo) + '</b> voltou a ficar em oferta: <b>' + brlSeo(o.precoAtual) + '</b> na ' + escTg(o.loja) + '.'
+          : '🔔 <b>' + escTg(o.titulo) + '</b> baixou: de ' + brlSeo(a.de) + ' para <b>' + brlSeo(o.precoAtual) + '</b> na ' + escTg(o.loja) + '.';
+        await telegram(env, 'sendMessage', { chat_id: a.chat, parse_mode: 'HTML', text: texto + '\n\nVer oferta: ' + url + '\n\nPara parar os avisos: /parar', disable_web_page_preview: false });
+        await new Promise((ok) => setTimeout(ok, 60));
+      }
+    }
   }
 };

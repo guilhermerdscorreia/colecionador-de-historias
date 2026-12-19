@@ -106,7 +106,9 @@
       '<div><strong>' + soma(e7) + '</strong><span>visitas em 7 dias</span></div>' +
       '<div><strong>' + soma(e7, function (k) { return BUSCA[k]; }) + '</strong><span>vindas de buscadores</span></div>' +
       '<div><strong>' + soma(e7, function (k) { return IAS[k]; }) + '</strong><span>vindas de IAs</span></div>' +
-      '<div><strong>' + soma(c7) + '</strong><span>cliques em "Ver oferta"</span></div></div>';
+      '<div><strong>' + soma(c7) + '</strong><span>cliques em "Ver oferta"</span></div>' +
+      '<div><strong>' + (function () { var r = estatisticas.retorno7 || {}, t = (r.nova || 0) + (r.retorno || 0); return t ? Math.round(100 * (r.retorno || 0) / t) + '%' : '—'; })() + '</strong><span>das visitas são de quem já veio antes</span></div>' +
+      '<div><strong>' + ((estatisticas.avisos || {}).ativos || 0) + '</strong><span>avisos de preço ativos (' + ((estatisticas.avisos || {}).pessoas || 0) + ' pessoas; ' + ((estatisticas.avisos || {}).enviados7 || 0) + ' enviados em 7 dias)</span></div></div>';
     var tab = chaves.length ? '<table class="tabela-admin"><thead><tr><th>Origem</th><th>Visitas 7 dias</th><th>Visitas 30 dias</th><th>Cliques 7 dias</th><th>Cliques 30 dias</th></tr></thead><tbody>' +
       chaves.map(function (k) { return '<tr><td>' + esc(NOMES_ORIGEM[k] || k) + '</td><td>' + (e7[k] || 0) + '</td><td>' + (e30[k] || 0) + '</td><td>' + (c7[k] || 0) + '</td><td>' + (c30[k] || 0) + '</td></tr>'; }).join('') +
       '</tbody></table>' : '<p class="dica">Ainda sem visitas registradas com a origem (a contagem começou agora; volte amanhã).</p>';
@@ -1147,6 +1149,7 @@
     var c = C.getConfig();
     $('c-tag').value = c.tagAmazon || '';
     $('c-matt-tool').value = c.mlMattTool || '';
+    if ($('c-telegram-bot')) $('c-telegram-bot').value = c.telegramBot || '';
     $('c-matt-word').value = c.mlMattWord || '';
     $('c-wa').value = c.whatsapp || '';
     $('c-tg').value = c.telegram || '';
@@ -1161,7 +1164,7 @@
   $('form-config').addEventListener('submit', function (e) {
     e.preventDefault();
     C.saveConfig({
-      tagAmazon: $('c-tag').value.trim(), mlMattTool: $('c-matt-tool').value.trim(), mlMattWord: $('c-matt-word').value.trim(),
+      tagAmazon: $('c-tag').value.trim(), mlMattTool: $('c-matt-tool').value.trim(), telegramBot: ($('c-telegram-bot') ? $('c-telegram-bot').value.trim().replace(/^@/, '') : ''), mlMattWord: $('c-matt-word').value.trim(),
       whatsapp: $('c-wa').value.trim(), telegram: $('c-tg').value.trim(), instagram: $('c-ig').value.trim(),
       emailContato: $('c-email').value.trim(), responsavel: $('c-resp').value.trim(), dominio: $('c-dominio').value.trim().replace(/\/+$/, '')
     });
@@ -1569,7 +1572,7 @@
       var ok = pedidosAtendidos();
       var lista = ((d && d.pedidos) || []).filter(function (p) { return !ok[C.semAcento(p.texto).toLowerCase()]; });
       var validas = ofertas.filter(function (x) { return !x.expirado && !x.exemplo; });
-      lista.forEach(function (p) { p.oferta = C.ofertaParaPedido(p.texto, validas); });
+      lista.forEach(function (p) { p.precoErrado = /^\[pre[cç]o\]/i.test(p.texto); p.oferta = p.precoErrado ? null : C.ofertaParaPedido(p.texto, validas); });
       // os que já estão no site primeiro: é só postar
       lista.sort(function (a, b) { return (!!b.oferta - !!a.oferta) || b.vezes - a.vezes || b.ultimo - a.ultimo; });
       var achados = lista.filter(function (p) { return p.oferta; }).length;
@@ -1580,6 +1583,9 @@
       tab.hidden = false;
       $('tbody-pedidos').innerHTML = lista.map(function (p) {
         var o = p.oferta;
+        if (p.precoErrado) return '<tr class="pedido-preco"><td>⚠️ <strong>Leitor avisou preço diferente:</strong> ' + esc(p.texto.replace(/^\[pre[cç]o\]\s*/i, '')) +
+          '<br><small>Confira na loja (⚡ Conferência rápida ou ✏️ Editar).</small></td><td>' + p.vezes + '</td><td>' + esc(new Date(p.ultimo).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</td>' +
+          '<td><button class="btn btn-claro" style="padding:6px 12px;font-size:.85rem" type="button" data-pedido="' + esc(p.texto) + '">Conferido ✓</button></td></tr>';
         return '<tr' + (o ? ' class="pedido-achado"' : '') + '><td>' + esc(p.texto) +
           (o ? '<br><small class="pedido-no-site">✓ Já está no site: ' + esc(o.titulo) + ' · ' + C.brl(o.precoAtual) + '</small>' : '') + '</td>' +
           '<td>' + p.vezes + '</td><td>' + esc(new Date(p.ultimo).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + '</td>' +
