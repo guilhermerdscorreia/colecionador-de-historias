@@ -160,7 +160,8 @@
     "preVenda": "",
     "aviso": "",
     "comentario": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxun7n55cj1",
