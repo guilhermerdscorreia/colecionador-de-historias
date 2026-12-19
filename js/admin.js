@@ -121,7 +121,27 @@
   function renderLista() {
     atualizarListaSeries();
     $('total').textContent = '(' + ofertas.length + ')';
-    var ord = ofertas.slice().sort(function (a, b) { return new Date(b.atualizadoEm) - new Date(a.atualizadoEm); });
+    var modo = $('ordem-lista') ? $('ordem-lista').value : 'recentes';
+    var t = function (o) { return new Date(o.atualizadoEm || 0).getTime(); };
+    var cl = function (o) { return (estatisticas && estatisticas.cliques7 && estatisticas.cliques7[o.id]) || 0; };
+    var ORDENS = {
+      recentes: function (a, b) { return t(b) - t(a); },
+      antigos: function (a, b) { return t(a) - t(b); },
+      desconto: function (a, b) { return C.pct(b) - C.pct(a); },
+      cliques: function (a, b) { return cl(b) - cl(a) || C.pct(b) - C.pct(a); },
+      preco: function (a, b) { return a.precoAtual - b.precoAtual; },
+      titulo: function (a, b) { return C.semAcento(a.titulo).localeCompare(C.semAcento(b.titulo)); }
+    };
+    var ord = ofertas.slice().sort(ORDENS[modo] || ORDENS.recentes);
+    // lista de gêneros do filtro (só os que existem nas ofertas)
+    var selG = $('genero-lista');
+    if (selG) {
+      var atualG = selG.value, gens = {};
+      ofertas.forEach(function (o) { if (o.genero) gens[o.genero] = (gens[o.genero] || 0) + 1; });
+      var htmlG = '<option value="">Todos os gêneros</option>' + Object.keys(gens).sort().map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + ' (' + gens[g] + ')</option>'; }).join('');
+      if (selG.innerHTML !== htmlG) { selG.innerHTML = htmlG; selG.value = atualG; }
+      if (selG.value) ord = ord.filter(function (o) { return o.genero === selG.value; });
+    }
     var termos = C.semAcento($('busca-lista') ? $('busca-lista').value : '').split(/\s+/).filter(Boolean);
     var soAlerta = $('so-alertas') && $('so-alertas').checked;
     var soCapas = $('so-capas') && $('so-capas').checked;
@@ -131,7 +151,7 @@
       var txt = C.semAcento([o.titulo, o.autor, o.editora, o.genero, o.serie, o.loja, o.isbn, o.asin].join(' '));
       return termos.every(function (t) { return txt.indexOf(t) !== -1 || txt.replace(/[^0-9a-z ]/g, '').indexOf(t) !== -1; });
     });
-    var filtrando = termos.length || soAlerta || soCapas;
+    var filtrando = termos.length || soAlerta || soCapas || ($('genero-lista') && $('genero-lista').value);
     $('tbody').innerHTML = ord.length ? ord.map(function (o) {
       var p = C.pct(o);
       var velha = !o.monitorar && horasDesde(o.atualizadoEm) > HORAS_VELHA;
@@ -184,6 +204,7 @@
         '<button class="btn btn-claro btn-peq btn-ico btn-wa" data-a="whatsapp" data-id="' + esc(o.id) + '" title="Copiar post para o WhatsApp">📋</button>' +
         '<button class="btn btn-claro btn-peq btn-ico" data-a="capa" data-id="' + esc(o.id) + '" title="Arrumar a capa (endireitar foto 3D, tirar bordas)">✂️</button>' +
         '<button class="btn btn-claro btn-peq btn-ico" data-a="story" data-id="' + esc(o.id) + '" title="Baixar arte para o Story do Instagram">🖼️</button>' +
+        '<a class="btn btn-claro btn-peq btn-ico" href="' + esc((C.getConfig().dominio || 'https://colecionadordelivros.com.br').replace(/\/$/, '') + '/livro/' + window.CDHNucleo.slugLivro(o)) + '" target="_blank" rel="noopener" title="Ver a página deste livro no site">🔗</a>' +
         '<button class="btn btn-perigo btn-peq btn-ico" data-a="excluir" data-id="' + esc(o.id) + '" title="Excluir">🗑</button></td></tr>';
     }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--suave);padding:24px">' + (filtrando ? 'Nenhum livro encontrado nessa busca.' : 'Nenhuma oferta cadastrada. Use o cadastro rápido por ISBN acima.') + '</td></tr>';
     if (filtrando) {
@@ -195,6 +216,8 @@
   $('busca-lista').addEventListener('input', renderLista);
   $('so-alertas').addEventListener('change', renderLista);
   $('so-capas').addEventListener('change', renderLista);
+  $('ordem-lista').addEventListener('change', renderLista);
+  $('genero-lista').addEventListener('change', renderLista);
   $('tbody').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-a]');
     if (!b) return;
@@ -629,6 +652,7 @@
     $('f-capa').value = o.capaUrl || '';
     $('f-prevenda').value = o.preVenda || '';
     $('f-aviso').value = o.aviso || '';
+    $('f-comentario').value = o.comentario || '';
     $('f-destaque').checked = !!o.destaque;
     $('f-monitorar').checked = !!o.monitorar;
     $('form-titulo').textContent = 'Editar oferta';
@@ -902,6 +926,7 @@
       destaque: $('f-destaque').checked,
       preVenda: $('f-prevenda').value,
       aviso: $('f-aviso').value.trim(),
+      comentario: $('f-comentario').value.trim(),
       monitorar: $('f-monitorar').checked
     };
     // capa apagada de propósito: não deixa a busca automática nem a automação recolocar
@@ -1306,6 +1331,18 @@
     'Go-mxq80lz43xb': { de: { genero: 'Religião e espiritualidade' }, para: { genero: 'Arte e fotografia' } },
     'Go-mxnpwu0u20y': { de: { genero: 'Romance' }, para: { genero: 'HQs e mangás' } },
     'Go-mxrn3orc8pk': { de: { genero: 'Estudos e idiomas' }, para: { genero: 'Fantasia' } },
+    'Go-mxtkqt01a40': { de: { genero: 'Ficção científica' }, para: { genero: 'Fantasia' } },
+    'Go-mxt5t7mqsi7': { de: { genero: 'Ficção científica' }, para: { genero: 'Fantasia' } },
+    'Go-mxtksfhw8ws': { de: { genero: 'Literatura e ficção' }, para: { genero: 'Fantasia' } },
+    'Go-mxtks2kdyy9': { de: { genero: 'Literatura e ficção' }, para: { genero: 'Ficção científica' } },
+    'Go-mxrqtqltk3y': { de: { genero: 'História' }, para: { genero: 'Literatura e ficção' } },
+    'Go-mxrx931y6h9': { de: { genero: 'História' }, para: { genero: 'Biografias' } },
+    'Go-mxrn3orcrzk': { de: { genero: 'Suspense' }, para: { genero: 'Clássicos' } },
+    'Go-mxt2i9bwf8s': { de: { genero: 'Terror' }, para: { genero: 'Clássicos' } },
+    'Go-mxt2fsik1qt': { de: { genero: 'Infantojuvenil' }, para: { genero: 'Clássicos' } },
+    'Go-mxrx7ey9izi': { de: { genero: 'Literatura e ficção' }, para: { genero: 'Suspense' } },
+    'Go-mxrx51addke': { de: { genero: 'Literatura e ficção' }, para: { genero: 'Suspense' } },
+    'Go-mxrqv004sle': { de: { genero: 'Literatura e ficção' }, para: { genero: 'Suspense' } },
     'o-mxnxtzkmj4h': { de: { autor: 'Editora Garnier' }, para: { autor: 'Nicolau Maquiavel', titulo: 'O Príncipe de Maquiavel - Edição Luxo' } },
     'o-mxnh4fsk75k': { de: { autor: 'Editora Garnier' }, para: { autor: 'Sun Tzu' } },
     'o-mxngv6uhzm5': { de: { autor: 'Garnier Editora' }, para: { autor: 'Fiódor Dostoiévski' } },

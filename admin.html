@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612182114">
+  <link rel="stylesheet" href="css/style.css?v=202612182136">
 </head>
 <body>
   <div id="site-header"></div>
@@ -83,6 +83,7 @@
           <div class="campo"><label for="f-idloja">ID no Mercado Livre (de preferência o do catálogo, /p/MLB...)</label><input id="f-idloja" placeholder="ex.: MLB12345678"></div>
           <div class="campo largo"><label for="f-link">Link de afiliado</label><input id="f-link" type="url" placeholder="https://www.amazon.com.br/dp/... (vazio = link direto pelo ASIN)"></div>
           <div class="campo largo"><label for="f-capa">URL da capa</label><div style="display:flex;gap:8px"><input id="f-capa" type="url" placeholder="Preenchida pelo ISBN; se vazia, o site gera uma capa" style="flex:1"><button type="button" class="btn btn-claro" id="btn-arrumar-capa" title="Endireita capa em 3D, tira lombada e bordas">✂️ Arrumar capa</button></div></div>
+          <div class="campo largo"><label for="f-comentario">Comentário do Colecionador (opcional, aparece na página do livro)</label><textarea id="f-comentario" rows="3" maxlength="500" placeholder="2 a 4 linhas suas: para quem é o livro, o que essa edição tem de especial, se vale o preço. Ex.: Tradução direta do russo, capa dura com fita marcadora. Boa porta de entrada para quem nunca leu Dostoiévski."></textarea><small class="dica">Escrito por você, com sua opinião. É o que mais ajuda o Google a ver o site como mais que um catálogo de ofertas.</small></div>
           <div class="campo largo"><label for="f-aviso">Aviso da oferta (opcional, aparece em destaque)</label><input id="f-aviso" maxlength="60" placeholder="ex.: Entrega após o Natal · Últimas unidades · Só no Prime"></div>
           <div class="campo"><label for="f-prevenda">Pré-venda (data de chegada)</label><input id="f-prevenda" type="date"></div>
           <div class="campo check"><input id="f-destaque" type="checkbox"><label for="f-destaque">Destacar em “Ofertas do dia”</label></div>
@@ -125,6 +126,8 @@
       </div>
       <div class="busca-lista-barra" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0">
         <input type="search" id="busca-lista" placeholder="🔎 Buscar por título, autor, editora, gênero ou ISBN" style="flex:1;min-width:240px;padding:10px 12px;font-size:1rem" autocomplete="off">
+        <select id="ordem-lista" aria-label="Ordenar" style="padding:9px 10px"><option value="recentes">Mais recentes</option><option value="antigos">Conferidos há mais tempo</option><option value="desconto">Maior desconto</option><option value="cliques">Mais cliques (7 dias)</option><option value="preco">Menor preço</option><option value="titulo">Título (A–Z)</option></select>
+        <select id="genero-lista" aria-label="Gênero" style="padding:9px 10px"><option value="">Todos os gêneros</option></select>
         <label style="white-space:nowrap"><input type="checkbox" id="so-alertas"> só com alerta</label>
         <label style="white-space:nowrap"><input type="checkbox" id="so-capas"> 🖼 capas para revisar<span id="n-capas"></span></label>
       </div>
@@ -273,10 +276,10 @@
     </div>
   </div>
 
-  <script src="js/nucleo.js?v=202612182114"></script>
+  <script src="js/nucleo.js?v=202612182136"></script>
 
-  <script src="js/common.js?v=202612182114"></script>
-  <script src="js/busca-livros.js?v=202612182114"></script>
-  <script src="js/admin.js?v=202612182114"></script>
+  <script src="js/common.js?v=202612182136"></script>
+  <script src="js/busca-livros.js?v=202612182136"></script>
+  <script src="js/admin.js?v=202612182136"></script>
 </body>
 </html>

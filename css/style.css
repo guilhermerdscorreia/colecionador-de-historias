@@ -994,3 +994,18 @@ select.chip.cs-mais option { background: #fff; color: var(--tinta); }
 .traf-resumo div { background: #fff; border: 1px solid var(--linha); border-radius: 10px; padding: 12px 14px; }
 .traf-resumo strong { display: block; font-size: 1.6rem; color: var(--verde); }
 .traf-resumo span { font-size: .85rem; color: var(--suave); }
+
+/* painel: lista de ofertas no celular vira cartões (sem rolagem para o lado) */
+@media (max-width: 700px) {
+  .lista-compacta thead { display: none; }
+  .lista-compacta, .lista-compacta tbody { display: block; width: 100%; }
+  .lista-compacta tr { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; padding: 12px 2px; border-bottom: 1px solid var(--linha); }
+  .lista-compacta td { display: block; border: 0 !important; padding: 0 !important; min-width: 0; }
+  .lista-compacta td:nth-child(1) { grid-column: 1 / -1; }
+  .lista-compacta td:nth-child(1) small, .lista-compacta td:nth-child(1) strong { white-space: normal; }
+  .lista-compacta td:nth-child(2) { color: var(--suave); font-size: .85rem; align-self: center; }
+  .lista-compacta td:nth-child(3) { text-align: right; }
+  .lista-compacta td:nth-child(4) { grid-column: 1 / -1; }
+  .lista-compacta td.acoes-cel { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+  .busca-lista-barra select { flex: 1 1 45%; }
+}
