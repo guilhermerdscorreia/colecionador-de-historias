@@ -139,11 +139,12 @@
   },
   {
     "id": "o-mxun8uc0ynf",
-    "titulo": "Como Fazer Amigos e Influenciar Pessoas - Dale Carnegie",
-    "edicao": "",
+    "titulo": "Como Fazer Amigos e Influenciar Pessoas",
     "autor": "Dale Carnegie",
     "editora": "Camelot Editora",
     "genero": "Autoajuda",
+    "serie": "",
+    "edicao": "",
     "isbn": "9786560954076",
     "asin": "6560954072",
     "idLoja": "",
@@ -157,8 +158,9 @@
     "atualizadoEm": "2026-12-19T16:40:56.208Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "comentario": "",
+    "monitorar": false
   },
   {
     "id": "o-mxun7n55cj1",
@@ -703,7 +705,8 @@
     "preVenda": "",
     "aviso": "",
     "comentario": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxt2fsik1qt",
