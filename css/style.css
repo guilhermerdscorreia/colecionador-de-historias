@@ -1016,3 +1016,5 @@ select.chip.cs-mais option { background: #fff; color: var(--tinta); }
 .avisar-preco { margin: 14px 0 0; font-size: .88rem; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--suave); text-decoration: underline; cursor: pointer; font: inherit; }
 .avisar-preco-ok { color: var(--verde); font-weight: 600; }
+/* faixa de descontos entre a Oferta do dia e "Acabaram de chegar", de ponta a ponta da tela */
+.faixa-meio { width: 100vw; margin-left: calc(50% - 50vw); margin-top: 28px; margin-bottom: 8px; }
