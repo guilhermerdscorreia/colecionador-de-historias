@@ -6,4 +6,4 @@ Disallow: /hub$
 Disallow: /hub.html
 Disallow: /colecao
 
-Sitemap: https://colecionadordelivros.com.br/sitemap.xml
+Sitemap: https://colecionadordelivros.com.br/sitemap-paginas.xml

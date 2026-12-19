@@ -315,7 +315,7 @@ function tipoPagina(p) {
   if (p === '/' || p === '/index.html') return 'inicio';
   if (p.startsWith('/livro')) return 'livro';
   if (/^\/(autor|editora|serie|genero|edicoes)\//.test(p)) return 'hub';
-  if (p === '/sitemap.xml') return 'sitemap';
+  if (p === '/sitemap.xml' || p === '/sitemap-paginas.xml') return 'sitemap';
   if (p === '/robots.txt') return 'robots';
   if (p.startsWith('/series')) return 'outra';
   return '';
@@ -464,7 +464,7 @@ export default {
       if (m) return await livroPorSlug(request, env, m[1]);
       m = url.pathname.match(/^\/(autor|editora|serie|genero|edicoes)\/([a-z0-9-]{1,140})\/?$/);
       if (m) return await paginaDeHub(request, env, m[1], m[2]);
-      if (url.pathname === '/sitemap.xml') return await sitemap(request, env);
+      if (url.pathname === '/sitemap.xml' || url.pathname === '/sitemap-paginas.xml') return await sitemap(request, env);
       if ((url.pathname === '/series' || url.pathname === '/series.html') && url.searchParams.get('s')) {
         return redirecionar(url.origin + '/serie/' + N.slugify(url.searchParams.get('s')));
       }
