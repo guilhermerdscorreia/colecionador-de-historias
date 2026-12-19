@@ -1,0 +1,20 @@
+# Confere o catálogo a cada publicação (preços, ISBN/ASIN, links de afiliado, campos vazios, duplicatas, capas e páginas).
+# Um X vermelho no commit quer dizer que há ERRO: veja a lista em "Validar". Avisos não reprovam.
+name: Validar catálogo
+on:
+  push:
+    branches: [main]
+    paths: ['data/**', 'automacao/validar.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validar
+        run: node automacao/validar.mjs --rede
