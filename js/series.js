@@ -11,7 +11,7 @@
   function linkSerie(nome) { return C.urlSerie(nome); }
 
   function cardLivro(o, n) {
-    var p = C.pct(o);
+    var p = C.precoVencido(o) ? 0 : C.pct(o);
     var href = C.urlLivro(o);
     return '<article class="card">' +
       '<a class="card-capa" href="' + esc(href) + '" aria-label="Ver detalhes de ' + esc(o.titulo) + '">' +
@@ -24,12 +24,12 @@
       (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
       '<h3 class="card-titulo"><a href="' + esc(href) + '">' + esc(o.titulo) + '</a></h3>' +
       '<p class="card-autor">' + esc(o.autor) + '</p>' +
-      '<div class="preco-linha"><strong class="preco">' + C.brl(o.precoAtual) + '</strong>' +
-      (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + C.brl(o.precoCapa) + '</s>' : '') + '</div>' +
-      (o.aviso ? '<p class="aviso-oferta">⚠ ' + esc(o.aviso) + '</p>' : '') +
-      '<p class="card-meta"><span class="loja loja-' + C.slugLoja(o.loja) + '">' + esc(o.loja) + '</span>' +
-      '<span>' + esc(C.quando(o.atualizadoEm)) + '</span></p>' +
-      '<div class="card-acoes"><a class="btn btn-verde" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Ver oferta ↗</a></div>' +
+      (C.precoVencido(o) ? '<p class="preco-vencido">Preço a conferir na loja</p>'
+        : '<div class="preco-linha"><strong class="preco">' + C.brl(o.precoAtual) + '</strong>' +
+          (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + C.brl(o.precoCapa) + '</s>' : '') + '</div>' +
+          (o.aviso ? '<p class="aviso-oferta">⚠ ' + esc(o.aviso) + '</p>' : '') +
+          '<p class="card-meta">' + esc(o.loja) + ' · ' + C.quandoHTML(o, 'quando', true) + '</p>') +
+      '<div class="card-acoes"><a class="btn ' + (C.precoVencido(o) ? 'btn-claro' : 'btn-verde') + '" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' + esc(C.textoBotaoLoja(o, true)) + '</a></div>' +
       '</div></article>';
   }
 

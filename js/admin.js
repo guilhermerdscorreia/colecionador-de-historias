@@ -16,7 +16,7 @@
   var timerAuto = null;
   var KEY_GOOGLE = 'cdh_google_books_key_v1';
   C.setChaveGoogle(localStorage.getItem(KEY_GOOGLE) || '');
-  var HORAS_VELHA = 72;
+  var HORAS_VELHA = 18;   // a partir daqui, reconferir: com 24 h o preço some do site (regra dos Associados Amazon)
   var DIAS_NOVA_BUSCA = 7;   // livros sem capa: o painel procura de novo depois desse prazo
   var ofertas = [];
   var lote = [];
@@ -76,7 +76,8 @@
         : '<span class="badge">Nenhum dado cadastrado ainda</span>');
     partes.push('<span><strong>' + ofertas.length + '</strong> ofertas</span>');
     if (auto) partes.push('<span><strong>' + auto + '</strong> na automação</span>');
-    if (velhas) partes.push('<span class="badge alerta">' + velhas + ' com preço antigo</span>');
+    var vencidas = ofertas.filter(function (o) { return !o.expirado && C.precoVencido(o) && !C.ofertaParada(o); }).length;
+    if (velhas) partes.push('<span class="badge alerta" title="Preço conferido há mais de ' + HORAS_VELHA + ' h. Com 24 h, o site esconde o preço até você conferir de novo. Use Ordenar: mais antigos primeiro.">' + velhas + ' para conferir hoje' + (vencidas ? ' (' + vencidas + ' já sem preço no site)' : '') + '</span>');
     if (!C.IS_LOCAL) partes.push('<span class="badge erro">Você está no site público: prefira usar o painel no seu computador</span>');
     $('status-barra').innerHTML = partes.join('');
   }
@@ -116,7 +117,22 @@
     var tabR = robos.length ? '<table class="tabela-admin"><thead><tr><th>Robô</th><th>Páginas de livro</th><th>Hubs</th><th>Início</th><th>Sitemap / robots</th><th>Total</th></tr></thead><tbody>' +
       robos.map(function (k) { var x = r7[k]; return '<tr><td>' + esc(k) + '</td><td>' + (x.livro || 0) + '</td><td>' + (x.hub || 0) + '</td><td>' + (x.inicio || 0) + '</td><td>' + ((x.sitemap || 0) + (x.robots || 0)) + '</td><td><strong>' + soma(x) + '</strong></td></tr>'; }).join('') +
       '</tbody></table>' : '<p class="dica">Nenhum robô registrado ainda nos últimos 7 dias.</p>';
-    box.innerHTML = resumo + '<h3 class="posts-sub">De onde vêm as visitas</h3><div class="tabela-wrap">' + tab + '</div>' +
+    var ev = estatisticas.eventos7 || {};
+    var NOMES_LUGAR = { grade: 'Grade de ofertas (início)', 'spot-oferta': 'Oferta do dia', 'carrossel-recentes': 'Acabaram de chegar', 'grade-destaques': 'Destaques', livro: 'Página do livro (botão principal)', barra: 'Página do livro (barra fixa no celular)', 'outras-edicoes': 'Outras edições', 'voce-tambem': 'Você também pode gostar', 'faixa-ofertas': 'Faixa de descontos', 'lista-lancamentos': 'Pré-vendas', conteudo: 'Página do livro', outro: 'Outros' };
+    var NOMES_SELO = { nenhum: 'Sem selo', menor30: 'Menor preço em 30 dias', historico: 'Menor preço histórico', 'desconto-real': 'Desconto real', 'menor-desde': 'Menor preço desde...' };
+    var linhas = function (o, nomes) { return Object.keys(o || {}).sort(function (a, b) { return o[b] - o[a]; }).map(function (k) { return '<tr><td>' + esc(nomes[k] || k) + '</td><td>' + o[k] + '</td></tr>'; }).join(''); };
+    var vl = soma(ev.ver_livro || {}), cl = ((ev.clique_saida || {}).livro || 0) + ((ev.clique_saida || {}).barra || 0);
+    var barra = soma(ev.barra_fixa_vista || {}), clB = (ev.clique_saida || {}).barra || 0;
+    var cro = '<div class="traf-resumo">' +
+      '<div><strong>' + vl + '</strong><span>páginas de livro abertas</span></div>' +
+      '<div><strong>' + (vl ? Math.round(100 * cl / vl) + '%' : '—') + '</strong><span>delas terminaram em clique para a loja</span></div>' +
+      '<div><strong>' + soma(ev.ver_grade || {}) + '</strong><span>visitas que chegaram à grade de ofertas</span></div>' +
+      '<div><strong>' + (barra ? Math.round(100 * clB / barra) + '%' : '—') + '</strong><span>cliques na barra fixa, quando ela aparece (' + barra + ' vezes)</span></div>' +
+      '<div><strong>' + soma(ev.clique_detalhe || {}) + '</strong><span>toques na capa ou no título (foram ler antes)</span></div></div>' +
+      '<div class="tabela-wrap"><table class="tabela-admin"><thead><tr><th>De onde saiu o clique para a loja (7 dias)</th><th>Cliques</th></tr></thead><tbody>' + (linhas(ev.clique_saida, NOMES_LUGAR) || '<tr><td colspan="2">A contagem por lugar começou agora.</td></tr>') + '</tbody></table></div>' +
+      '<div class="tabela-wrap"><table class="tabela-admin"><thead><tr><th>Selo no botão clicado (7 dias)</th><th>Cliques</th></tr></thead><tbody>' + (linhas(ev.clique_selo, NOMES_SELO) || '<tr><td colspan="2">—</td></tr>') + '</tbody></table></div>';
+    box.innerHTML = resumo + '<h3 class="posts-sub">Cliques para a loja: onde acontecem</h3><p class="dica">Medição das mudanças de conversão. Compare semanas inteiras antes e depois de cada mudança.</p>' + cro +
+      '<h3 class="posts-sub">De onde vêm as visitas</h3><div class="tabela-wrap">' + tab + '</div>' +
       '<h3 class="posts-sub">Robôs que leram o site (7 dias)</h3><p class="dica">Googlebot e Bingbot indexam para a busca; OAI-SearchBot (ChatGPT), Claude-SearchBot e PerplexityBot leem para as respostas de IA.</p><div class="tabela-wrap">' + tabR + '</div>';
   }
 
@@ -162,7 +178,9 @@
       if (o.expirado) badges.push('<span class="badge erro">expirada</span>');
       if (o.monitorar) badges.push('<span class="badge ok">automática</span>');
       if (C.ofertaParada(o)) badges.push('<span class="badge erro" title="Sem conferência há mais de ' + C.DIAS_SEM_CONFERIR + ' dias: não aparece no site até você conferir">fora do site</span>');
-      else if (velha) badges.push('<span class="badge alerta">preço antigo</span>');
+      else if (velha) badges.push(C.precoVencido(o)
+        ? '<span class="badge erro" title="Conferido há mais de 24 h: o site mostra só o botão da loja, sem preço">sem preço no site</span>'
+        : '<span class="badge alerta" title="O preço some do site com 24 h sem conferência">conferir hoje (vence em ' + Math.max(1, Math.ceil(24 - horasDesde(o.atualizadoEm))) + ' h)</span>');
       if (o.preVenda) badges.push('<span class="badge">pré-venda ' + esc(C.dataBR(o.preVenda)) + '</span>');
       if (o.destaque) badges.push('<span class="badge">destaque</span>');
       if (o.aviso) badges.push('<span class="badge alerta" title="Aviso mostrado no site">⚠ ' + esc(o.aviso) + '</span>');

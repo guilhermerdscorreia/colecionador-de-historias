@@ -17,6 +17,26 @@ export const dataBR = (iso) => { const d = String(iso || '').slice(0, 10).split(
 export const hojeSP = () => new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
 const ldJSON = (obj) => '<script type="application/ld+json">' + JSON.stringify(obj).replace(/</g, '\\u003c') + '</script>';
 
+/* preço conferido há mais de 24 h não é mostrado (regra dos Associados Amazon) */
+export const HORAS_VALIDADE = 24;
+export function precoVencido(o) {
+  const t = Date.parse((o && o.atualizadoEm) || '');
+  return !isFinite(t) || Date.now() - t > HORAS_VALIDADE * 36e5;
+}
+const horaSP = (iso) => { const d = new Date(Date.parse(iso) - 3 * 36e5); return d.getUTCHours() + 'h' + String(d.getUTCMinutes()).padStart(2, '0'); };
+/* "conferido hoje às 13h44" no horário de Brasília (o navegador troca por "há X min" e atualiza sozinho) */
+export function quandoTexto(iso) {
+  if (!iso || !isFinite(Date.parse(iso))) return '';
+  const dia = new Date(Date.parse(iso) - 3 * 36e5).toISOString().slice(0, 10), hoje = hojeSP();
+  const ontem = new Date(Date.now() - 27 * 36e5).toISOString().slice(0, 10);
+  return 'conferido ' + (dia === hoje ? 'hoje às ' : dia === ontem ? 'ontem às ' : 'em ' + dataBR(iso) + ' às ') + horaSP(iso);
+}
+const quandoSpan = (o) => '<span class="quando" data-quando-curto="' + esc(o.atualizadoEm || '') + '">' + esc(quandoTexto(o.atualizadoEm).replace(/^conferido /, '')) + '</span>';
+const botaoLoja = (o, curto) => precoVencido(o) ? 'Ver preço atual na ' + esc(o.loja || 'loja') + ' ↗'
+  : o.preVenda ? 'Reservar por ' + brl(o.precoAtual) + ' na ' + esc(o.loja || 'loja') + ' ↗'
+  : curto ? 'Ver na ' + esc(o.loja || 'loja') + ' ↗' : 'Comprar por ' + brl(o.precoAtual) + ' na ' + esc(o.loja || 'loja') + ' ↗';
+const avisoLoja = (o) => '<p class="aviso-loja">Preço na ' + esc(o.loja || 'loja') + ' conferido <span data-quando-curto="' + esc(o.atualizadoEm || '') + '">' + esc(quandoTexto(o.atualizadoEm).replace(/^conferido /, '')) + '</span>. Preços e disponibilidade podem mudar.</p>';
+
 export function ehPublica(o) {
   if (!o || o.expirado || o.exemplo || !(o.precoAtual > 0)) return false;
   if (o.monitorar || !o.atualizadoEm) return true;
@@ -139,12 +159,15 @@ export function cardHTML(ix, o, origin) {
     ? '<img class="capa-img" src="' + esc(c) + '" alt="Capa de ' + esc(o.titulo) + '" loading="lazy" width="200" height="300" onerror="this.style.visibility=\'hidden\'">'
     : '<div class="capa-gen" role="img" aria-label="Capa de ' + esc(o.titulo) + '"><span class="capa-gen-topo">' + esc(o.genero || 'Livro') + '</span>' +
       '<span class="capa-gen-rotulo"><strong class="capa-gen-titulo">' + esc(o.titulo) + '</strong><span class="capa-gen-autor">' + esc(o.autor) + '</span></span></div>';
-  return '<article class="card"><a class="card-capa" href="' + href + '">' + capa + (p > 0 ? '<span class="fita">-' + p + '%</span>' : '') + '</a>' +
+  const venc = precoVencido(o);
+  return '<article class="card' + (venc ? ' card-vencido' : '') + '"><a class="card-capa" href="' + href + '">' + capa + (p > 0 && !venc ? '<span class="fita">-' + p + '%</span>' : '') + '</a>' +
     '<div class="card-corpo">' + (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
     '<h3 class="card-titulo"><a href="' + href + '">' + esc(o.titulo) + '</a></h3>' +
     '<p class="card-autor">' + esc(o.autor) + '</p>' +
-    '<div class="preco-linha"><strong class="preco">' + brl(o.precoAtual) + '</strong>' + (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + brl(o.precoCapa) + '</s>' : '') + '</div>' +
-    '<div class="card-acoes"><a class="btn btn-verde" href="' + esc(linkFinal(o, ix.cfg)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Ver oferta ↗</a></div>' +
+    (venc ? '<p class="preco-vencido">Preço a conferir na loja</p>'
+      : '<div class="preco-linha"><strong class="preco">' + brl(o.precoAtual) + '</strong>' + (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + brl(o.precoCapa) + '</s>' : '') + '</div>' +
+        '<p class="card-meta">' + esc(o.loja || '') + ' · ' + quandoSpan(o) + '</p>') +
+    '<div class="card-acoes"><a class="btn ' + (venc ? 'btn-claro' : 'btn-verde') + '" href="' + esc(linkFinal(o, ix.cfg)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' + botaoLoja(o, true) + '</a></div>' +
     '</div></article>';
 }
 
@@ -157,12 +180,13 @@ function ldMigalha(itens) {
 
 /* frase de resposta direta: o que a busca quer saber, com número, data e fonte */
 export function frasePreco(o, hist) {
+  if (precoVencido(o)) return 'O preço deste livro não foi conferido nas últimas 24 horas. Veja o preço de hoje direto na ' + (o.loja || 'loja') + '; assim que conferirmos de novo, ele volta a aparecer aqui.';
   const ed = o.editora ? 'a edição ' + (o.edicao ? o.edicao.toLowerCase() + ' ' : '') + 'da ' + nomeEditora([o.editora]) : 'o livro';
   const p = pct(o);
-  let t = (p > 0 ? 'Sim. ' : '') + 'Na conferência de ' + dataBR(o.atualizadoEm || hojeSP()) + ', ' + ed + ' sai por ' + brl(o.precoAtual) + ' na ' + (o.loja || 'loja') +
+  let t = (p > 0 ? 'Sim. ' : '') + 'Na conferência de ' + dataBR(o.atualizadoEm || hojeSP()) + ' às ' + horaSP(o.atualizadoEm) + ', ' + ed + ' sai por ' + brl(o.precoAtual) + ' na ' + (o.loja || 'loja') +
     (p > 0 ? ', ' + p + '% abaixo do preço de capa (' + brl(o.precoCapa) + ').' : '.');
   const h = (hist || []).filter((x) => x.preco > 0);
-  if (h.length >= 2) {
+  if (h.length >= 7) {
     const min = Math.min(...h.map((x) => x.preco)), dMin = h.find((x) => x.preco === min).dia;
     t += o.precoAtual <= min + 0.005
       ? ' É o menor preço registrado pelo site desde ' + dataBR(h[0].dia) + '.'
@@ -190,13 +214,16 @@ export function paginaLivroDados(ix, o, hist, origin, arquivado) {
   const url = urlLivro(ix, o), urlAbs = DOMINIO + url;
   const grupo = grupoTeste(o.id);
   const ativo = !arquivado;
+  const venc = ativo && precoVencido(o);
   // teste de título (hipótese H4): metade dos livros com o título focado em "promoção + preço + histórico"
   const titulo = !ativo
     ? o.titulo + ed + ': preço e histórico · Colecionador de Livros'
-    : grupo === 'b'
+    : grupo === 'b' && !venc
       ? o.titulo + ed + ' em promoção: ' + brl(o.precoAtual) + ' e histórico de preço'
       : o.titulo + (o.autor ? ' — ' + o.autor : '') + ' · Colecionador de Livros';
-  const desc = ativo
+  const desc = venc
+    ? (o.edicao ? o.edicao + ' de ' : '') + o.titulo + (o.autor ? ', de ' + o.autor : '') + '. Histórico de preço e outras edições no Colecionador de Livros.'
+    : ativo
     ? 'Por ' + brl(o.precoAtual) + (o.precoCapa > o.precoAtual ? ' (preço de capa ' + brl(o.precoCapa) + ', -' + pct(o) + '%)' : '') + ' na ' + (o.loja || 'loja') +
       '. ' + (o.edicao ? o.edicao + ', ' : '') + (o.editora ? nomeEditora([o.editora]) + '. ' : '') + 'Histórico de preço e outras edições no Colecionador de Livros.'
     : 'Sem oferta boa agora. Veja o último preço registrado, o histórico e outras edições de ' + o.titulo + ' no Colecionador de Livros.';
@@ -204,7 +231,7 @@ export function paginaLivroDados(ix, o, hist, origin, arquivado) {
   const g = hubDe(ix, 'genero', o);
   const trilha = [['Início', '/'], g ? [g.nome, '/genero/' + g.slug] : ['Ofertas', '/#ofertas'], [o.titulo, '']];
   const lds = [ldMigalha(trilha)];
-  if (ativo) {
+  if (ativo && !venc) {
     const isbn13 = String(o.isbn || '').replace(/[^0-9]/g, '');
     const ld = { '@context': 'https://schema.org', '@type': 'Product', name: o.titulo + ed, description: desc, category: 'Livros' + (o.genero ? ' > ' + o.genero : ''), url: urlAbs };
     if (capa) ld.image = [capa];
@@ -215,7 +242,7 @@ export function paginaLivroDados(ix, o, hist, origin, arquivado) {
       availability: o.preVenda ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition', url: urlAbs, seller: { '@type': 'Organization', name: o.loja || 'Amazon' }
     };
-    if (o.atualizadoEm) ld.offers.priceValidUntil = new Date(Date.parse(o.atualizadoEm) + 7 * 86400000).toISOString().slice(0, 10);
+    if (o.atualizadoEm) ld.offers.priceValidUntil = new Date(Date.parse(o.atualizadoEm) + 86400000).toISOString().slice(0, 10);
     lds.unshift(ld);
   }
   const h = (hist || []).filter((x) => x.preco > 0);
@@ -230,20 +257,23 @@ export function paginaLivroDados(ix, o, hist, origin, arquivado) {
   if (ativo) {
     const p = pct(o);
     principal = '<section class="livro"><div class="livro-capa">' + capaHTML + '</div><div class="livro-info">' +
-      '<span class="livro-genero">' + esc(o.genero) + '</span>' + (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
-      '<h1>' + esc(o.titulo) + '</h1>' + (autorHTML ? '<p class="livro-autor">por ' + autorHTML + '</p>' : '') +
-      '<div class="caixa-preco"><div class="preco-linha"><strong class="preco">' + brl(o.precoAtual) + '</strong>' +
-      (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + brl(o.precoCapa) + '</s>' : '') + (p > 0 ? '<span class="desc">-' + p + '%</span>' : '') + '</div>' +
-      '<p class="card-meta">' + esc(o.loja) + ' · conferido em ' + dataBR(o.atualizadoEm) + '</p>' +
-      '<a class="btn btn-verde" href="' + esc(linkFinal(o, ix.cfg)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Ver oferta na ' + esc(o.loja) + ' ↗</a>' +
-      avisoBtn('🔔 Avisar quando baixar') +
-      '<p class="nota">O preço final é sempre o mostrado na loja no momento da compra. Você não paga nada a mais por comprar pelo nosso link.</p></div>' +
+      '<div class="livro-cabeca"><span class="livro-genero">' + esc(o.genero) + '</span>' + (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
+      '<h1>' + esc(o.titulo) + '</h1>' + (autorHTML ? '<p class="livro-autor">por ' + autorHTML + '</p>' : '') + '</div>' +
+      (venc
+        ? '<div class="caixa-preco" data-lugar="livro"><p class="preco-vencido">O preço deste livro não foi conferido nas últimas 24 horas.</p>' +
+          '<a class="btn btn-verde btn-loja" href="' + esc(linkFinal(o, ix.cfg)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' + botaoLoja(o) + '</a>'
+        : '<div class="caixa-preco" data-lugar="livro"><div class="preco-linha"><strong class="preco">' + brl(o.precoAtual) + '</strong>' +
+          (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + brl(o.precoCapa) + '</s>' : '') + (p > 0 ? '<span class="desc" title="sobre o preço de capa">-' + p + '%</span>' : '') + '</div>' +
+          avisoLoja(o) +
+          '<a class="btn btn-verde btn-loja" href="' + esc(linkFinal(o, ix.cfg)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' + botaoLoja(o) + '</a>') +
+      (bot ? '<a class="link-aviso" href="https://t.me/' + esc(bot) + '?start=a_' + esc(o.id) + '" target="_blank" rel="noopener">🔔 Avisar quando baixar (pelo Telegram)</a>' : '') +
+      '<p class="nota">Você não paga nada a mais por comprar pelo nosso link.</p></div>' +
       ficha + '</div></section>';
   } else {
     const ult = h.length ? h[h.length - 1] : null;
     principal = '<section class="livro"><div class="livro-capa">' + capaHTML + '</div><div class="livro-info">' +
-      '<span class="livro-genero">' + esc(o.genero) + '</span>' + (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
-      '<h1>' + esc(o.titulo) + '</h1>' + (autorHTML ? '<p class="livro-autor">por ' + autorHTML + '</p>' : '') +
+      '<div class="livro-cabeca"><span class="livro-genero">' + esc(o.genero) + '</span>' + (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
+      '<h1>' + esc(o.titulo) + '</h1>' + (autorHTML ? '<p class="livro-autor">por ' + autorHTML + '</p>' : '') + '</div>' +
       '<div class="caixa-preco sem-oferta"><p><strong>Sem oferta boa agora.</strong> ' +
       (ult ? 'O último preço registrado foi ' + brl(ult.preco) + ' na ' + esc(o.loja || 'loja') + ', em ' + dataBR(ult.dia) + '.' : 'Este livro saiu da lista de ofertas.') + '</p>' +
       '<a class="btn btn-claro" href="' + esc(linkFinal(o, ix.cfg)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Ver o preço de hoje na ' + esc(o.loja || 'loja') + ' ↗</a>' +

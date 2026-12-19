@@ -27,37 +27,42 @@
 
   var est = null;   // estatísticas do servidor (chegam depois das ofertas)
   function cardHTML(o) {
-    var p = C.pct(o);
+    var venc = C.precoVencido(o);
+    var p = venc ? 0 : C.pct(o);
     var href = C.urlLivro(o);
-    return '<article class="card">' +
+    var menor = !venc && C.menorEm30(o, est);
+    return '<article class="card' + (venc ? ' card-vencido' : '') + '">' +
       '<a class="card-capa" href="' + esc(href) + '" aria-label="Ver detalhes de ' + esc(o.titulo) + '">' +
       C.capaHTML(o) +
       (p > 0 ? '<span class="fita">-' + p + '%</span>' : '') +
       (o.preVenda ? '<span class="tag-pre">Pré-venda</span>' : (C.ehNovo(o) ? '<span class="tag-pre tag-novo">Novo</span>' : '')) +
-      (C.menorEm30(o, est) ? '<span class="tag-menor">🔥 Menor preço em 30 dias</span>' : '') +
+      (menor ? '<span class="tag-menor">🔥 Menor preço em 30 dias</span>' : '') +
       '</a>' +
       '<div class="card-corpo">' +
       (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
       '<h3 class="card-titulo"><a href="' + esc(href) + '">' + esc(o.titulo) + '</a></h3>' +
       '<p class="card-autor">' + esc(o.autor) + '</p>' +
-      '<div class="preco-linha"><strong class="preco">' + C.brl(o.precoAtual) + '</strong>' +
-      (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + C.brl(o.precoCapa) + '</s>' : '') + '</div>' +
-      (o.aviso ? '<p class="aviso-oferta">⚠ ' + esc(o.aviso) + '</p>' : '') +
-      (est && est.cliques1 && est.cliques1[o.id] >= 5 ? '<p class="cliques-hoje">🔥 ' + est.cliques1[o.id] + ' cliques hoje</p>' : '') +
-      '<p class="card-meta"><span class="loja loja-' + C.slugLoja(o.loja) + '">' + esc(o.loja) + '</span>' +
-      '<span>' + esc(C.quando(o.atualizadoEm)) + '</span></p>' +
-      '<div class="card-acoes"><a class="btn btn-verde" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Ver oferta ↗</a>' +
+      (venc
+        ? '<p class="preco-vencido">Preço a conferir na loja</p>'
+        : '<div class="preco-linha"><strong class="preco">' + C.brl(o.precoAtual) + '</strong>' +
+          (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + C.brl(o.precoCapa) + '</s>' : '') + '</div>' +
+          (o.aviso ? '<p class="aviso-oferta">⚠ ' + esc(o.aviso) + '</p>' : '') +
+          (est && est.cliques1 && est.cliques1[o.id] >= 5 ? '<p class="cliques-hoje">🔥 ' + est.cliques1[o.id] + ' cliques hoje</p>' : '') +
+          '<p class="card-meta">' + esc(o.loja) + ' · ' + C.quandoHTML(o, 'quando', true) + '</p>') +
+      '<div class="card-acoes"><a class="btn ' + (venc ? 'btn-claro' : 'btn-verde') + '" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer"' +
+      (menor ? ' data-selo="menor30"' : '') + '>' + esc(C.textoBotaoLoja(o, true)) + '</a>' +
       C.botaoColecaoHTML(o, false) + '</div>' +
       '</div></article>';
   }
 
   function ordenar(lista, ordem) {
     var l = lista.slice();
-    if (ordem === 'descontos') l.sort(function (a, b) { return C.pct(b) - C.pct(a); });
-    else if (ordem === 'menor') l.sort(function (a, b) { return a.precoAtual - b.precoAtual; });
+    var v = function (o) { return C.precoVencido(o) ? 1 : 0; };
+    if (ordem === 'descontos') l.sort(function (a, b) { return v(a) - v(b) || C.pct(b) - C.pct(a); });
+    else if (ordem === 'menor') l.sort(function (a, b) { return v(a) - v(b) || a.precoAtual - b.precoAtual; });
     else if (ordem === 'recentes') l.sort(function (a, b) { return new Date(b.atualizadoEm) - new Date(a.atualizadoEm); });
     else l.sort(function (a, b) {
-      return (b.destaque ? 1 : 0) - (a.destaque ? 1 : 0) || C.pct(b) - C.pct(a);
+      return v(a) - v(b) || (b.destaque ? 1 : 0) - (a.destaque ? 1 : 0) || C.pct(b) - C.pct(a);
     });
     return l;
   }
@@ -158,7 +163,7 @@
   }
 
   function renderDestaques() {
-    var d = ordenar(todas.filter(function (o) { return o.destaque && !o.preVenda; }), 'descontos').slice(0, 4);
+    var d = ordenar(todas.filter(function (o) { return o.destaque && !o.preVenda && !C.precoVencido(o); }), 'descontos').slice(0, 4);
     document.getElementById('grade-destaques').innerHTML = d.map(cardHTML).join('');
   }
 
@@ -180,8 +185,9 @@
         '<div class="linha-info"><h3><a href="' + esc(href) + '">' + esc(o.titulo) + '</a></h3>' +
         '<p>' + esc(o.autor) + ' · ' + esc(o.editora) + '</p>' +
         '<span class="linha-chegada">Pré-venda · chega ' + esc(C.dataBR(o.preVenda)) + '</span></div>' +
-        '<div class="linha-preco"><strong>' + C.brl(o.precoAtual) + '</strong><span>na ' + esc(o.loja) + ' · ' + esc(C.quando(o.atualizadoEm)) + '</span></div>' +
-        '<a class="btn btn-vinho" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Garantir ↗</a>' +
+        (C.precoVencido(o) ? '<div class="linha-preco"><span>preço a conferir na ' + esc(o.loja) + '</span></div>'
+          : '<div class="linha-preco"><strong>' + C.brl(o.precoAtual) + '</strong><span>na ' + esc(o.loja) + ' · ' + C.quandoHTML(o) + '</span></div>') +
+        '<a class="btn btn-vinho" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' + (C.precoVencido(o) ? 'Ver na ' + esc(o.loja) + ' ↗' : 'Reservar ↗') + '</a>' +
         '</article>';
     }).join('');
   }
@@ -195,6 +201,14 @@
     document.getElementById('canais-btns').innerHTML =
       botao(cfg.whatsapp, 'canal-wa', C.ICONE_WA, 'Entrar no WhatsApp', 'WhatsApp em breve') +
       botao(cfg.telegram, 'canal-tg', C.ICONE_TG, 'Entrar no Telegram', 'Telegram em breve');
+  }
+
+  // medição: a grade de ofertas apareceu na tela (uma vez por visita)
+  if ('IntersectionObserver' in window && elGrade) {
+    var obsGrade = new IntersectionObserver(function (ent) {
+      if (ent.some(function (e) { return e.isIntersecting; })) { C.evento('ver_grade', 'inicio', true); obsGrade.disconnect(); }
+    });
+    obsGrade.observe(elGrade);
   }
 
   document.getElementById('f-todos').addEventListener('click', function () {
@@ -286,8 +300,10 @@
     var elBalao = document.getElementById('spot-balao');
     sec.hidden = false;
 
-    var candidatos = todas.filter(function (o) { return !o.preVenda; });
-    if (!candidatos.length) candidatos = todas.slice();
+    // Oferta do dia: só com preço conferido há pouco (12 h; se não houver, até 24 h)
+    var frescas = function (h) { return todas.filter(function (o) { return !o.preVenda && C.idadeHoras(o) <= h; }); };
+    var candidatos = frescas(12);
+    if (!candidatos.length) candidatos = frescas(C.HORAS_VALIDADE);
 
     if (!candidatos.length) {
       elOferta.className = 'spot-oferta spot-vazio';
@@ -330,7 +346,7 @@
       '<div class="spot-preco"><strong>' + C.brl(o.precoAtual) + '</strong>' + precoAntigo + '</div>' +
       (C.menorEm30(o, est) ? '<span class="tag-menor tag-menor-spot">🔥 Menor preço dos últimos 30 dias</span>' : '') +
       (o.aviso ? '<p class="aviso-oferta aviso-escuro">⚠ ' + esc(o.aviso) + '</p>' : '') +
-      '<div class="spot-acoes"><a class="spot-cta" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' + (o.preVenda ? 'Garantir na ' : 'Ver na ') + esc(o.loja) + ' ↗</a>' +
+      '<div class="spot-acoes"><a class="spot-cta" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer"' + (C.menorEm30(o, est) ? ' data-selo="menor30"' : '') + '>' + esc(C.textoBotaoLoja(o)) + '</a>' +
       C.botaoColecaoHTML(o, true) + '</div></div>';
   }
 
@@ -338,7 +354,7 @@
   function renderFaixa() {
     var el = document.getElementById('faixa-ofertas');
     if (!el) return;
-    var l = todas.filter(function (o) { return C.pct(o) >= 30 && !o.preVenda; })
+    var l = todas.filter(function (o) { return C.pct(o) >= 30 && !o.preVenda && C.idadeHoras(o) <= 12; })
       .sort(function (a, b) { return C.pct(b) - C.pct(a); }).slice(0, 14);
     el.hidden = l.length < 4;
     if (el.hidden) return;
@@ -357,7 +373,7 @@
     var sec = document.getElementById('em-alta');
     if (!sec) return;
     var c = est && est.cliques2 || {};
-    var l = todas.filter(function (o) { return c[o.id] > 0; })
+    var l = todas.filter(function (o) { return c[o.id] > 0 && !C.precoVencido(o); })
       .sort(function (a, b) { return c[b.id] - c[a.id] || C.pct(b) - C.pct(a); }).slice(0, 10);
     sec.hidden = l.length < 3;
     if (sec.hidden) return;
@@ -375,7 +391,7 @@
   function renderRecentes() {
     var sec = document.getElementById('recentes');
     if (!sec) return;
-    var l = todas.filter(function (o) { return o.id !== idSpot && !o.preVenda; }).slice(0, 10);
+    var l = todas.filter(function (o) { return o.id !== idSpot && !o.preVenda && !C.precoVencido(o); }).slice(0, 10);
     sec.hidden = l.length < 4;
     var el = document.getElementById('carrossel-recentes');
     el.innerHTML = l.map(cardHTML).join('');

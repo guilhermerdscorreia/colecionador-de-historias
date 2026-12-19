@@ -1018,3 +1018,37 @@ select.chip.cs-mais option { background: #fff; color: var(--tinta); }
 .avisar-preco-ok { color: var(--verde); font-weight: 600; }
 /* faixa de descontos entre a Oferta do dia e "Acabaram de chegar", de ponta a ponta da tela */
 .faixa-meio { width: 100vw; margin-left: calc(50% - 50vw); margin-top: 28px; margin-bottom: 8px; }
+
+/* ---------- CRO: frescor do preço, selos, botão da loja e barra fixa ---------- */
+.quando-agora::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #2E9E5B; margin-right: 5px; vertical-align: 1px; }
+.card-meta { justify-content: flex-start; flex-wrap: wrap; gap: 4px; }
+.preco-vencido { margin: 6px 0 10px; font-size: .84rem; color: var(--suave); font-style: italic; }
+.card-vencido .card-capa { opacity: .7; }
+.caixa-preco .preco-vencido { font-size: .95rem; margin: 0 0 4px; }
+.aviso-loja { margin: 8px 0 0; font-size: .78rem; color: var(--suave); line-height: 1.4; }
+.selo-preco { display: inline-block; margin-top: 8px; font-size: .82rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #E5F1EA; color: var(--verde-esc); }
+.selo-preco.selo-historico, .selo-preco.selo-menor30 { background: #FDE7C8; color: #7A3E00; }
+.link-aviso { display: block; margin-top: 12px; text-align: center; font-size: .88rem; font-weight: 600; color: var(--verde); }
+.hp-curto { font-size: .85rem; color: var(--suave); margin: 14px 0 0; }
+.barra-compra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--linha); box-shadow: 0 -6px 18px rgba(0, 0, 0, .12); }
+.barra-compra[hidden] { display: none; }
+.barra-compra .bc-preco { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.barra-compra .bc-preco strong { font-size: 1.25rem; color: var(--verde); }
+.barra-compra .bc-preco small { font-size: .72rem; color: var(--suave); white-space: nowrap; }
+.barra-compra .btn { flex: 1; padding: 12px 10px; font-size: .98rem; }
+body.com-barra-compra .rodape { padding-bottom: 90px; }
+@media (max-width: 760px) {
+  /* página do livro: capa pequena ao lado do título, preço e botão na primeira tela */
+  .livro { grid-template-columns: 104px 1fr; gap: 14px 16px; padding-top: 6px; align-items: start; }
+  .livro-info { display: contents; }
+  .livro-capa { grid-column: 1; grid-row: 1; max-width: none; margin: 0; padding: 8px; border-radius: 10px; }
+  .livro-cabeca { grid-column: 2; grid-row: 1; min-width: 0; }
+  .livro-cabeca h1 { font-size: 1.45rem; line-height: 1.15; margin: 2px 0 4px; }
+  .livro-cabeca .livro-autor { margin: 0 0 4px; font-size: .95rem; }
+  .livro-cabeca .serie-livro { font-size: .82rem; margin: 4px 0 0; }
+  .livro-info > :not(.livro-cabeca) { grid-column: 1 / -1; }
+  .caixa-preco { max-width: none; padding: 16px; }
+  .caixa-preco .preco { font-size: 1.9rem; }
+  /* card da vitrine mais baixo: loja e frescor numa linha só */
+  .card-meta { flex-direction: row; align-items: center; margin-bottom: 8px; }
+}

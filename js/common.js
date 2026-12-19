@@ -101,17 +101,63 @@
     return semAcento(loja).replace(/[^a-z]+/g, '-');
   }
 
+  /* frescor do preço: "conferido há 25 min" / "há 5 h" / "hoje às 8h10" / "ontem às 22h05" */
   function quando(iso) {
     if (!iso) return '';
     var d = new Date(iso);
     if (isNaN(d)) return '';
     var agora = new Date();
+    var min = Math.round((agora - d) / 60000);
+    if (min >= 0 && min < 60) return 'conferido há ' + Math.max(1, min) + ' min';
+    if (min >= 60 && min < 12 * 60) return 'conferido há ' + Math.floor(min / 60) + ' h';
     var hh = d.getHours() + 'h' + String(d.getMinutes()).padStart(2, '0');
     var mesmoDia = d.toDateString() === agora.toDateString();
     var ontem = new Date(agora.getTime() - 86400000).toDateString() === d.toDateString();
     if (mesmoDia) return 'conferido hoje às ' + hh;
     if (ontem) return 'conferido ontem às ' + hh;
     return 'conferido em ' + d.toLocaleDateString('pt-BR');
+  }
+  /* preço com mais de 24 h sem conferência não é mostrado (regra dos Associados Amazon: no máximo 24 h) */
+  var HORAS_VALIDADE = 24;
+  function idadeHoras(o) {
+    var t = o && o.atualizadoEm ? new Date(o.atualizadoEm).getTime() : NaN;
+    return isFinite(t) ? (Date.now() - t) / 36e5 : Infinity;
+  }
+  function precoVencido(o) { return !o || idadeHoras(o) > HORAS_VALIDADE; }
+  function faixaFrescor(o) {
+    var h = idadeHoras(o);
+    return h < 1 ? 'menos-1h' : h < 6 ? '1-6h' : h < 12 ? '6-12h' : h <= HORAS_VALIDADE ? '12-24h' : 'vencido';
+  }
+  /* texto do frescor com atualização sozinha a cada minuto */
+  function quandoHTML(o, classe, curto) {
+    var t = quando(o.atualizadoEm);
+    return '<span class="' + (classe || 'quando') + (idadeHoras(o) < 1 ? ' quando-agora' : '') + '" ' + (curto ? 'data-quando-curto' : 'data-quando') + '="' + esc(o.atualizadoEm || '') + '">' + esc(curto ? t.replace(/^conferido /, '') : t) + '</span>';
+  }
+  function atualizarQuandos() {
+    document.querySelectorAll('[data-quando]').forEach(function (el) {
+      var iso = el.getAttribute('data-quando'); if (!iso) return;
+      var t = quando(iso); if (t && el.textContent !== t) el.textContent = t;
+      el.classList.toggle('quando-agora', (Date.now() - new Date(iso).getTime()) < 36e5);
+    });
+    document.querySelectorAll('[data-quando-curto]').forEach(function (el) {
+      var iso = el.getAttribute('data-quando-curto');
+      var t = quando(iso).replace(/^conferido /, '');
+      if (t && el.textContent !== t) el.textContent = t;
+      if (el.classList.contains("quando")) el.classList.toggle('quando-agora', (Date.now() - new Date(iso).getTime()) < 36e5);
+    });
+  }
+  setInterval(atualizarQuandos, 60000);
+  /* texto do botão que leva à loja: diz o destino e o preço */
+  function textoBotaoLoja(o, curto) {
+    var loja = o.loja || 'loja';
+    if (precoVencido(o)) return 'Ver preço atual na ' + loja + ' ↗';
+    if (o.preVenda) return (curto ? 'Reservar na ' : 'Reservar por ' + brl(o.precoAtual) + ' na ') + loja + ' ↗';
+    return curto ? 'Ver na ' + loja + ' ↗' : brl(o.precoAtual) + ' na ' + loja + ' ↗';
+  }
+  /* aviso exigido junto do preço da Amazon */
+  function avisoPrecoLoja(o) {
+    var t = quando(o.atualizadoEm).replace(/^conferido /, '');
+    return 'Preço na ' + (o.loja || 'loja') + ' conferido <span data-quando-curto="' + esc(o.atualizadoEm || '') + '">' + esc(t) + '</span>. Preços e disponibilidade podem mudar.';
   }
 
   function dataBR(yyyymmdd) {
@@ -662,7 +708,7 @@
         return '<a class="sug-item" role="option" href="' + urlLivro(o) + '\">' +
           '<span class="sug-capa">' + capaHTML(o) + '</span>' +
           '<span class="sug-txt"><strong>' + esc(o.titulo) + '</strong><small>' + esc(o.autor || '') + (o.edicao ? ' · ' + esc(o.edicao) : '') + '</small></span>' +
-          '<span class="sug-preco">' + brl(o.precoAtual) + (p > 0 ? '<small>-' + p + '%</small>' : '') + '</span></a>';
+          (precoVencido(o) ? '<span class="sug-preco"><small>conferir</small></span></a>' : '<span class="sug-preco">' + brl(o.precoAtual) + (p > 0 ? '<small>-' + p + '%</small>' : '') + '</span></a>');
       }).join('') +
         (r.total > r.itens.length ? '<button type="button" class="sug-todos">Ver todos os ' + r.total + ' resultados para “' + esc(input.value.trim()) + '” →</button>' : '');
       caixa.hidden = false; ativo = -1;
@@ -1015,23 +1061,51 @@
   }
   if (!/^(localhost|127\.)/.test(location.hostname)) registrarEntrada();
 
+  /* eventos de medição: só contagens (nome do evento + lugar), nada pessoal */
+  var EVENTOS_ENVIADOS = {};
+  function evento(nome, lugar, umaVez) {
+    if (IS_LOCAL || /admin/.test(location.pathname)) return;
+    var chave = nome + '|' + (lugar || '');
+    if (umaVez) {
+      if (EVENTOS_ENVIADOS[chave]) return;
+      try { if (sessionStorage.getItem('cdh_ev_' + chave)) return; sessionStorage.setItem('cdh_ev_' + chave, '1'); } catch (e) {}
+    }
+    EVENTOS_ENVIADOS[chave] = true;
+    var corpo = JSON.stringify({ nome: nome, lugar: String(lugar || '').slice(0, 40) });
+    try { if (navigator.sendBeacon && navigator.sendBeacon('/api/evento', new Blob([corpo], { type: 'application/json' }))) return; } catch (e) {}
+    fetch('/api/evento', { method: 'POST', headers: { 'content-type': 'application/json' }, body: corpo, keepalive: true }).catch(function () {});
+  }
+  /* de que parte da página veio o clique: data-lugar no botão ou no bloco; senão, o id da seção */
+  function lugarDe(el) {
+    var l = el.closest('[data-lugar]');
+    if (l) return l.getAttribute('data-lugar');
+    var sec = el.closest('section[id], div[id]');
+    return sec ? sec.id : 'outro';
+  }
   function iniciarCliques() {
     if (IS_LOCAL || /admin\.html$/.test(location.pathname)) return;
     var porLink = null;
-    function idDoLink(href) {
+    function ofertaDoLink(href) {
       if (!porLink) {
         porLink = {};
-        getOfertasPublicas().forEach(function (o) { porLink[linkFinal(o)] = o.id; });
+        getOfertasPublicas().forEach(function (o) { porLink[linkFinal(o)] = o; });
       }
       return porLink[href];
     }
     function registrar(e) {
       if (e.type === 'auxclick' && e.button !== 1) return;
-      var a = e.target && e.target.closest ? e.target.closest('a[rel~="sponsored"]') : null;
-      if (!a) return;
-      var id = idDoLink(a.getAttribute('href'));
-      if (!id) return;
-      var corpo = JSON.stringify({ id: id, origem: origemVisita() });
+      var alvo = e.target && e.target.closest ? e.target : null;
+      if (!alvo) return;
+      var a = alvo.closest('a[rel~="sponsored"]');
+      if (!a) {
+        // toque na capa ou no título de um card: o leitor quis ler antes de ir à loja
+        var d = alvo.closest('.card-capa, .card-titulo a, .spot-capa, .spot-titulo a, .fx-trilho a');
+        if (d) evento('clique_detalhe', lugarDe(d));
+        return;
+      }
+      var o = ofertaDoLink(a.getAttribute('href'));
+      if (!o) return;
+      var corpo = JSON.stringify({ id: o.id, origem: origemVisita(), lugar: lugarDe(a), selo: a.getAttribute('data-selo') || 'nenhum', frescor: faixaFrescor(o) });
       try {
         if (navigator.sendBeacon && navigator.sendBeacon('/api/clique', new Blob([corpo], { type: 'application/json' }))) return;
       } catch (er) { /* usa o fetch abaixo */ }
@@ -1061,6 +1135,15 @@
     slugify: NUCLEO.slugify,
     slugLoja: slugLoja,
     quando: quando,
+    quandoHTML: quandoHTML,
+    evento: evento,
+    atualizarQuandos: atualizarQuandos,
+    idadeHoras: idadeHoras,
+    precoVencido: precoVencido,
+    faixaFrescor: faixaFrescor,
+    textoBotaoLoja: textoBotaoLoja,
+    avisoPrecoLoja: avisoPrecoLoja,
+    HORAS_VALIDADE: HORAS_VALIDADE,
     dataBR: dataBR,
     isbn13Para10: isbn13Para10,
     extrairAsin: extrairAsin,

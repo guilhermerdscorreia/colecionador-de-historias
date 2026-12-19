@@ -35,7 +35,7 @@
       var todasLojas = [o].concat(iguais).sort(function (a, b) { return a.precoAtual - b.precoAtual; });
       comparacao = '<table class="tabela-comp"><thead><tr><th>Loja</th><th>Preço</th><th></th></tr></thead><tbody>' +
         todasLojas.map(function (x) {
-          return '<tr><td>' + esc(x.loja) + '</td><td><strong>' + C.brl(x.precoAtual) + '</strong></td>' +
+          return '<tr><td>' + esc(x.loja) + '</td><td><strong>' + (C.precoVencido(x) ? 'conferir' : C.brl(x.precoAtual)) + '</strong></td>' +
             '<td><a href="' + esc(C.linkFinal(x)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Ver ↗</a></td></tr>';
         }).join('') + '</tbody></table>';
     }
@@ -50,32 +50,46 @@
 
     function cardEdicao(x) {
       var href = C.urlLivro(x);
-      var pp = C.pct(x);
+      var vx = C.precoVencido(x), pp = vx ? 0 : C.pct(x);
       return '<article class="card"><a class="card-capa" href="' + esc(href) + '">' + C.capaHTML(x) +
         (pp > 0 ? '<span class="fita">-' + pp + '%</span>' : '') + '</a>' +
         '<div class="card-corpo">' + (x.edicao ? '<span class="selo-edicao">' + esc(x.edicao) + '</span>' : '') +
         '<h3 class="card-titulo"><a href="' + esc(href) + '">' + esc(x.titulo) + '</a></h3>' +
         '<p class="card-autor">' + esc([x.editora, x.loja].filter(Boolean).join(' · ')) + '</p>' +
-        '<div class="preco-linha"><strong class="preco">' + C.brl(x.precoAtual) + '</strong>' +
-        (x.precoCapa > x.precoAtual ? '<s class="preco-velho">' + C.brl(x.precoCapa) + '</s>' : '') + '</div>' +
-        '<div class="card-acoes"><a class="btn btn-verde" href="' + esc(C.linkFinal(x)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">Ver oferta ↗</a></div>' +
+        (vx ? '<p class="preco-vencido">Preço a conferir na loja</p>' : '<div class="preco-linha"><strong class="preco">' + C.brl(x.precoAtual) + '</strong>' +
+        (x.precoCapa > x.precoAtual ? '<s class="preco-velho">' + C.brl(x.precoCapa) + '</s>' : '') + '</div>') +
+        '<div class="card-acoes"><a class="btn ' + (C.precoVencido(x) ? 'btn-claro' : 'btn-verde') + '" href="' + esc(C.linkFinal(x)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' + esc(C.textoBotaoLoja(x, true)) + '</a></div>' +
         '</div></article>';
     }
 
     function cardMini(x) {
       var href = C.urlLivro(x);
-      var pp = C.pct(x);
+      var vx = C.precoVencido(x), pp = vx ? 0 : C.pct(x);
       return '<article class="card"><a class="card-capa" href="' + esc(href) + '">' + C.capaHTML(x) +
         (pp > 0 ? '<span class="fita">-' + pp + '%</span>' : '') + '</a>' +
         '<div class="card-corpo"><h3 class="card-titulo"><a href="' + esc(href) + '">' + esc(x.titulo) + '</a></h3>' +
         '<p class="card-autor">' + esc(x.autor) + '</p>' +
-        '<div class="preco-linha"><strong class="preco">' + C.brl(x.precoAtual) + '</strong></div></div></article>';
+        (vx ? '<p class="preco-vencido">Preço a conferir</p>' : '<div class="preco-linha"><strong class="preco">' + C.brl(x.precoAtual) + '</strong></div>') + '</div></article>';
     }
 
     var bot = String(C.getConfig().telegramBot || '').replace(/^@/, '');
-    var menorBadge = (o.menorPreco && o.precoAtual <= o.menorPreco && p > 0)
-      ? '<span class="menor-preco-tag">Menor preço registrado</span>'
-      : '';
+    var venc = C.precoVencido(o);
+    var caixa = venc
+      ? '<div class="caixa-preco" data-lugar="livro"><p class="preco-vencido">O preço deste livro não foi conferido nas últimas 24 horas.</p>' +
+        '<a class="btn btn-verde btn-loja" id="cta-loja" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' + esc(C.textoBotaoLoja(o)) + '</a>'
+      : '<div class="caixa-preco" data-lugar="livro">' +
+        '<div class="preco-linha"><strong class="preco">' + C.brl(o.precoAtual) + '</strong>' +
+        (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + C.brl(o.precoCapa) + '</s>' : '') +
+        (p > 0 ? '<span class="desc" title="sobre o preço de capa">-' + p + '%</span>' : '') + '</div>' +
+        '<span class="selo-preco" id="selo-preco" hidden></span>' +
+        (o.aviso ? '<p class="aviso-oferta">⚠ ' + esc(o.aviso) + '</p>' : '') +
+        '<p class="aviso-loja">' + C.avisoPrecoLoja(o) + '</p>' +
+        '<a class="btn ' + (o.preVenda ? 'btn-vinho' : 'btn-verde') + ' btn-loja" id="cta-loja" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' +
+        esc(o.preVenda ? C.textoBotaoLoja(o) : 'Comprar por ' + C.brl(o.precoAtual) + ' na ' + o.loja + ' ↗') + '</a>';
+    caixa += C.botaoColecaoHTML(o, true) +
+      (bot ? '<a class="link-aviso" href="https://t.me/' + esc(bot) + '?start=a_' + esc(o.id) + '" target="_blank" rel="noopener" data-aviso-tg>🔔 Avisar quando baixar (pelo Telegram)</a>' : '') +
+      '<p class="nota">Você não paga nada a mais por comprar pelo nosso link.</p>' +
+      '</div>';
 
     el.innerHTML =
       '<nav class="migalha" aria-label="Você está em"><a href="index.html">Início</a> › ' +
@@ -83,25 +97,14 @@
       '<section class="livro">' +
       '<div class="livro-capa">' + C.capaHTML(o) + '</div>' +
       '<div class="livro-info">' +
+      '<div class="livro-cabeca">' +
       '<span class="livro-genero">' + esc(o.genero) + (o.preVenda ? ' · Pré-venda' : '') + '</span>' +
       (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
       '<h1>' + esc(o.titulo) + '</h1>' +
       '<p class="livro-autor">por ' + esc(o.autor) + '</p>' +
       (C.serieDe(o) ? '<p class="serie-livro">📚 Série <a href="' + C.urlSerie(C.serieDe(o)) + '">' + esc(C.serieDe(o)) + '</a> · ver todos os volumes</p>' : '') +
-      '<div class="caixa-preco">' +
-      '<div class="preco-linha"><strong class="preco">' + C.brl(o.precoAtual) + '</strong>' +
-      (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + C.brl(o.precoCapa) + '</s>' : '') +
-      (p > 0 ? '<span class="desc">-' + p + '%</span>' : '') + '</div>' +
-      menorBadge +
-      (o.aviso ? '<p class="aviso-oferta">⚠ ' + esc(o.aviso) + '</p>' : '') +
-      '<p class="card-meta" style="margin-top:6px"><span class="loja loja-' + C.slugLoja(o.loja) + '">' + esc(o.loja) + '</span>' +
-      '<span>' + esc(C.quando(o.atualizadoEm)) + '</span></p>' +
-      '<a class="btn ' + (o.preVenda ? 'btn-vinho' : 'btn-verde') + '" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' +
-      (o.preVenda ? 'Garantir na ' : 'Ver oferta na ') + esc(o.loja) + ' ↗</a>' +
-      C.botaoColecaoHTML(o, true) +
-      (bot ? '<a class="btn btn-claro btn-aviso" href="https://t.me/' + esc(bot) + '?start=a_' + esc(o.id) + '" target="_blank" rel="noopener" data-aviso-tg>🔔 Avisar quando baixar</a>' : '') +
-      '<p class="nota">O preço final é sempre o mostrado na loja no momento da compra. Você não paga nada a mais por comprar pelo nosso link.</p>' +
       '</div>' +
+      caixa +
       '<dl class="ficha">' +
       '<dt>Autor</dt><dd>' + esc(o.autor) + '</dd>' +
       (o.editora ? '<dt>Editora</dt><dd>' + esc(o.editora) + '</dd>' : '') +
@@ -130,6 +133,50 @@
     });
     C.marcarBotoes(el);
     graficoPreco(o);
+    C.evento('ver_livro', venc ? 'vencido' : 'livro');
+    var tg = el.querySelector('[data-aviso-tg]');
+    if (tg) tg.addEventListener('click', function () { C.evento('aviso_telegram', 'livro'); });
+    barraFixa(o, venc);
+  }
+
+  /* barra no rodapé (celular): aparece quando o botão principal sai da tela */
+  function barraFixa(o, venc) {
+    var cta = document.getElementById('cta-loja');
+    if (!cta || !('IntersectionObserver' in window)) return;
+    var velha = document.getElementById('barra-compra'); if (velha) velha.remove();
+    var b = document.createElement('div');
+    b.id = 'barra-compra'; b.className = 'barra-compra'; b.setAttribute('data-lugar', 'barra'); b.hidden = true;
+    b.innerHTML = (venc ? '<span class="bc-preco"><small>Preço a conferir</small></span>'
+      : '<span class="bc-preco"><strong>' + C.brl(o.precoAtual) + '</strong><small>' + C.quandoHTML(o) + '</small></span>') +
+      '<a class="btn btn-verde" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' + (venc ? 'Ver preço na ' : 'Ver na ') + esc(o.loja) + ' ↗</a>';
+    document.body.appendChild(b);
+    var celular = window.matchMedia('(max-width: 760px)');
+    var visto = false;
+    new IntersectionObserver(function (ent) {
+      var mostrar = celular.matches && !ent[0].isIntersecting && ent[0].boundingClientRect.top < 0;
+      b.hidden = !mostrar;
+      document.body.classList.toggle('com-barra-compra', mostrar);
+      if (mostrar && !visto) { visto = true; C.evento('barra_fixa_vista', 'livro', false); }
+    }).observe(cta);
+  }
+
+  /* selo de preço: só quando o histórico prova o que ele diz */
+  function seloPreco(o, h) {
+    if (C.precoVencido(o) || !(o.precoAtual > 0) || !h.length) return null;
+    var atual = o.precoAtual, eps = 0.005;
+    var lim = new Date(Date.now() - 3 * 36e5 - 29 * 864e5).toISOString().slice(0, 10);
+    var todos = h.map(function (x) { return x.preco; });
+    var h30 = h.filter(function (x) { return x.dia >= lim; }).map(function (x) { return x.preco; });
+    var minT = Math.min.apply(null, todos), maxT = Math.max.apply(null, todos);
+    if (h.length >= 60 && atual <= minT + eps && maxT >= atual * 1.05) return { c: 'historico', t: '🏆 Menor preço histórico' };
+    if (h30.length >= 14) {
+      if (atual <= Math.min.apply(null, h30) + eps && Math.max.apply(null, h30) > atual + eps) return { c: 'menor30', t: '🔥 Menor preço em 30 dias' };
+      var ord = h30.slice().sort(function (a, b) { return a - b; }), m = ord.length >> 1;
+      var med = ord.length % 2 ? ord[m] : (ord[m - 1] + ord[m]) / 2;
+      if (atual <= med * 0.9) return { c: 'desconto-real', t: 'Desconto real: ' + Math.round((1 - atual / med) * 100) + '% abaixo do preço normal' };
+    }
+    if (h.length >= 7 && atual <= minT + eps && maxT >= atual * 1.03) return { c: 'menor-desde', t: 'Menor preço desde ' + dataCurta(h[0].dia) };
+    return null;
   }
 
   /* ---------- histórico de preço (registrado pelo servidor, 1 ponto por dia) ---------- */
@@ -140,9 +187,20 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         var h = (d && d.historico || []).filter(function (x) { return x.preco > 0; });
-        if (h.length < 2) return;
+        var selo = seloPreco(o, h), elSelo = document.getElementById('selo-preco');
+        if (selo && elSelo) {
+          elSelo.textContent = selo.t; elSelo.hidden = false; elSelo.className = 'selo-preco selo-' + selo.c;
+          document.querySelectorAll('#cta-loja, #barra-compra a').forEach(function (a) { a.setAttribute('data-selo', selo.c); });
+        }
         var info = document.querySelector('.livro-info');
-        if (!info) return;
+        if (!info || !h.length) return;
+        if (h.length < 7) {   // poucos dias: o gráfico diria pouco
+          var p = document.createElement('p');
+          p.className = 'hp-curto';
+          p.textContent = 'Acompanhamos o preço deste livro desde ' + dataCurta(h[0].dia) + '. O gráfico aparece com 7 dias de registro.';
+          info.appendChild(p);
+          return;
+        }
         var box = document.createElement('section');
         box.className = 'hist-preco';
         info.appendChild(box);

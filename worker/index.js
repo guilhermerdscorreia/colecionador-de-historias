@@ -2,7 +2,7 @@
 // Serve o site (arquivos estáticos de _site) e cuida de: /api/* (pedidos, cliques e estatísticas; contador "ao vivo",
 // hoje desligado no site), /capa (cópia em cache das capas) e /livro.html (prévia de cada livro para redes sociais).
 import { DurableObject } from 'cloudflare:workers';
-import { N, HOSTS_CAPA, carregar, ehPublica, brl as brlSeo, linkFinal, urlLivro, paginaLivroDados, paginaHub, explorarHTML, ldSite, reescrever, sitemapXML, roboDe, cardHTML, pct } from './seo.js';
+import { N, HOSTS_CAPA, carregar, ehPublica, precoVencido, brl as brlSeo, linkFinal, urlLivro, paginaLivroDados, paginaHub, explorarHTML, ldSite, reescrever, sitemapXML, roboDe, cardHTML, pct } from './seo.js';
 
 const JANELA_MS = 150 * 1000;
 
@@ -67,6 +67,7 @@ export class Pedidos extends DurableObject {
 // O histórico é gravado pelo agendamento (cron) do Worker, lendo o data/ofertas.json publicado.
 // Nenhum dado pessoal é gravado.
 const LIMITE_CLIQUES_HORA = 60;
+const EVENTOS = new Set(['ver_livro', 'ver_grade', 'barra_fixa_vista', 'clique_detalhe', 'troca_edicao', 'aviso_telegram', 'ver_inicio']);
 const ORIGENS = new Set(['google', 'bing', 'duckduckgo', 'yahoo', 'ecosia', 'chatgpt', 'perplexity', 'gemini', 'copilot', 'claude', 'instagram', 'facebook', 'whatsapp', 'telegram', 'twitter', 'youtube', 'pinterest', 'tiktok', 'outro-site', 'direto']);
 function hojeSP() { return new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10); }
 export class Estatisticas extends DurableObject {
@@ -83,16 +84,21 @@ export class Estatisticas extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS livros (id TEXT PRIMARY KEY, slug TEXT NOT NULL, dados TEXT NOT NULL, visto TEXT NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS slugs (slug TEXT PRIMARY KEY, id TEXT NOT NULL, visto TEXT NOT NULL)');
     // visitante novo × que voltou (só um sim/não guardado no navegador dele; nada pessoal aqui)
+    this.sql.exec('CREATE TABLE IF NOT EXISTS eventos (dia TEXT NOT NULL, nome TEXT NOT NULL, lugar TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, nome, lugar))');
     this.sql.exec('CREATE TABLE IF NOT EXISTS retornos (dia TEXT NOT NULL, tipo TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, tipo))');
     // avisos pelo Telegram: quem pediu (id do chat no Telegram), qual livro e o preço de referência (0 = avisar quando voltar)
     this.sql.exec('CREATE TABLE IF NOT EXISTS avisos (chat TEXT NOT NULL, id TEXT NOT NULL, ref REAL NOT NULL, criado TEXT NOT NULL, PRIMARY KEY (chat, id))');
     this.sql.exec('CREATE TABLE IF NOT EXISTS avisos_enviados (dia TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia))');
     this.porIp = new Map();
     this.porIpEntrada = new Map();
+    this.porIpEvento = new Map();
+  }
+  contarEvento(nome, lugar) {
+    this.sql.exec('INSERT INTO eventos (dia, nome, lugar, n) VALUES (?, ?, ?, 1) ON CONFLICT(dia, nome, lugar) DO UPDATE SET n = n + 1', hojeSP(), nome, lugar);
   }
   /* avisos que devem sair agora: preço caiu pelo menos 3% (e R$ 1) desde o último aviso, ou o livro voltou a ter oferta */
   avisosParaDisparar(ofertas) {
-    const porId = new Map(ofertas.filter(ehPublica).map((o) => [String(o.id), o]));
+    const porId = new Map(ofertas.filter((o) => ehPublica(o) && !precoVencido(o)).map((o) => [String(o.id), o]));
     const sair = [];
     for (const a of this.sql.exec('SELECT chat, id, ref FROM avisos').toArray()) {
       const o = porId.get(a.id);
@@ -131,6 +137,7 @@ export class Estatisticas extends DurableObject {
     }
     this.sql.exec("DELETE FROM entradas WHERE dia < date('now', '-400 days')");
     this.sql.exec("DELETE FROM cliques_origem WHERE dia < date('now', '-400 days')");
+    this.sql.exec("DELETE FROM eventos WHERE dia < date('now', '-400 days')");
     this.sql.exec("DELETE FROM robos WHERE dia < date('now', '-120 days')");
     this.sql.exec("DELETE FROM precos WHERE dia < date('now', '-400 days')");
     this.sql.exec("DELETE FROM cliques WHERE dia < date('now', '-120 days')");
@@ -172,6 +179,18 @@ export class Estatisticas extends DurableObject {
     if (url.pathname === '/interno/arquivo') {
       return Response.json(this.sql.exec("SELECT slug, visto FROM livros WHERE visto >= date('now', '-180 days')").toArray());
     }
+    if (url.pathname === '/api/evento' && request.method === 'POST') {
+      let c = {}; try { c = await request.json(); } catch (e) {}
+      const nome = String(c.nome || ''), lugar = String(c.lugar || '-').toLowerCase().slice(0, 40) || '-';
+      if (!EVENTOS.has(nome) || !/^[a-z0-9_-]{1,40}$/.test(lugar)) return Response.json({ ok: false }, { status: 400 });
+      const ip = request.headers.get('cf-connecting-ip') || 'x', agora = Date.now();
+      const lista = (this.porIpEvento.get(ip) || []).filter((t) => t > agora - 3600000);
+      if (lista.length >= 120) return Response.json({ ok: false }, { status: 429 });
+      lista.push(agora); this.porIpEvento.set(ip, lista);
+      if (this.porIpEvento.size > 5000) this.porIpEvento.clear();
+      this.contarEvento(nome, lugar);
+      return Response.json({ ok: true });
+    }
     if (url.pathname === '/api/entrada' && request.method === 'POST') {
       let c = {}; try { c = await request.json(); } catch (e) {}
       const origem = String(c.origem || '');
@@ -197,6 +216,11 @@ export class Estatisticas extends DurableObject {
       if (this.porIp.size > 5000) this.porIp.clear();
       this.sql.exec('INSERT INTO cliques (id, dia, n) VALUES (?, ?, 1) ON CONFLICT(id, dia) DO UPDATE SET n = n + 1', id, hojeSP());
       if (ORIGENS.has(String(corpo.origem || ''))) this.sql.exec('INSERT INTO cliques_origem (dia, origem, n) VALUES (?, ?, 1) ON CONFLICT(dia, origem) DO UPDATE SET n = n + 1', hojeSP(), String(corpo.origem));
+      // de onde saiu o clique (card, oferta do dia, página do livro, barra fixa...), com qual selo e com que idade de preço
+      const limpo = (v) => { const t = String(v || '').toLowerCase().slice(0, 40); return /^[a-z0-9_-]{1,40}$/.test(t) ? t : ''; };
+      if (limpo(corpo.lugar)) this.contarEvento('clique_saida', limpo(corpo.lugar));
+      if (limpo(corpo.selo)) this.contarEvento('clique_selo', limpo(corpo.selo));
+      if (limpo(corpo.frescor)) this.contarEvento('clique_frescor', limpo(corpo.frescor));
       return Response.json({ ok: true });
     }
     // GET: resumo para o painel (cliques em 7 e 30 dias; menor preço em 30 dias e dias de histórico)
@@ -216,6 +240,10 @@ export class Estatisticas extends DurableObject {
     out.cliquesOrigem30 = somar('SELECT origem AS k, SUM(n) AS t FROM cliques_origem WHERE dia >= ? GROUP BY origem', dias(29));
     out.cliques1 = {};
     for (const r of this.sql.exec('SELECT id, n FROM cliques WHERE dia = ?', hojeSP()).toArray()) out.cliques1[r.id] = r.n;
+    out.eventos7 = {}; out.eventos30 = {};
+    for (const [k, d] of [['eventos7', dias(6)], ['eventos30', dias(29)]]) {
+      for (const r of this.sql.exec('SELECT nome, lugar, SUM(n) AS t FROM eventos WHERE dia >= ? GROUP BY nome, lugar', d).toArray()) (out[k][r.nome] = out[k][r.nome] || {})[r.lugar] = r.t;
+    }
     out.retorno7 = somar('SELECT tipo AS k, SUM(n) AS t FROM retornos WHERE dia >= ? GROUP BY tipo', dias(6));
     out.retorno30 = somar('SELECT tipo AS k, SUM(n) AS t FROM retornos WHERE dia >= ? GROUP BY tipo', dias(29));
     out.avisos = { ativos: this.sql.exec('SELECT COUNT(*) AS n FROM avisos').toArray()[0].n, pessoas: this.sql.exec('SELECT COUNT(DISTINCT chat) AS n FROM avisos').toArray()[0].n,
@@ -581,9 +609,9 @@ export default {
       const stub = env.PRESENCA.get(env.PRESENCA.idFromName('site'));
       return stub.fetch(request);
     }
-    if (url.pathname === '/api/clique' || url.pathname === '/api/estatisticas' || url.pathname === '/api/entrada') {
+    if (url.pathname === '/api/clique' || url.pathname === '/api/estatisticas' || url.pathname === '/api/entrada' || url.pathname === '/api/evento') {
       if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
-      if ((url.pathname === '/api/clique' || url.pathname === '/api/entrada') && request.method !== 'POST') return new Response(null, { status: 405, headers: CORS });
+      if ((url.pathname === '/api/clique' || url.pathname === '/api/entrada' || url.pathname === '/api/evento') && request.method !== 'POST') return new Response(null, { status: 405, headers: CORS });
       if (url.pathname === '/api/estatisticas' && request.method !== 'GET') return new Response(null, { status: 405, headers: CORS });
       const stub = env.ESTATISTICAS.get(env.ESTATISTICAS.idFromName('site'));
       const r = await stub.fetch(request);
