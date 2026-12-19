@@ -255,7 +255,8 @@
     "preVenda": "",
     "aviso": "",
     "comentario": "",
-    "monitorar": false
+    "monitorar": false,
+    "capaVerificada": 5
   },
   {
     "id": "o-mxtktam69kb",
@@ -784,10 +785,11 @@
   {
     "id": "o-mxrxaqtiyr9",
     "titulo": "Admirável mundo novo",
-    "edicao": "",
     "autor": "Aldous Huxley",
-    "editora": "",
+    "editora": "Biblioteca Azul",
     "genero": "Ficção científica",
+    "serie": "",
+    "edicao": "",
     "isbn": "9788525056009",
     "asin": "8525056006",
     "idLoja": "",
@@ -798,11 +800,12 @@
     "link": "https://www.amazon.com.br/Admir%C3%A1vel-mundo-Aldous-Leonard-Huxley/dp/8525056006?dib=eyJ2IjoiMSJ9.QtELaFMNwxFlTOdB78TVO8s9iPBsmrvc7WRjS9Z53ah9BiVIERC4kOt7r7HUzqIxyoTszpDUWrLaUI_sBhs5JnFlACLisRNNkqL2xol5DmnU5N6-XX8wmLL19qOyal_ZV4RGyLY0lYMuNvhqQhJtcWJPxpacjw9qEOfcZopzum3_yeVneXAb-hDMbEfd7TlDw8x8IcKedsOT-xv8lt0PjJ8YAyjFHu0mDSpAYpefusc.36LLtI2sMzVXji_ZlMUZQeZwr08SVyGXeymKgR6KfAs&dib_tag=se&keywords=Admir%C3%A1vel+mundo+novo+Aldous+Huxley&qid=1797533936&s=books&sr=1-1",
     "capaUrl": "https://books.google.com/books/content?id=6TmhzgEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api&fife=w800",
     "capaAproximada": false,
-    "atualizadoEm": "2026-12-19T16:52:37.805Z",
+    "atualizadoEm": "2026-12-19T18:30:54.457Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "comentario": "",
+    "monitorar": false
   },
   {
     "id": "o-mxrxag7tr1s",
