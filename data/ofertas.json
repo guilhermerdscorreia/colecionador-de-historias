@@ -699,11 +699,11 @@
     "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_725334-MLA116384306384_092026-F.webp",
     "capaAproximada": false,
     "atualizadoEm": "2026-12-18T14:10:59.183Z",
-    "destaque": true,
+    "destaque": false,
     "preVenda": "",
     "aviso": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "comentario": "",
+    "monitorar": false
   },
   {
     "id": "o-mxt2fsik1qt",
