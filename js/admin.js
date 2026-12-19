@@ -300,7 +300,7 @@
   /* ---------- conferência rápida: um livro por vez, do preço mais antigo para o mais novo ---------- */
   var conf = { fila: [], i: 0, feitos: 0 };
   function abrirConferencia() {
-    conf.fila = ofertas.filter(function (o) { return !o.monitorar && !o.exemplo && !o.expirado && horasDesde(o.atualizadoEm) > 20; })
+    conf.fila = ofertas.filter(function (o) { return !o.monitorar && !o.exemplo && !o.expirado && horasDesde(o.atualizadoEm) > HORAS_VELHA; })
       .sort(function (a, b) { return new Date(a.atualizadoEm || 0) - new Date(b.atualizadoEm || 0); })
       .map(function (o) { return o.id; });
     conf.i = 0; conf.feitos = 0;
@@ -653,6 +653,7 @@
 
   function preencher(o) {
     $('f-id').value = o.id;
+    if ($('f-conferido')) $('f-conferido').checked = true;
     $('f-isbn').value = o.isbn || '';
     $('f-titulo').value = o.titulo;
     $('f-autor').value = o.autor;
@@ -945,7 +946,8 @@
       capaUrl: $('f-capa').value.trim(),
       capaAproximada: capaEhAproximada($('f-capa').value.trim(), existente),
       // "conferido em": só muda quando o preço muda (ou com "Preço confirmado"); editar autor, capa, série etc. não conta como conferir
-      atualizadoEm: (!existente || existente.precoAtual !== atual || (existente.precoCapa || 0) !== numero($('f-capa-preco').value) || existente.loja !== loja)
+      // salvar com "Conferi este preço na loja agora" marcado conta como conferência (mesmo que o preço não tenha mudado)
+      atualizadoEm: (!existente || ($('f-conferido') && $('f-conferido').checked) || existente.precoAtual !== atual || (existente.precoCapa || 0) !== numero($('f-capa-preco').value) || existente.loja !== loja)
         ? new Date().toISOString() : existente.atualizadoEm,
       destaque: $('f-destaque').checked,
       preVenda: $('f-prevenda').value,

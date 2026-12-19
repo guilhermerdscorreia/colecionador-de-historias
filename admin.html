@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612191501">
+  <link rel="stylesheet" href="css/style.css?v=202612191506">
 </head>
 <body>
   <div id="site-header"></div>
@@ -78,7 +78,8 @@
             <select id="f-loja"><option>Amazon</option><option>Mercado Livre</option><option>Shopee</option></select>
           </div>
           <div class="campo"><label for="f-capa-preco">Preço de capa (R$)</label><input id="f-capa-preco" type="text" inputmode="decimal" placeholder="ex.: R$ 59,90" autocomplete="off"></div>
-          <div class="campo"><label for="f-preco">Preço atual (R$) *</label><input id="f-preco" type="text" inputmode="decimal" placeholder="ex.: R$ 39,90" autocomplete="off" required></div>
+          <div class="campo"><label for="f-preco">Preço atual (R$) *</label><input id="f-preco" type="text" inputmode="decimal" placeholder="ex.: R$ 39,90" autocomplete="off" required>
+            <label class="dica" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="f-conferido" checked> Conferi este preço na loja agora</label></div>
           <div class="campo"><label for="f-asin">ASIN (Amazon)</label><input id="f-asin" placeholder="calculado pelo ISBN"></div>
           <div class="campo"><label for="f-idloja">ID no Mercado Livre (de preferência o do catálogo, /p/MLB...)</label><input id="f-idloja" placeholder="ex.: MLB12345678"></div>
           <div class="campo largo"><label for="f-link">Link de afiliado</label><input id="f-link" type="url" placeholder="https://www.amazon.com.br/dp/... (vazio = link direto pelo ASIN)"><small class="dica">Mercado Livre: cole o link do <b>Gerador de links</b> do painel de afiliados (começa com https://meli.la/). O site não mexe nesse link.</small></div>
@@ -277,10 +278,10 @@
     </div>
   </div>
 
-  <script src="js/nucleo.js?v=202612191501"></script>
+  <script src="js/nucleo.js?v=202612191506"></script>
 
-  <script src="js/common.js?v=202612191501"></script>
-  <script src="js/busca-livros.js?v=202612191501"></script>
-  <script src="js/admin.js?v=202612191501"></script>
+  <script src="js/common.js?v=202612191506"></script>
+  <script src="js/busca-livros.js?v=202612191506"></script>
+  <script src="js/admin.js?v=202612191506"></script>
 </body>
 </html>
