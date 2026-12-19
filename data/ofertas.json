@@ -235,10 +235,11 @@
   {
     "id": "o-mxun0qh25lk",
     "titulo": "Coraline",
-    "edicao": "Capa dura",
     "autor": "Neil Gaiman",
     "editora": "Intrínseca",
     "genero": "Terror",
+    "serie": "",
+    "edicao": "Capa dura",
     "isbn": "9788551006757",
     "asin": "8551006754",
     "idLoja": "",
@@ -247,13 +248,14 @@
     "menorPreco": 47.99,
     "loja": "Amazon",
     "link": "https://www.amazon.com.br/Coraline-Acompanha-marcador-p%C3%A1ginas-especial/dp/8551006754?dib=eyJ2IjoiMSJ9.G3gDS6xXBUKdXd4LQNcvPgtlPt3FxUwGZ19D_Kgwj5Dooh4ViXtCNF2diKIkfRySbDvxsDgtqGC78H4b4uCL1hpILigcX2FAy0nk8o1UlVFrJ4mc6gEz37OqMsjdpiZJmRkh2wt8n01L9vwB46r1Ora6pYYmTBDZmHJskhrFj8r4rf4tVnRE0hD6LPe7eFqsCGQbM0XQlRU1dBrlZqBi_Bj62crSDGmm0-7E0Ek-VHY.gmfQxnUWRd1V4Ffa-89KTAcJ8hKFvTySYQRqwSQsksw&dib_tag=se&keywords=Coraline+Neil+Gaiman&qid=1797697569&s=books&sr=1-1&ufe=app_do%3Aamzn1.fos.6d798eae-cadf-45de-946a-f477d47705b9",
-    "capaUrl": "https://raw.githubusercontent.com/guilhermerdscorreia/colecionador-de-historias/main/img/capas/coraline-mxuqmf32.jpg",
+    "capaUrl": "https://http2.mlstatic.com/D_NQ_NP_2X_605139-MLB50105635834_052022-F-coraline-capa-dura.webp",
     "capaAproximada": false,
-    "atualizadoEm": "2026-12-19T16:34:37.958Z",
+    "atualizadoEm": "2026-12-19T18:17:43.935Z",
     "destaque": false,
     "preVenda": "",
-    "monitorar": false,
-    "capaVerificada": 5
+    "aviso": "",
+    "comentario": "",
+    "monitorar": false
   },
   {
     "id": "o-mxtktam69kb",
