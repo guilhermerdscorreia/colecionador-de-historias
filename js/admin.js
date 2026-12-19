@@ -894,6 +894,10 @@
     var existente = ofertas.filter(function (x) { return x.id === id; })[0];
     var isbn = $('f-isbn').value.replace(/[^0-9Xx]/g, '');
     var link = $('f-link').value.trim();
+    // Mercado Livre: o link que conta comissão é o do Gerador de links do painel de afiliados (meli.la)
+    if ($('f-loja').value === 'Mercado Livre' && link && !/^https?:\/\/meli\.la\//i.test(link)) {
+      mostrar($('msg-form') || $('msg-lista'), 'Dica: para o Mercado Livre, use o link do Gerador de links do painel de afiliados (começa com https://meli.la/). O link comum da página do produto pode não contar comissão.');
+    }
     if (C.ehLinkDeImagem(link)) { mostrar($('msg-form'), 'O link da oferta deve ser a página do produto na loja, não o endereço de uma imagem. A imagem vai no campo de capa.', 'erro'); return; }
     var autorDigitado = $('f-autor').value.trim();
     var autorLimpo = C.limparAutor(autorDigitado, $('f-editora').value);
@@ -1664,7 +1668,7 @@
     var u; try { u = new URL(link); } catch (e) { msg('Esse link não parece válido.', 'erro'); return Promise.resolve(false); }
     var host = u.hostname.replace(/^www\./, '');
     if (/^amzn\.|a\.co$/.test(host)) { msg('Esse é um link curto. Abra o livro e copie o endereço completo da barra (amazon.com.br/...).', 'erro'); return Promise.resolve(false); }
-    var loja = /amazon\./.test(host) ? 'Amazon' : /mercadoli(v|b)re/.test(host) ? 'Mercado Livre' : /shopee/.test(host) ? 'Shopee' : '';
+    var loja = /amazon\./.test(host) ? 'Amazon' : /mercadoli(v|b)re|^meli\.la$/.test(host) ? 'Mercado Livre' : /shopee/.test(host) ? 'Shopee' : '';
     if (!loja) { msg('Cole o link da Amazon, do Mercado Livre ou da Shopee.', 'erro'); return Promise.resolve(false); }
     var asin = loja === 'Amazon' ? C.extrairAsin(link) : '';
     if (loja === 'Amazon' && !asin) { msg('Não achei o código do produto nesse link. Abra o livro (não a busca) e copie o endereço.', 'erro'); return Promise.resolve(false); }
