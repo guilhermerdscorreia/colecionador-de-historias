@@ -582,6 +582,8 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/admin' || url.pathname === '/admin.html' || url.pathname.startsWith('/admin/')) return painel(request, env);
     if (url.pathname === '/capa') return servirCapa(request, ctx, env);
+    // "Minha coleção" saiu do site e /hub é só o molde dos hubs: quem chegar por um link antigo vai para o início
+    if (/^\/(colecao|hub)(\.html)?$/.test(url.pathname)) return Response.redirect(url.origin + '/', 301);
     // robôs (Google, Bing, IAs): conta quem leu cada tipo de página, sem guardar nada pessoal
     const tipoPag = tipoPagina(url.pathname);
     const robo = tipoPag ? roboDe(request.headers.get('user-agent')) : '';

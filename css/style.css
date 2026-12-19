@@ -1085,3 +1085,20 @@ body.com-barra-compra .rodape { padding-bottom: 90px; }
 .ex-mais summary:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; border-radius: 4px; }
 /* capas montadas pelo servidor trazem width/height no <img>: a altura segue a proporção 2:3, não os 600 px fixos */
 .capa-img { height: auto; }
+
+/* ---------- correções da auditoria ---------- */
+/* 404 no celular: nada passa da largura da tela */
+@media (max-width: 640px) {
+  .p404-topo { grid-template-columns: minmax(0, 1fr); }
+  .p404-topo > * { min-width: 0; }
+  .p404-num { font-size: 4.5rem; }
+}
+/* filtros no celular: Todos e "Até R$ 30" numa linha, os três seletores na de baixo */
+@media (max-width: 760px) {
+  .filtros { flex-wrap: wrap; }
+  .filtro-cat { flex: 1 1 calc(33.333% - 6px); width: auto; }
+}
+/* letras da página Séries: área de toque maior no celular */
+@media (max-width: 640px) {
+  .cs-abc a, .cs-abc button { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+}
