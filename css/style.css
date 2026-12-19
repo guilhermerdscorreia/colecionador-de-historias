@@ -1052,3 +1052,30 @@ body.com-barra-compra .rodape { padding-bottom: 90px; }
   /* card da vitrine mais baixo: loja e frescor numa linha só */
   .card-meta { flex-direction: row; align-items: center; margin-bottom: 8px; }
 }
+
+/* ---------- "Explore as ofertas": cartões por tipo, 4 atalhos à vista e o resto em "ver todos" ---------- */
+.explorar-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; align-items: start; }
+.explorar-cartao { background: #fff; border: 1px solid var(--linha); border-radius: 14px; padding: 18px 18px 14px; box-shadow: var(--sombra); }
+.explorar-cartao h3 { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; margin: 0; }
+.ex-ico { font-size: 1.1rem; }
+.ex-frase { margin: 4px 0 10px; font-size: .85rem; color: var(--suave); }
+.ex-lista { list-style: none; margin: 0; padding: 0; }
+.ex-lista li + li { border-top: 1px solid #F0E8D8; }
+.ex-lista a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 2px; text-decoration: none; color: var(--tinta); font-weight: 500; font-size: .95rem; }
+.ex-lista a span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-lista a small { flex: 0 0 auto; color: var(--suave); font-size: .78rem; font-weight: 400; }
+.ex-lista a:hover span { color: var(--verde); text-decoration: underline; }
+.ex-lista a::after { content: '›'; color: var(--suave); margin-left: -2px; }
+.ex-mais { border-top: 1px solid #F0E8D8; }
+.ex-mais > .ex-lista { border-top: 1px solid #F0E8D8; }
+.ex-mais summary { cursor: pointer; padding: 10px 2px 2px; font-size: .88rem; font-weight: 600; color: var(--verde); list-style: none; }
+.ex-mais summary::-webkit-details-marker { display: none; }
+.ex-mais summary::after { content: ' ▾'; }
+.ex-mais[open] summary::after { content: ' ▴'; }
+.ex-mais[open] summary { padding-bottom: 6px; }
+.explorar-atalhos { display: flex; flex-direction: column; gap: 8px; background: #F2EADA; }
+.explorar-atalhos .ex-frase { margin-bottom: 6px; }
+.explorar-atalhos .btn { width: 100%; }
+.explorar-atalhos .btn-claro { background: #fff; }
+@media (max-width: 980px) { .explorar-grade { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .explorar-grade { grid-template-columns: 1fr; gap: 12px; } }

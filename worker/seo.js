@@ -350,13 +350,32 @@ export function paginaHub(ix, tipo, g, origin) {
 
 /* seção "Explore" da página inicial: links para os hubs (visível para todos) */
 export function explorarHTML(ix) {
-  const bloco = (tipo, nome) => {
+  // um cartão por tipo: os 4 com mais ofertas à vista e o resto guardado em "ver todos" (os links seguem na página para o Google)
+  const GRUPOS = [
+    ['genero', 'Gêneros', '📚', 'Comece pelo tipo de livro que você gosta.', 'gêneros'],
+    ['autor', 'Autores', '✍️', 'Todas as ofertas de quem você já lê.', 'autores'],
+    ['serie', 'Séries', '🔢', 'Os volumes em oferta, na ordem de leitura.', 'séries'],
+    ['edicoes', 'Compare edições', '⚖️', 'Capa comum, capa dura e luxo lado a lado.', 'livros'],
+    ['editora', 'Editoras', '🏷️', 'Ofertas da sua editora favorita.', 'editoras']
+  ];
+  const item = (tipo, g) => '<li><a href="/' + tipo + '/' + g.slug + '"><span>' + esc(g.nome) + '</span><small>' + g.livros.length + (g.livros.length === 1 ? ' oferta' : ' ofertas') + '</small></a></li>';
+  const cartoes = GRUPOS.map(([tipo, nome, ico, frase, plural]) => {
     const l = [...ix.hubs[tipo].values()].filter((g) => indexavel(tipo, g)).sort((a, b) => b.livros.length - a.livros.length);
-    return l.length ? '<div class="explorar-grupo"><h3>' + nome + '</h3><ul class="ssr-links chips-links">' +
-      l.map((g) => '<li><a href="/' + tipo + '/' + g.slug + '">' + esc(ROTULO[tipo](g)[1]) + '</a></li>').join('') + '</ul></div>' : '';
-  };
-  return '<section class="wrap secao explorar" aria-labelledby="explorar-tit"><h2 class="secao-tit" id="explorar-tit">Explore as ofertas</h2>' +
-    bloco('autor', 'Autores') + bloco('serie', 'Séries') + bloco('edicoes', 'Compare edições') + bloco('editora', 'Editoras') + bloco('genero', 'Gêneros') + '</section>';
+    if (!l.length) return '';
+    const vis = l.slice(0, 4), resto = l.slice(4);
+    return '<div class="explorar-cartao"><h3><span class="ex-ico" aria-hidden="true">' + ico + '</span>' + nome + '</h3><p class="ex-frase">' + frase + '</p>' +
+      '<ul class="ex-lista">' + vis.map((g) => item(tipo, g)).join('') + '</ul>' +
+      (resto.length ? '<details class="ex-mais"><summary>Ver todos os ' + l.length + ' ' + plural + '</summary><ul class="ex-lista">' + resto.map((g) => item(tipo, g)).join('') + '</ul></details>' : '') +
+      '</div>';
+  }).join('');
+  return '<section class="wrap secao explorar" aria-labelledby="explorar-tit"><div class="secao-topo"><div><h2 class="secao-tit" id="explorar-tit">Explore as ofertas</h2>' +
+    '<p class="secao-sub">Escolha por onde começar: um gênero, um autor, uma série ou a edição que combina com a sua estante.</p></div></div>' +
+    '<div class="explorar-grade">' + cartoes +
+    '<nav class="explorar-cartao explorar-atalhos" aria-label="Atalhos"><h3><span class="ex-ico" aria-hidden="true">🔎</span>Não achou o que procurava?</h3>' +
+    '<p class="ex-frase">Veja a lista completa, peça um livro ou receba as ofertas no celular.</p>' +
+    '<a class="btn btn-verde" href="/#ofertas">Ver todas as ofertas</a>' +
+    '<a class="btn btn-claro" href="/#pedir">Pedir um livro</a>' +
+    '<a class="btn btn-claro" href="/#canais">Receber no WhatsApp ou Telegram</a></nav></div></section>';
 }
 
 export function ldSite(cfg) {
