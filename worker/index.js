@@ -2,6 +2,7 @@
 // Serve o site (arquivos estáticos de _site) e cuida de: /api/* (pedidos, cliques e estatísticas; contador "ao vivo",
 // hoje desligado no site), /capa (cópia em cache das capas) e /livro.html (prévia de cada livro para redes sociais).
 import { DurableObject } from 'cloudflare:workers';
+import { N, HOSTS_CAPA, carregar, ehPublica, urlLivro, paginaLivroDados, paginaHub, explorarHTML, ldSite, reescrever, sitemapXML, roboDe, cardHTML, pct } from './seo.js';
 
 const JANELA_MS = 150 * 1000;
 
@@ -41,6 +42,35 @@ export class Pedidos extends DurableObject {
     this.porIp = new Map(); // ip -> [instantes] (só em memória)
   }
   async fetch(request) {
+    if (url.pathname === '/interno/robo') {
+      let c = {}; try { c = await request.json(); } catch (e) {}
+      const robo = String(c.robo || '').slice(0, 30), tipo = String(c.tipo || '').slice(0, 20);
+      if (robo && tipo) this.sql.exec('INSERT INTO robos (dia, robo, tipo, n) VALUES (?, ?, ?, 1) ON CONFLICT(dia, robo, tipo) DO UPDATE SET n = n + 1', hojeSP(), robo, tipo);
+      return Response.json({ ok: true });
+    }
+    if (url.pathname === '/interno/livro') {
+      let id = url.searchParams.get('id') || '';
+      const slug = url.searchParams.get('slug') || '';
+      if (!id && slug) { const r = this.sql.exec('SELECT id FROM slugs WHERE slug = ?', slug).toArray()[0]; id = r ? r.id : ''; }
+      const l = id ? this.sql.exec('SELECT slug, dados, visto FROM livros WHERE id = ?', id).toArray()[0] : null;
+      const historico = id ? this.sql.exec('SELECT dia, preco FROM precos WHERE id = ? ORDER BY dia', id).toArray() : [];
+      return Response.json({ id, slug: l ? l.slug : '', visto: l ? l.visto : '', dados: l ? JSON.parse(l.dados) : null, historico });
+    }
+    if (url.pathname === '/interno/arquivo') {
+      return Response.json(this.sql.exec("SELECT slug, visto FROM livros WHERE visto >= date('now', '-180 days')").toArray());
+    }
+    if (url.pathname === '/api/entrada' && request.method === 'POST') {
+      let c = {}; try { c = await request.json(); } catch (e) {}
+      const origem = String(c.origem || '');
+      if (!ORIGENS.has(origem)) return Response.json({ ok: false }, { status: 400 });
+      const ip = request.headers.get('cf-connecting-ip') || 'x', agora = Date.now();
+      const lista = (this.porIpEntrada.get(ip) || []).filter((t) => t > agora - 3600000);
+      if (lista.length >= 30) return Response.json({ ok: false }, { status: 429 });
+      lista.push(agora); this.porIpEntrada.set(ip, lista);
+      if (this.porIpEntrada.size > 5000) this.porIpEntrada.clear();
+      this.sql.exec('INSERT INTO entradas (dia, origem, n) VALUES (?, ?, 1) ON CONFLICT(dia, origem) DO UPDATE SET n = n + 1', hojeSP(), origem);
+      return Response.json({ ok: true });
+    }
     if (request.method === 'POST') {
       let corpo = {};
       try { corpo = await request.json(); } catch (e) { /* corpo inválido */ }
@@ -66,6 +96,7 @@ export class Pedidos extends DurableObject {
 // O histórico é gravado pelo agendamento (cron) do Worker, lendo o data/ofertas.json publicado.
 // Nenhum dado pessoal é gravado.
 const LIMITE_CLIQUES_HORA = 60;
+const ORIGENS = new Set(['google', 'bing', 'duckduckgo', 'yahoo', 'ecosia', 'chatgpt', 'perplexity', 'gemini', 'copilot', 'claude', 'instagram', 'facebook', 'whatsapp', 'telegram', 'twitter', 'youtube', 'pinterest', 'tiktok', 'outro-site', 'direto']);
 function hojeSP() { return new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10); }
 export class Estatisticas extends DurableObject {
   constructor(ctx, env) {
@@ -73,7 +104,15 @@ export class Estatisticas extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS cliques (id TEXT NOT NULL, dia TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (id, dia))');
     this.sql.exec('CREATE TABLE IF NOT EXISTS precos (id TEXT NOT NULL, dia TEXT NOT NULL, preco REAL NOT NULL, PRIMARY KEY (id, dia))');
+    // medição (sem dado pessoal): de onde vêm as visitas e os cliques, e quais robôs leram o site
+    this.sql.exec('CREATE TABLE IF NOT EXISTS entradas (dia TEXT NOT NULL, origem TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, origem))');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS cliques_origem (dia TEXT NOT NULL, origem TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, origem))');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS robos (dia TEXT NOT NULL, robo TEXT NOT NULL, tipo TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, robo, tipo))');
+    // arquivo: todo livro que já foi publicado continua com página (mesmo depois que a oferta sai)
+    this.sql.exec('CREATE TABLE IF NOT EXISTS livros (id TEXT PRIMARY KEY, slug TEXT NOT NULL, dados TEXT NOT NULL, visto TEXT NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS slugs (slug TEXT PRIMARY KEY, id TEXT NOT NULL, visto TEXT NOT NULL)');
     this.porIp = new Map();
+    this.porIpEntrada = new Map();
   }
   registrarPrecos(ofertas) {
     const dia = hojeSP();
@@ -85,6 +124,18 @@ export class Estatisticas extends DurableObject {
       this.sql.exec('INSERT INTO precos (id, dia, preco) VALUES (?, ?, ?) ON CONFLICT(id, dia) DO UPDATE SET preco = MIN(preco, excluded.preco)', id, dia, p);
       n++;
     }
+    for (const o of ofertas) {
+      const id = String(o && o.id || '').slice(0, 80);
+      if (!id || !o.titulo || o.exemplo) continue;
+      const slug = N.slugLivro(o);
+      const dados = JSON.stringify({ id, titulo: o.titulo, autor: o.autor || '', editora: o.editora || '', edicao: o.edicao || '', genero: o.genero || '',
+        isbn: o.isbn || '', asin: o.asin || '', loja: o.loja || '', link: o.link || '', capaUrl: o.capaUrl || '', precoAtual: o.precoAtual || 0, precoCapa: o.precoCapa || 0, atualizadoEm: o.atualizadoEm || '' });
+      this.sql.exec('INSERT INTO livros (id, slug, dados, visto) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET slug = excluded.slug, dados = excluded.dados, visto = excluded.visto', id, slug, dados, dia);
+      this.sql.exec('INSERT INTO slugs (slug, id, visto) VALUES (?, ?, ?) ON CONFLICT(slug) DO UPDATE SET id = excluded.id, visto = excluded.visto', slug, id, dia);
+    }
+    this.sql.exec("DELETE FROM entradas WHERE dia < date('now', '-400 days')");
+    this.sql.exec("DELETE FROM cliques_origem WHERE dia < date('now', '-400 days')");
+    this.sql.exec("DELETE FROM robos WHERE dia < date('now', '-120 days')");
     this.sql.exec("DELETE FROM precos WHERE dia < date('now', '-400 days')");
     this.sql.exec("DELETE FROM cliques WHERE dia < date('now', '-120 days')");
     return n;
@@ -106,6 +157,7 @@ export class Estatisticas extends DurableObject {
       lista.push(agora); this.porIp.set(ip, lista);
       if (this.porIp.size > 5000) this.porIp.clear();
       this.sql.exec('INSERT INTO cliques (id, dia, n) VALUES (?, ?, 1) ON CONFLICT(id, dia) DO UPDATE SET n = n + 1', id, hojeSP());
+      if (ORIGENS.has(String(corpo.origem || ''))) this.sql.exec('INSERT INTO cliques_origem (dia, origem, n) VALUES (?, ?, 1) ON CONFLICT(dia, origem) DO UPDATE SET n = n + 1', hojeSP(), String(corpo.origem));
       return Response.json({ ok: true });
     }
     // GET: resumo para o painel (cliques em 7 e 30 dias; menor preço em 30 dias e dias de histórico)
@@ -117,6 +169,16 @@ export class Estatisticas extends DurableObject {
     for (const r of this.sql.exec('SELECT id, MIN(preco) AS min30, COUNT(*) AS dias, MIN(dia) AS desde FROM precos WHERE dia >= ? GROUP BY id', dias(29)).toArray()) {
       out.precos[r.id] = { min30: r.min30, dias: r.dias, desde: r.desde };
     }
+    // medição: últimos 7 e 30 dias
+    const somar = (sql, d) => { const o = {}; for (const r of this.sql.exec(sql, d).toArray()) o[r.k] = r.t; return o; };
+    out.entradas7 = somar('SELECT origem AS k, SUM(n) AS t FROM entradas WHERE dia >= ? GROUP BY origem', dias(6));
+    out.entradas30 = somar('SELECT origem AS k, SUM(n) AS t FROM entradas WHERE dia >= ? GROUP BY origem', dias(29));
+    out.cliquesOrigem7 = somar('SELECT origem AS k, SUM(n) AS t FROM cliques_origem WHERE dia >= ? GROUP BY origem', dias(6));
+    out.cliquesOrigem30 = somar('SELECT origem AS k, SUM(n) AS t FROM cliques_origem WHERE dia >= ? GROUP BY origem', dias(29));
+    out.robos7 = {};
+    for (const r of this.sql.exec('SELECT robo, tipo, SUM(n) AS t FROM robos WHERE dia >= ? GROUP BY robo, tipo', dias(6)).toArray()) {
+      (out.robos7[r.robo] = out.robos7[r.robo] || {})[r.tipo] = r.t;
+    }
     if (url.searchParams.get('id')) {
       out.historico = this.sql.exec('SELECT dia, preco FROM precos WHERE id = ? ORDER BY dia', url.searchParams.get('id')).toArray();
     }
@@ -125,7 +187,6 @@ export class Estatisticas extends DurableObject {
 }
 
 // Capas: guarda no Cloudflare uma cópia das imagens das fontes permitidas (carrega rápido e sem depender da fonte).
-const HOSTS_CAPA = /^(covers\.openlibrary\.org|archive\.org|[a-z0-9-]+\.us\.archive\.org|books\.google\.com|books\.googleusercontent\.com|http2\.mlstatic\.com|down-[a-z0-9-]+\.img\.susercontent\.com|raw\.githubusercontent\.com)$/;
 // só imagens comuns: SVG pode levar código e rodaria com o endereço do site
 const TIPOS_CAPA = /^image\/(jpeg|jpg|png|webp|gif|avif)\b/i;
 const SEGURANCA_CAPA = { 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" };
@@ -165,75 +226,99 @@ async function servirCapa(request, ctx, env) {
 // Página de cada livro: o conteúdo é montado no navegador, mas WhatsApp, Telegram e Google leem o HTML antes disso.
 // Aqui o Worker já entrega título, descrição e capa daquele livro nas tags de prévia (og:*), sem mudar o resto da página.
 const brl = (v) => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
-async function paginaLivro(request, env) {
+
+/* ---------- páginas montadas no servidor (SEO) ---------- */
+const stats = (env) => env.ESTATISTICAS.get(env.ESTATISTICAS.idFromName('site'));
+async function interno(env, caminho) {
+  try { const r = await stats(env).fetch(new Request('https://interno' + caminho)); return r.ok ? await r.json() : null; } catch (e) { return null; }
+}
+async function pagina404(env, origin) {
+  const r = await env.ASSETS.fetch(new Request(origin + '/nao-existe-' + Date.now()));
+  const h = new Headers(r.headers); h.set('x-robots-tag', 'noindex'); h.set('cache-control', 'public, max-age=300');
+  return new Response(r.body, { status: 404, headers: h });
+}
+const redirecionar = (destino) => new Response(null, { status: 301, headers: { location: destino, 'cache-control': 'public, max-age=3600' } });
+
+// /livro?id=... (endereço antigo, links já compartilhados) -> /livro/<nome>
+async function livroPorId(request, env) {
+  const url = new URL(request.url), id = url.searchParams.get('id') || '';
+  if (!id) return redirecionar(url.origin + '/');
+  const ix = await carregar(env, url.origin);
+  const o = ix.porId.get(id);
+  if (o) return redirecionar(url.origin + urlLivro(ix, o));
+  const a = await interno(env, '/interno/livro?id=' + encodeURIComponent(id));
+  if (a && a.slug) return redirecionar(url.origin + '/livro/' + a.slug);
+  return pagina404(env, url.origin);
+}
+
+async function livroPorSlug(request, env, slug) {
+  const url = new URL(request.url), origin = url.origin;
+  const ix = await carregar(env, origin);
+  let o = ix.porSlug.get(slug), arquivado = false, hist = [];
+  if (o && ehPublica(o)) {
+    const d = await interno(env, '/interno/livro?id=' + encodeURIComponent(o.id));
+    hist = (d && d.historico) || [];
+  } else {
+    // endereço antigo (título corrigido depois) ou livro que saiu das ofertas: a página continua no ar
+    const a = await interno(env, '/interno/livro?' + (o ? 'id=' + encodeURIComponent(o.id) : 'slug=' + encodeURIComponent(slug)));
+    const id = o ? o.id : (a && a.id);
+    if (!id) return pagina404(env, origin);
+    const atual = ix.porId.get(id);
+    if (atual && ehPublica(atual)) {
+      const certo = urlLivro(ix, atual);
+      if (certo !== '/livro/' + slug) return redirecionar(origin + certo);
+      o = atual;
+    } else {
+      o = atual || (a && a.dados);
+      if (!o) return pagina404(env, origin);
+      arquivado = true;
+    }
+    hist = (a && a.historico) || [];
+  }
+  const p = paginaLivroDados(ix, o, hist, origin, arquivado);
+  const base = await env.ASSETS.fetch(new Request(origin + '/livro'));
+  return reescrever(base, {
+    titulo: p.titulo, desc: p.desc, canonical: p.canonical, capa: arquivado ? '' : p.capa, lds: p.lds,
+    main: 'main#conteudo', corpo: p.corpo, mainAttr: arquivado ? { 'data-arquivo': '1' } : { 'data-ssr': '1' },
+    extraHead: '<meta name="cdh-id" content="' + String(o.id).replace(/[^\w.-]/g, '') + '">\n<meta name="cdh-teste" content="titulo-' + p.grupo + '">\n'
+  });
+}
+
+async function paginaDeHub(request, env, tipo, slug) {
+  const url = new URL(request.url), origin = url.origin;
+  const ix = await carregar(env, origin);
+  const g = ix.hubs[tipo] && ix.hubs[tipo].get(slug);
+  if (!g) return pagina404(env, origin);
+  const p = paginaHub(ix, tipo, g, origin);
+  const base = await env.ASSETS.fetch(new Request(origin + '/hub'));
+  return reescrever(base, { titulo: p.titulo, desc: p.desc, canonical: p.canonical, lds: p.lds, main: 'main#conteudo', corpo: p.corpo, noindex: !p.indexar });
+}
+
+async function paginaInicio(request, env) {
+  const url = new URL(request.url), origin = url.origin;
   const resp = await env.ASSETS.fetch(request);
-  const tipo = resp.headers.get('content-type') || '';
-  if (resp.status !== 200 || !tipo.includes('text/html')) return resp;
+  if (resp.status !== 200 || !(resp.headers.get('content-type') || '').includes('text/html')) return resp;
+  const ix = await carregar(env, origin);
+  // a grade "Todas as ofertas" já vem com os livros (o JavaScript do site redesenha por cima, com filtros)
+  const melhores = ix.pub.slice().sort((a, b) => pct(b) - pct(a)).slice(0, 60);
+  return reescrever(resp, { lds: ldSite(ix.cfg), grade: ['#grade', melhores.map((o) => cardHTML(ix, o, origin)).join('')], antes: ['#site-footer', explorarHTML(ix)] });
+}
+
+async function sitemap(request, env) {
   const url = new URL(request.url);
-  const id = url.searchParams.get('id') || '';
-  let o = null;
-  try {
-    const r = await env.ASSETS.fetch(new Request(url.origin + '/data/ofertas.json'));
-    if (r.ok) o = (await r.json()).find((x) => x && x.id === id && !x.expirado) || null;
-  } catch (e) { o = null; }
-  if (!o) return resp;
-  const titulo = o.titulo + (o.autor ? ' — ' + o.autor : '') + ' · Colecionador de Livros';
-  const desc = 'Por ' + brl(o.precoAtual) + (o.precoCapa > o.precoAtual ? ' (preço de capa ' + brl(o.precoCapa) + ')' : '') +
-    ' na ' + (o.loja || 'loja') + '. Oferta de livro garimpada pelo Colecionador de Livros.';
-  const pagina = url.origin + '/livro?id=' + encodeURIComponent(o.id);
-  let capa = '';
-  try {
-    const h = o.capaUrl ? new URL(o.capaUrl, url.origin) : null;
-    if (h && h.hostname === url.hostname) capa = h.href;                       // capa guardada no próprio site (img/capas)
-    else if (h && HOSTS_CAPA.test(h.hostname)) capa = url.origin + '/capa?u=' + encodeURIComponent(o.capaUrl);
-  } catch (e) { capa = ''; }
-  // dados estruturados: o Google pode mostrar o livro com preço direto na busca
-  const isbn13 = String(o.isbn || '').replace(/[^0-9]/g, '');
-  const ld = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: o.titulo + (o.edicao ? ' (' + o.edicao + ')' : ''),
-    description: desc,
-    category: 'Livros' + (o.genero ? ' > ' + o.genero : ''),
-    url: pagina
-  };
-  if (capa) ld.image = [capa];
-  if (o.autor) ld.brand = { '@type': 'Brand', name: o.editora || o.autor };
-  if (isbn13.length === 13) { ld.gtin13 = isbn13; ld.isbn = isbn13; }
-  if (o.precoAtual > 0) {
-    ld.offers = {
-      '@type': 'Offer',
-      price: Number(o.precoAtual).toFixed(2),
-      priceCurrency: 'BRL',
-      availability: o.preVenda ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
-      itemCondition: 'https://schema.org/NewCondition',
-      url: pagina,
-      seller: { '@type': 'Organization', name: o.loja || 'Amazon' }
-    };
-    if (o.atualizadoEm) ld.offers.priceValidUntil = new Date(Date.parse(o.atualizadoEm) + 7 * 86400000).toISOString().slice(0, 10);
-  }
-  const ldTexto = JSON.stringify(ld).replace(/</g, '\\u003c');
-  const meta = (attr, valor) => ({ element(el) { el.setAttribute(attr, valor); } });
-  let rw = new HTMLRewriter()
-    .on('title', { element(el) { el.setInnerContent(titulo); } })
-    .on('meta[name="description"]', meta('content', desc))
-    .on('meta[property="og:title"]', meta('content', titulo))
-    .on('meta[property="og:description"]', meta('content', desc))
-    .on('meta[property="og:type"]', meta('content', 'product'))
-    .on('head', { element(el) {
-      el.append('<link rel="canonical" href="' + pagina.replace(/"/g, '&quot;') + '">\n<meta property="og:url" content="' + pagina.replace(/"/g, '&quot;') + '">' +
-        '\n<script type="application/ld+json">' + ldTexto + '</script>', { html: true });
-    } });
-  if (capa) {
-    rw = rw.on('meta[property="og:image"]', meta('content', capa))
-      .on('meta[property="og:image:width"]', { element(el) { el.remove(); } })
-      .on('meta[property="og:image:height"]', { element(el) { el.remove(); } })
-      .on('meta[name="twitter:card"]', meta('content', 'summary'));
-  }
-  const nova = rw.transform(resp);
-  const h = new Headers(nova.headers);
-  h.set('cache-control', 'public, max-age=300');
-  return new Response(nova.body, { status: 200, headers: h });
+  const ix = await carregar(env, url.origin);
+  const arquivo = (await interno(env, '/interno/arquivo')) || [];
+  return new Response(sitemapXML(ix, arquivo), { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+}
+
+function tipoPagina(p) {
+  if (p === '/' || p === '/index.html') return 'inicio';
+  if (p.startsWith('/livro')) return 'livro';
+  if (/^\/(autor|editora|serie|genero|edicoes)\//.test(p)) return 'hub';
+  if (p === '/sitemap.xml') return 'sitemap';
+  if (p === '/robots.txt') return 'robots';
+  if (p.startsWith('/series')) return 'outra';
+  return '';
 }
 
 // Painel: pede senha (Basic Auth). A senha fica só no Cloudflare, no segredo ADMIN_SENHA do Worker.
@@ -368,15 +453,34 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/admin' || url.pathname === '/admin.html' || url.pathname.startsWith('/admin/')) return painel(request, env);
     if (url.pathname === '/capa') return servirCapa(request, ctx, env);
-    if (url.pathname === '/livro.html' || url.pathname === '/livro') return paginaLivro(request, env);
+    // robôs (Google, Bing, IAs): conta quem leu cada tipo de página, sem guardar nada pessoal
+    const tipoPag = tipoPagina(url.pathname);
+    const robo = tipoPag ? roboDe(request.headers.get('user-agent')) : '';
+    if (robo) ctx.waitUntil(stats(env).fetch(new Request('https://interno/interno/robo', { method: 'POST', body: JSON.stringify({ robo, tipo: tipoPag }) })).catch(() => {}));
+    try {
+      if (url.pathname === '/' || url.pathname === '/index.html') return await paginaInicio(request, env);
+      if (url.pathname === '/livro.html' || url.pathname === '/livro') return await livroPorId(request, env);
+      let m = url.pathname.match(/^\/livro\/([a-z0-9-]{1,140})\/?$/);
+      if (m) return await livroPorSlug(request, env, m[1]);
+      m = url.pathname.match(/^\/(autor|editora|serie|genero|edicoes)\/([a-z0-9-]{1,140})\/?$/);
+      if (m) return await paginaDeHub(request, env, m[1], m[2]);
+      if (url.pathname === '/sitemap.xml') return await sitemap(request, env);
+      if ((url.pathname === '/series' || url.pathname === '/series.html') && url.searchParams.get('s')) {
+        return redirecionar(url.origin + '/serie/' + N.slugify(url.searchParams.get('s')));
+      }
+    } catch (e) {
+      // qualquer falha aqui: entrega a página normal (o site nunca fica fora do ar por causa do SEO)
+      if (url.pathname.startsWith('/livro/') || /^\/(autor|editora|serie|genero|edicoes)\//.test(url.pathname)) return env.ASSETS.fetch(new Request(url.origin + '/'));
+      return env.ASSETS.fetch(request);
+    }
     if (url.pathname === '/api/ao-vivo') {
       if (request.method !== 'GET' && request.method !== 'POST') return new Response(null, { status: 405 });
       const stub = env.PRESENCA.get(env.PRESENCA.idFromName('site'));
       return stub.fetch(request);
     }
-    if (url.pathname === '/api/clique' || url.pathname === '/api/estatisticas') {
+    if (url.pathname === '/api/clique' || url.pathname === '/api/estatisticas' || url.pathname === '/api/entrada') {
       if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
-      if (url.pathname === '/api/clique' && request.method !== 'POST') return new Response(null, { status: 405, headers: CORS });
+      if ((url.pathname === '/api/clique' || url.pathname === '/api/entrada') && request.method !== 'POST') return new Response(null, { status: 405, headers: CORS });
       if (url.pathname === '/api/estatisticas' && request.method !== 'GET') return new Response(null, { status: 405, headers: CORS });
       const stub = env.ESTATISTICAS.get(env.ESTATISTICAS.idFromName('site'));
       const r = await stub.fetch(request);

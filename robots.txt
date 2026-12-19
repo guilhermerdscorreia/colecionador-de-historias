@@ -2,5 +2,8 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /automacao/
+Disallow: /hub$
+Disallow: /hub.html
+Disallow: /colecao
 
 Sitemap: https://colecionadordelivros.com.br/sitemap.xml

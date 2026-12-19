@@ -19,7 +19,7 @@
   var est = null;   // estatísticas do servidor (chegam depois das ofertas)
   function cardHTML(o) {
     var p = C.pct(o);
-    var href = 'livro.html?id=' + encodeURIComponent(o.id);
+    var href = C.urlLivro(o);
     return '<article class="card">' +
       '<a class="card-capa" href="' + esc(href) + '" aria-label="Ver detalhes de ' + esc(o.titulo) + '">' +
       C.capaHTML(o) +
@@ -160,7 +160,7 @@
         'Quer um lançamento específico? <a href="#pedir">Peça aqui</a> ou siga o <a href="#canais">WhatsApp e o Telegram</a>.</p></div>';
     } else
     document.getElementById('lista-lancamentos').innerHTML = l.map(function (o) {
-      var href = 'livro.html?id=' + encodeURIComponent(o.id);
+      var href = C.urlLivro(o);
       return '<article class="linha">' +
         '<a class="linha-capa" href="' + esc(href) + '" aria-hidden="true" tabindex="-1">' + C.capaHTML(o) + '</a>' +
         '<div class="linha-info"><h3><a href="' + esc(href) + '">' + esc(o.titulo) + '</a></h3>' +
@@ -296,7 +296,7 @@
     var o = candidatos[0];
     idSpot = o.id;
     var p = C.pct(o);
-    var href = 'livro.html?id=' + encodeURIComponent(o.id);
+    var href = C.urlLivro(o);
     var estrela = p > 0
       ? '<svg class="estrela" viewBox="-4 -4 108 108" role="img" aria-label="' + p + ' por cento de desconto">' +
         '<polygon points="98.1,50.0 88.4,57.6 93.8,68.2 81.9,71.3 85.1,85.1 70.8,81.2 68.8,95.5 57.1,85.6 50.0,96.8 42.8,86.2 30.9,96.1 29.0,81.4 16.0,84.0 18.1,71.3 4.9,68.7 13.5,57.3 -0.4,50.0 12.0,42.4 5.9,31.7 18.2,28.7 15.3,15.3 28.1,17.2 30.8,3.7 42.7,13.5 50.0,-1.4 57.1,14.2 68.6,5.1 71.7,17.6 83.4,16.6 81.6,28.9 93.2,32.1 87.9,42.5" fill="#F6D32D"/>' +
@@ -327,7 +327,7 @@
     el.hidden = l.length < 4;
     if (el.hidden) return;
     var itens = l.map(function (o) {
-      return '<a href="livro.html?id=' + encodeURIComponent(o.id) + '"><span class="fx-tit">' + esc(o.titulo) + '</span>' +
+      return '<a href="' + C.urlLivro(o) + '\"><span class="fx-tit">' + esc(o.titulo) + '</span>' +
         '<span class="fx-pct">-' + C.pct(o) + '%</span></a><span class="fx-sep" aria-hidden="true">★</span>';
     }).join('');
     // duas cópias seguidas: a animação anda metade e recomeça sem emenda
@@ -346,7 +346,7 @@
     sec.hidden = l.length < 3;
     if (sec.hidden) return;
     document.getElementById('lista-em-alta').innerHTML = l.map(function (o, i) {
-      var href = 'livro.html?id=' + encodeURIComponent(o.id), p = C.pct(o);
+      var href = C.urlLivro(o), p = C.pct(o);
       return '<li><a href="' + esc(href) + '"><span class="ea-n">' + (i + 1) + '</span>' +
         '<span class="ea-capa">' + C.capaHTML(o) + '</span>' +
         '<span class="ea-info"><strong>' + esc(o.titulo) + '</strong><small>' + esc(o.autor) + '</small>' +

@@ -88,9 +88,35 @@
     var dom = (C.getConfig().dominio || '').replace(/\/+$/, '');
     if (!dom) return;
     fetch(dom + '/api/estatisticas', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d) { estatisticas = d; renderLista(); } }).catch(function () {});
+      .then(function (d) { if (d) { estatisticas = d; renderLista(); renderTrafego(); } }).catch(function () {});
   }
   setTimeout(carregarEstatisticas, 1500);
+
+  /* ---------- 📈 Tráfego: de onde vêm as visitas e os cliques, e quais robôs (Google, Bing, IAs) leram o site ---------- */
+  var NOMES_ORIGEM = { google: 'Google', bing: 'Bing', duckduckgo: 'DuckDuckGo', yahoo: 'Yahoo', ecosia: 'Ecosia', chatgpt: 'ChatGPT', perplexity: 'Perplexity',
+    gemini: 'Gemini', copilot: 'Copilot', claude: 'Claude', instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', telegram: 'Telegram',
+    twitter: 'X (Twitter)', youtube: 'YouTube', pinterest: 'Pinterest', tiktok: 'TikTok', 'outro-site': 'Outros sites', direto: 'Direto (link salvo, app ou digitado)' };
+  var BUSCA = { google: 1, bing: 1, duckduckgo: 1, yahoo: 1, ecosia: 1 }, IAS = { chatgpt: 1, perplexity: 1, gemini: 1, copilot: 1, claude: 1 };
+  function renderTrafego() {
+    var box = $('trafego'); if (!box || !estatisticas) return;
+    var e7 = estatisticas.entradas7 || {}, e30 = estatisticas.entradas30 || {}, c7 = estatisticas.cliquesOrigem7 || {}, c30 = estatisticas.cliquesOrigem30 || {}, r7 = estatisticas.robos7 || {};
+    var soma = function (o, f) { return Object.keys(o).filter(f || function () { return true; }).reduce(function (a, k) { return a + o[k]; }, 0); };
+    var chaves = Object.keys(Object.assign({}, e30, c30)).sort(function (a, b) { return (e30[b] || 0) - (e30[a] || 0); });
+    var resumo = '<div class="traf-resumo">' +
+      '<div><strong>' + soma(e7) + '</strong><span>visitas em 7 dias</span></div>' +
+      '<div><strong>' + soma(e7, function (k) { return BUSCA[k]; }) + '</strong><span>vindas de buscadores</span></div>' +
+      '<div><strong>' + soma(e7, function (k) { return IAS[k]; }) + '</strong><span>vindas de IAs</span></div>' +
+      '<div><strong>' + soma(c7) + '</strong><span>cliques em "Ver oferta"</span></div></div>';
+    var tab = chaves.length ? '<table class="tabela-admin"><thead><tr><th>Origem</th><th>Visitas 7 dias</th><th>Visitas 30 dias</th><th>Cliques 7 dias</th><th>Cliques 30 dias</th></tr></thead><tbody>' +
+      chaves.map(function (k) { return '<tr><td>' + esc(NOMES_ORIGEM[k] || k) + '</td><td>' + (e7[k] || 0) + '</td><td>' + (e30[k] || 0) + '</td><td>' + (c7[k] || 0) + '</td><td>' + (c30[k] || 0) + '</td></tr>'; }).join('') +
+      '</tbody></table>' : '<p class="dica">Ainda sem visitas registradas com a origem (a contagem começou agora; volte amanhã).</p>';
+    var robos = Object.keys(r7).sort(function (a, b) { return soma(r7[b]) - soma(r7[a]); });
+    var tabR = robos.length ? '<table class="tabela-admin"><thead><tr><th>Robô</th><th>Páginas de livro</th><th>Hubs</th><th>Início</th><th>Sitemap / robots</th><th>Total</th></tr></thead><tbody>' +
+      robos.map(function (k) { var x = r7[k]; return '<tr><td>' + esc(k) + '</td><td>' + (x.livro || 0) + '</td><td>' + (x.hub || 0) + '</td><td>' + (x.inicio || 0) + '</td><td>' + ((x.sitemap || 0) + (x.robots || 0)) + '</td><td><strong>' + soma(x) + '</strong></td></tr>'; }).join('') +
+      '</tbody></table>' : '<p class="dica">Nenhum robô registrado ainda nos últimos 7 dias.</p>';
+    box.innerHTML = resumo + '<h3 class="posts-sub">De onde vêm as visitas</h3><div class="tabela-wrap">' + tab + '</div>' +
+      '<h3 class="posts-sub">Robôs que leram o site (7 dias)</h3><p class="dica">Googlebot e Bingbot indexam para a busca; OAI-SearchBot (ChatGPT), Claude-SearchBot e PerplexityBot leem para as respostas de IA.</p><div class="tabela-wrap">' + tabR + '</div>';
+  }
 
   function renderLista() {
     atualizarListaSeries();
@@ -813,7 +839,7 @@
   });
 
   /* ---------- abas: uma seção por vez, sem rolar a página inteira ---------- */
-  var ABAS = ['sec-lote', 'sec-oferta', 'sec-lista', 'sec-posts', 'sec-pedidos', 'sec-garimpo', 'sec-publicar', 'sec-config'];
+  var ABAS = ['sec-lote', 'sec-oferta', 'sec-lista', 'sec-posts', 'sec-trafego', 'sec-pedidos', 'sec-garimpo', 'sec-publicar', 'sec-config'];
   function abrirAba(id) {
     if (ABAS.indexOf(id) === -1) id = 'sec-lista';
     ABAS.forEach(function (a) { var el = $(a); if (el) el.hidden = a !== id; });

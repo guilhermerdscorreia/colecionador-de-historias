@@ -8,19 +8,24 @@
   C.renderFooter(document.getElementById('site-footer'));
 
   function render() {
-    var id = new URLSearchParams(location.search).get('id');
+    // /livro/<nome>: o servidor informa o id; no PC (livro.html?id=) vem no endereço
+    var mId = document.querySelector('meta[name="cdh-id"]');
+    var id = mId ? mId.getAttribute('content') : new URLSearchParams(location.search).get('id');
     var todas = C.getOfertasPublicas();
     var o = todas.filter(function (x) { return x.id === id; })[0];
     var el = document.getElementById('conteudo');
 
+    // texto montado pelo servidor (resposta, explore, comentário): fica na página depois do redesenho
+    var extra = document.getElementById('ssr-extra');
     if (!o) {
+      if (el.getAttribute('data-arquivo')) return;   // livro sem oferta agora: a página do servidor já está completa
       document.title = 'Livro não encontrado · Colecionador de Livros';
       el.innerHTML = '<div class="vazio" style="margin-top:30px"><strong>Livro não encontrado</strong>' +
         'Essa oferta pode ter saído do ar. <a href="index.html">Voltar para as ofertas</a>.</div>';
       return;
     }
 
-    document.title = o.titulo + ' · Colecionador de Livros';
+    if (!mId) document.title = o.titulo + ' · Colecionador de Livros';   // no site, o título vem do servidor
     var p = C.pct(o);
 
     /* outras ofertas do mesmo livro (mesmo ISBN) */
@@ -40,7 +45,7 @@
     var relacionados = todas.filter(function (x) { return x.genero === o.genero && x.id !== o.id && !x.preVenda && idsEd.indexOf(x.id) === -1; }).slice(0, 4);
 
     function cardEdicao(x) {
-      var href = 'livro.html?id=' + encodeURIComponent(x.id);
+      var href = C.urlLivro(x);
       var pp = C.pct(x);
       return '<article class="card"><a class="card-capa" href="' + esc(href) + '">' + C.capaHTML(x) +
         (pp > 0 ? '<span class="fita">-' + pp + '%</span>' : '') + '</a>' +
@@ -54,7 +59,7 @@
     }
 
     function cardMini(x) {
-      var href = 'livro.html?id=' + encodeURIComponent(x.id);
+      var href = C.urlLivro(x);
       var pp = C.pct(x);
       return '<article class="card"><a class="card-capa" href="' + esc(href) + '">' + C.capaHTML(x) +
         (pp > 0 ? '<span class="fita">-' + pp + '%</span>' : '') + '</a>' +
@@ -77,7 +82,7 @@
       (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
       '<h1>' + esc(o.titulo) + '</h1>' +
       '<p class="livro-autor">por ' + esc(o.autor) + '</p>' +
-      (C.serieDe(o) ? '<p class="serie-livro">📚 Série <a href="series.html?s=' + encodeURIComponent(C.semAcento(C.serieDe(o)).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')) + '">' + esc(C.serieDe(o)) + '</a> · ver todos os volumes</p>' : '') +
+      (C.serieDe(o) ? '<p class="serie-livro">📚 Série <a href="' + C.urlSerie(C.serieDe(o)) + '">' + esc(C.serieDe(o)) + '</a> · ver todos os volumes</p>' : '') +
       '<div class="caixa-preco">' +
       '<div class="preco-linha"><strong class="preco">' + C.brl(o.precoAtual) + '</strong>' +
       (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + C.brl(o.precoCapa) + '</s>' : '') +
@@ -109,6 +114,7 @@
         '<div class="grade">' + relacionados.map(cardMini).join('') + '</div></section>'
         : '');
 
+    if (extra) el.appendChild(extra);
     C.marcarBotoes(el);
     graficoPreco(o);
   }

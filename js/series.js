@@ -8,11 +8,11 @@
   C.renderFooter(document.getElementById('site-footer'));
 
   function slug(t) { return C.semAcento(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-  function linkSerie(nome) { return 'series.html?s=' + encodeURIComponent(slug(nome)); }
+  function linkSerie(nome) { return C.urlSerie(nome); }
 
   function cardLivro(o, n) {
     var p = C.pct(o);
-    var href = 'livro.html?id=' + encodeURIComponent(o.id);
+    var href = C.urlLivro(o);
     return '<article class="card">' +
       '<a class="card-capa" href="' + esc(href) + '" aria-label="Ver detalhes de ' + esc(o.titulo) + '">' +
       C.capaHTML(o) +

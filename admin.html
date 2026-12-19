@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612182051">
+  <link rel="stylesheet" href="css/style.css?v=202612182114">
 </head>
 <body>
   <div id="site-header"></div>
@@ -28,6 +28,7 @@
       <a class="chip" href="#sec-oferta">Cadastro individual</a>
       <a class="chip" href="#sec-lista">Ofertas cadastradas</a>
       <a class="chip" href="#sec-posts">📣 Posts do dia</a>
+      <a class="chip" href="#sec-trafego">📈 Tráfego</a>
       <a class="chip" href="#sec-pedidos">Pedidos dos leitores</a>
       <a class="chip" href="#sec-garimpo">⛏️ Lista de caça</a>
       <a class="chip" href="#sec-publicar">2. Publicar</a>
@@ -171,6 +172,12 @@
       </div>
     </section>
 
+    <section class="painel" id="sec-trafego">
+      <h2>📈 Tráfego</h2>
+      <p class="dica">Quantas visitas chegam ao site e de onde (Google, Bing, IAs, canais), quantos cliques em "Ver oferta" cada origem gera e quais robôs leram as páginas. Nada pessoal é guardado: só o tipo de site de onde a pessoa veio.</p>
+      <div id="trafego"><p class="dica">Carregando…</p></div>
+    </section>
+
     <section class="painel" id="sec-pedidos">
       <h2>Pedidos dos leitores</h2>
       <p class="dica">Livros que os visitantes pediram em "Não achou? Peça um livro". Os mais pedidos são boas ideias de próximas ofertas.</p>
@@ -266,8 +273,10 @@
     </div>
   </div>
 
-  <script src="js/common.js?v=202612182051"></script>
-  <script src="js/busca-livros.js?v=202612182051"></script>
-  <script src="js/admin.js?v=202612182051"></script>
+  <script src="js/nucleo.js?v=202612182114"></script>
+
+  <script src="js/common.js?v=202612182114"></script>
+  <script src="js/busca-livros.js?v=202612182114"></script>
+  <script src="js/admin.js?v=202612182114"></script>
 </body>
 </html>

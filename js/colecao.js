@@ -73,7 +73,7 @@
     el.innerHTML = '<strong>' + emOferta.length + (emOferta.length === 1 ? ' livro da sua lista está' : ' livros da sua lista estão') +
       ' em oferta agora!</strong> ' + emOferta.map(function (x) {
         var o = ofertaPara(x.chave);
-        return '<a class="chip-oferta" href="livro.html?id=' + encodeURIComponent(o.id) + '">' + esc(x.titulo) +
+        return '<a class="chip-oferta" href="' + C.urlLivro(o) + '\">' + esc(x.titulo) +
           ' · ' + C.brl(o.precoAtual) + ' <b>-' + C.pct(o) + '%</b></a>';
       }).join('');
   }
