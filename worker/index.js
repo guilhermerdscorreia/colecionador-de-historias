@@ -177,7 +177,7 @@ export class Estatisticas extends DurableObject {
       return Response.json({ id, slug: l ? l.slug : '', visto: l ? l.visto : '', dados: l ? JSON.parse(l.dados) : null, historico });
     }
     if (url.pathname === '/interno/arquivo') {
-      return Response.json(this.sql.exec("SELECT slug, visto FROM livros WHERE visto >= date('now', '-180 days')").toArray());
+      return Response.json(this.sql.exec("SELECT id, slug, visto FROM livros WHERE visto >= date('now', '-180 days')").toArray());
     }
     if (url.pathname === '/api/evento' && request.method === 'POST') {
       let c = {}; try { c = await request.json(); } catch (e) {}

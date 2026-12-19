@@ -432,7 +432,8 @@ export function sitemapXML(ix, arquivo) {
     if (vistos.has(s)) continue;
     vistos.add(s); add('/livro/' + s, dia(o.atualizadoEm));
   }
-  for (const a of arquivo || []) if (a.slug && !vistos.has(a.slug)) { vistos.add(a.slug); add('/livro/' + a.slug, a.visto); }
+  // arquivo: só livros que saíram das ofertas (um livro ativo com endereço antigo redireciona e não entra no sitemap)
+  for (const a of arquivo || []) if (a.slug && !vistos.has(a.slug) && !(a.id && ix.porId.get(a.id) && ehPublica(ix.porId.get(a.id)))) { vistos.add(a.slug); add('/livro/' + a.slug, a.visto); }
   for (const tipo of Object.keys(ix.hubs)) for (const g of ix.hubs[tipo].values()) if (indexavel(tipo, g)) add('/' + tipo + '/' + g.slug, maisNovo(g.livros));
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n';
 }
