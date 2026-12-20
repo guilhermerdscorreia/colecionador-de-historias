@@ -237,12 +237,12 @@ export function paginaLivroDados(ix, o, hist, origin, arquivado) {
     if (capa) ld.image = [capa];
     if (o.editora || o.autor) ld.brand = { '@type': 'Brand', name: o.editora || o.autor };
     if (isbn13.length === 13) { ld.gtin13 = isbn13; ld.isbn = isbn13; }
+    // o site compara ofertas, não vende: AggregateOffer (trecho de produto), não Offer (que o Google trata como "listagem do comerciante" e pede frete e devolução)
+    const preco = Number(o.precoAtual).toFixed(2);
     ld.offers = {
-      '@type': 'Offer', price: Number(o.precoAtual).toFixed(2), priceCurrency: 'BRL',
-      availability: o.preVenda ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
-      itemCondition: 'https://schema.org/NewCondition', url: urlAbs, seller: { '@type': 'Organization', name: o.loja || 'Amazon' }
+      '@type': 'AggregateOffer', lowPrice: preco, highPrice: preco, offerCount: 1, priceCurrency: 'BRL',
+      availability: o.preVenda ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock', url: urlAbs
     };
-    if (o.atualizadoEm) ld.offers.priceValidUntil = new Date(Date.parse(o.atualizadoEm) + 86400000).toISOString().slice(0, 10);
     lds.unshift(ld);
   }
   const h = (hist || []).filter((x) => x.preco > 0);
