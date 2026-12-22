@@ -16,7 +16,7 @@
   var timerAuto = null;
   var KEY_GOOGLE = 'cdh_google_books_key_v1';
   C.setChaveGoogle(localStorage.getItem(KEY_GOOGLE) || '');
-  var HORAS_VELHA = 18;   // a partir daqui, reconferir: com 24 h o preço some do site (regra dos Associados Amazon)
+  var HORAS_VELHA = 24;   // a partir daqui, reconferir: com 48 h (C.HORAS_VALIDADE) o preço some do site
   var DIAS_NOVA_BUSCA = 7;   // livros sem capa: o painel procura de novo depois desse prazo
   var ofertas = [];
   var lote = [];
@@ -77,7 +77,7 @@
     partes.push('<span><strong>' + ofertas.length + '</strong> ofertas</span>');
     if (auto) partes.push('<span><strong>' + auto + '</strong> na automação</span>');
     var vencidas = ofertas.filter(function (o) { return !o.expirado && C.precoVencido(o) && !C.ofertaParada(o); }).length;
-    if (velhas) partes.push('<span class="badge alerta" title="Preço conferido há mais de ' + HORAS_VELHA + ' h. Com 24 h, o site esconde o preço até você conferir de novo. Use Ordenar: mais antigos primeiro.">' + velhas + ' para conferir hoje' + (vencidas ? ' (' + vencidas + ' já sem preço no site)' : '') + '</span>');
+    if (velhas) partes.push('<span class="badge alerta" title="Preço conferido há mais de ' + HORAS_VELHA + ' h. Com 48 h, o site esconde o preço até você conferir de novo. Use Ordenar: mais antigos primeiro.">' + velhas + ' para conferir hoje' + (vencidas ? ' (' + vencidas + ' já sem preço no site)' : '') + '</span>');
     if (!C.IS_LOCAL) partes.push('<span class="badge erro">Você está no site público: prefira usar o painel no seu computador</span>');
     $('status-barra').innerHTML = partes.join('');
   }
@@ -179,8 +179,8 @@
       if (o.monitorar) badges.push('<span class="badge ok">automática</span>');
       if (C.ofertaParada(o)) badges.push('<span class="badge erro" title="Sem conferência há mais de ' + C.DIAS_SEM_CONFERIR + ' dias: não aparece no site até você conferir">fora do site</span>');
       else if (velha) badges.push(C.precoVencido(o)
-        ? '<span class="badge erro" title="Conferido há mais de 24 h: o site mostra só o botão da loja, sem preço">sem preço no site</span>'
-        : '<span class="badge alerta" title="O preço some do site com 24 h sem conferência">conferir hoje (vence em ' + Math.max(1, Math.ceil(24 - horasDesde(o.atualizadoEm))) + ' h)</span>');
+        ? '<span class="badge erro" title="Conferido há mais de 48 h: o site mostra só o botão da loja, sem preço">sem preço no site</span>'
+        : '<span class="badge alerta" title="O preço some do site com 48 h sem conferência">conferir hoje (vence em ' + Math.max(1, Math.ceil(C.HORAS_VALIDADE - horasDesde(o.atualizadoEm))) + ' h)</span>');
       if (o.preVenda) badges.push('<span class="badge">pré-venda ' + esc(C.dataBR(o.preVenda)) + '</span>');
       if (o.destaque) badges.push('<span class="badge">destaque</span>');
       if (o.aviso) badges.push('<span class="badge alerta" title="Aviso mostrado no site">⚠ ' + esc(o.aviso) + '</span>');

@@ -78,7 +78,7 @@ for (const o of ofertas) {
   const t = Date.parse(o.atualizadoEm || '');
   if (!isFinite(t)) erro(o, 'data', 'atualizadoEm inválido');
   else if (t > agora + 5 * 60000) erro(o, 'data-futura', 'atualizadoEm no futuro');
-  else if (!o.expirado && agora - t > 24 * 36e5) aviso(o, 'preco-vencido', 'conferido há ' + Math.round((agora - t) / 36e5) + ' h (o site esconde o preço)');
+  else if (!o.expirado && agora - t > 48 * 36e5) aviso(o, 'preco-vencido', 'conferido há ' + Math.round((agora - t) / 36e5) + ' h (o site esconde o preço)');
 }
 
 /* ---------- 3. ISBN, ASIN e links ---------- */

@@ -115,10 +115,10 @@
     var ontem = new Date(agora.getTime() - 86400000).toDateString() === d.toDateString();
     if (mesmoDia) return 'conferido hoje às ' + hh;
     if (ontem) return 'conferido ontem às ' + hh;
-    return 'conferido em ' + d.toLocaleDateString('pt-BR');
+    return 'conferido em ' + d.toLocaleDateString('pt-BR') + ' às ' + hh;
   }
-  /* preço com mais de 24 h sem conferência não é mostrado (regra dos Associados Amazon: no máximo 24 h) */
-  var HORAS_VALIDADE = 24;
+  /* preço sem conferência há mais que este prazo não é mostrado (escolha do site: 48 h; mudar também em worker/seo.js, validar.mjs e postar-telegram.ps1) */
+  var HORAS_VALIDADE = 48;
   function idadeHoras(o) {
     var t = o && o.atualizadoEm ? new Date(o.atualizadoEm).getTime() : NaN;
     return isFinite(t) ? (Date.now() - t) / 36e5 : Infinity;
@@ -126,7 +126,7 @@
   function precoVencido(o) { return !o || idadeHoras(o) > HORAS_VALIDADE; }
   function faixaFrescor(o) {
     var h = idadeHoras(o);
-    return h < 1 ? 'menos-1h' : h < 6 ? '1-6h' : h < 12 ? '6-12h' : h <= HORAS_VALIDADE ? '12-24h' : 'vencido';
+    return h < 1 ? 'menos-1h' : h < 6 ? '1-6h' : h < 12 ? '6-12h' : h <= 24 ? '12-24h' : h <= HORAS_VALIDADE ? '24-48h' : 'vencido';
   }
   /* texto do frescor com atualização sozinha a cada minuto */
   function quandoHTML(o, classe, curto) {

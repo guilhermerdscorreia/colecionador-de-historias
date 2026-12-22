@@ -27,7 +27,7 @@ $candidatas = @()
 foreach ($o in $ofertas) {
     if ([bool](Get-Prop $o 'expirado' $false) -or [bool](Get-Prop $o 'exemplo' $false)) { continue }
     # só posta preço conferido há pouco (ofertas manuais): preço velho no canal engana quem segue
-    if (-not [bool](Get-Prop $o 'monitorar' $false) -and (Get-HorasDesde (Get-Prop $o 'atualizadoEm' '')) -gt 24) { continue }
+    if (-not [bool](Get-Prop $o 'monitorar' $false) -and (Get-HorasDesde (Get-Prop $o 'atualizadoEm' '')) -gt 48) { continue }
     $d = Get-Desconto $o
     if ($d -lt $minimo) { continue }
     $registro = $postados.PSObject.Properties[[string]$o.id]

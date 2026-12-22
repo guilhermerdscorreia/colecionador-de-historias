@@ -17,8 +17,8 @@ export const dataBR = (iso) => { const d = String(iso || '').slice(0, 10).split(
 export const hojeSP = () => new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
 const ldJSON = (obj) => '<script type="application/ld+json">' + JSON.stringify(obj).replace(/</g, '\\u003c') + '</script>';
 
-/* preço conferido há mais de 24 h não é mostrado (regra dos Associados Amazon) */
-export const HORAS_VALIDADE = 24;
+/* preço conferido há mais de 48 h não é mostrado (mesmo prazo de js/common.js) */
+export const HORAS_VALIDADE = 48;
 export function precoVencido(o) {
   const t = Date.parse((o && o.atualizadoEm) || '');
   return !isFinite(t) || Date.now() - t > HORAS_VALIDADE * 36e5;
@@ -180,7 +180,7 @@ function ldMigalha(itens) {
 
 /* frase de resposta direta: o que a busca quer saber, com número, data e fonte */
 export function frasePreco(o, hist) {
-  if (precoVencido(o)) return 'O preço deste livro não foi conferido nas últimas 24 horas. Veja o preço de hoje direto na ' + (o.loja || 'loja') + '; assim que conferirmos de novo, ele volta a aparecer aqui.';
+  if (precoVencido(o)) return 'O preço deste livro não foi conferido nas últimas 48 horas. Veja o preço de hoje direto na ' + (o.loja || 'loja') + '; assim que conferirmos de novo, ele volta a aparecer aqui.';
   const ed = o.editora ? 'a edição ' + (o.edicao ? o.edicao.toLowerCase() + ' ' : '') + 'da ' + nomeEditora([o.editora]) : 'o livro';
   const p = pct(o);
   let t = (p > 0 ? 'Sim. ' : '') + 'Na conferência de ' + dataBR(o.atualizadoEm || hojeSP()) + ' às ' + horaSP(o.atualizadoEm) + ', ' + ed + ' sai por ' + brl(o.precoAtual) + ' na ' + (o.loja || 'loja') +
@@ -260,7 +260,7 @@ export function paginaLivroDados(ix, o, hist, origin, arquivado) {
       '<div class="livro-cabeca"><span class="livro-genero">' + esc(o.genero) + '</span>' + (o.edicao ? '<span class="selo-edicao">' + esc(o.edicao) + '</span>' : '') +
       '<h1>' + esc(o.titulo) + '</h1>' + (autorHTML ? '<p class="livro-autor">por ' + autorHTML + '</p>' : '') + '</div>' +
       (venc
-        ? '<div class="caixa-preco" data-lugar="livro"><p class="preco-vencido">O preço deste livro não foi conferido nas últimas 24 horas.</p>' +
+        ? '<div class="caixa-preco" data-lugar="livro"><p class="preco-vencido">O preço deste livro não foi conferido nas últimas 48 horas.</p>' +
           '<a class="btn btn-verde btn-loja" href="' + esc(linkFinal(o, ix.cfg)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' + botaoLoja(o) + '</a>'
         : '<div class="caixa-preco" data-lugar="livro"><div class="preco-linha"><strong class="preco">' + brl(o.precoAtual) + '</strong>' +
           (o.precoCapa > o.precoAtual ? '<s class="preco-velho">' + brl(o.precoCapa) + '</s>' : '') + (p > 0 ? '<span class="desc" title="sobre o preço de capa">-' + p + '%</span>' : '') + '</div>' +

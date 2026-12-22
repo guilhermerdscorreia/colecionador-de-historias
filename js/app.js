@@ -300,7 +300,7 @@
     var elBalao = document.getElementById('spot-balao');
     sec.hidden = false;
 
-    // Oferta do dia: só com preço conferido há pouco (12 h; se não houver, até 24 h)
+    // Oferta do dia: só com preço conferido há pouco (12 h; se não houver, até o prazo de validade)
     var frescas = function (h) { return todas.filter(function (o) { return !o.preVenda && C.idadeHoras(o) <= h; }); };
     var candidatos = frescas(12);
     if (!candidatos.length) candidatos = frescas(C.HORAS_VALIDADE);

@@ -62,7 +62,7 @@
     var bot = String(C.getConfig().telegramBot || '').replace(/^@/, '');
     var venc = C.precoVencido(o);
     var caixa = venc
-      ? '<div class="caixa-preco" data-lugar="livro"><p class="preco-vencido">O preço deste livro não foi conferido nas últimas 24 horas.</p>' +
+      ? '<div class="caixa-preco" data-lugar="livro"><p class="preco-vencido">O preço deste livro não foi conferido nas últimas 48 horas.</p>' +
         listaEdicoes(o, edicoes) +
         '<a class="btn btn-verde btn-loja" id="cta-loja" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' + esc(C.textoBotaoLoja(o)) + '</a>'
       : '<div class="caixa-preco" data-lugar="livro">' +
