@@ -191,9 +191,9 @@
         badges.push('<span class="badge" title="Cliques em “Ver oferta” no site: ' + c7 + ' nos últimos 7 dias, ' + c30 + ' nos últimos 30">👆 ' + c7 + ' em 7 dias</span>');
         var hp = est.precos && est.precos[o.id];
         if (hp && hp.dias >= 2) {
-          var menor = o.precoAtual <= hp.min30;
+          var menor = C.menorEm30(o, estatisticas);
           badges.push('<span class="badge' + (menor ? ' ok' : '') + '" title="Histórico desde ' + esc(C.dataBR(hp.desde)) + ' (' + hp.dias + ' dias com registro)">' +
-            (menor ? 'menor preço em 30 dias' : 'mín. 30 dias: ' + C.brl(hp.min30)) + '</span>');
+            (menor ? 'menor preço em 30 dias' : 'mín. ' + (hp.dias >= 14 ? '30 dias' : 'em ' + hp.dias + (hp.dias === 1 ? ' dia' : ' dias')) + ': ' + C.brl(hp.min30)) + '</span>');
         }
       }
       if (!o.capaUrl && o.semCapa) badges.push('<span class="badge" title="Você apagou a capa: o site mostra a capa gerada e nada recoloca outra. Para usar uma imagem, cole a URL em Editar.">capa gerada</span>');

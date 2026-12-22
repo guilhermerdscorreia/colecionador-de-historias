@@ -1102,3 +1102,14 @@ body.com-barra-compra .rodape { padding-bottom: 90px; }
 @media (max-width: 640px) {
   .cs-abc a, .cs-abc button { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
 }
+
+/* ---------- edições da mesma obra, acima do botão da loja ---------- */
+.ed-lista { margin: 12px 0 0; }
+.ed-lista > strong { font-size: .85rem; }
+.ed-lista ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.ed-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--linha); border-radius: 10px; color: var(--tinta); text-decoration: none; font-size: .9rem; font-weight: 600; line-height: 1.25; }
+a.ed-item:hover { border-color: var(--verde); }
+.ed-item small { display: block; font-size: .75rem; font-weight: 400; color: var(--suave); }
+.ed-preco { text-align: right; white-space: nowrap; }
+.ed-atual { border: 2px solid var(--verde); background: #F1F7F3; }
+.livro-genero + .selo-edicao { margin-left: 8px; }

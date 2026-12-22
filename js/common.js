@@ -157,7 +157,7 @@
   /* aviso exigido junto do preço da Amazon */
   function avisoPrecoLoja(o) {
     var t = quando(o.atualizadoEm).replace(/^conferido /, '');
-    return 'Preço na ' + (o.loja || 'loja') + ' conferido <span data-quando-curto="' + esc(o.atualizadoEm || '') + '">' + esc(t) + '</span>. Preços e disponibilidade podem mudar.';
+    return 'Preço na ' + (o.loja || 'loja') + ' conferido <span data-quando-curto="' + esc(o.atualizadoEm || '') + '">' + esc(t) + '</span>. Preços e disponibilidade poderão sofrer alterações.';
   }
 
   function dataBR(yyyymmdd) {
@@ -278,10 +278,10 @@
       : fetch('/api/estatisticas', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
     return promessaEst;
   }
-  /* "menor preço em 30 dias": só quando há histórico suficiente (pelo menos 14 dias de registro) */
+  /* "menor preço em 30 dias": pelo menos 14 dias de registro e o preço já esteve mais alto no período (preço parado não ganha selo) */
   function menorEm30(o, est) {
     var h = est && est.precos && est.precos[o.id];
-    return !!(h && h.dias >= 14 && o.precoAtual > 0 && o.precoAtual <= h.min30 + 0.001);
+    return !!(h && h.dias >= 14 && o.precoAtual > 0 && o.precoAtual <= h.min30 + 0.001 && h.max30 > o.precoAtual + 0.005);
   }
 
   function ready(opcoes) {

@@ -229,8 +229,8 @@ export class Estatisticas extends DurableObject {
     for (const r of this.sql.exec('SELECT id, SUM(n) AS t FROM cliques WHERE dia >= ? GROUP BY id', dias(1)).toArray()) out.cliques2[r.id] = r.t;
     for (const r of this.sql.exec('SELECT id, SUM(n) AS t FROM cliques WHERE dia >= ? GROUP BY id', dias(6)).toArray()) out.cliques7[r.id] = r.t;
     for (const r of this.sql.exec('SELECT id, SUM(n) AS t FROM cliques WHERE dia >= ? GROUP BY id', dias(29)).toArray()) out.cliques30[r.id] = r.t;
-    for (const r of this.sql.exec('SELECT id, MIN(preco) AS min30, COUNT(*) AS dias, MIN(dia) AS desde FROM precos WHERE dia >= ? GROUP BY id', dias(29)).toArray()) {
-      out.precos[r.id] = { min30: r.min30, dias: r.dias, desde: r.desde };
+    for (const r of this.sql.exec('SELECT id, MIN(preco) AS min30, MAX(preco) AS max30, COUNT(*) AS dias, MIN(dia) AS desde FROM precos WHERE dia >= ? GROUP BY id', dias(29)).toArray()) {
+      out.precos[r.id] = { min30: r.min30, max30: r.max30, dias: r.dias, desde: r.desde };
     }
     // medição: últimos 7 e 30 dias
     const somar = (sql, d) => { const o = {}; for (const r of this.sql.exec(sql, d).toArray()) o[r.k] = r.t; return o; };

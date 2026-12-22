@@ -354,7 +354,7 @@
   function renderFaixa() {
     var el = document.getElementById('faixa-ofertas');
     if (!el) return;
-    var l = todas.filter(function (o) { return C.pct(o) >= 30 && !o.preVenda && C.idadeHoras(o) <= 12; })
+    var l = todas.filter(function (o) { return C.pct(o) >= 30 && !o.preVenda && !C.precoVencido(o); })
       .sort(function (a, b) { return C.pct(b) - C.pct(a); }).slice(0, 14);
     el.hidden = l.length < 4;
     if (el.hidden) return;

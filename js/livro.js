@@ -48,19 +48,6 @@
     var relacionados = todas.filter(function (x) { return x.id !== o.id && !x.preVenda && idsEd.indexOf(x.id) === -1 && pontos(x) > 0; })
       .sort(function (a, b) { return pontos(b) - pontos(a) || C.pct(b) - C.pct(a); }).slice(0, 8);
 
-    function cardEdicao(x) {
-      var href = C.urlLivro(x);
-      var vx = C.precoVencido(x), pp = vx ? 0 : C.pct(x);
-      return '<article class="card"><a class="card-capa" href="' + esc(href) + '">' + C.capaHTML(x) +
-        (pp > 0 ? '<span class="fita">-' + pp + '%</span>' : '') + '</a>' +
-        '<div class="card-corpo">' + (x.edicao ? '<span class="selo-edicao">' + esc(x.edicao) + '</span>' : '') +
-        '<h3 class="card-titulo"><a href="' + esc(href) + '">' + esc(x.titulo) + '</a></h3>' +
-        '<p class="card-autor">' + esc([x.editora, x.loja].filter(Boolean).join(' · ')) + '</p>' +
-        (vx ? '<p class="preco-vencido">Preço a conferir na loja</p>' : '<div class="preco-linha"><strong class="preco">' + C.brl(x.precoAtual) + '</strong>' +
-        (x.precoCapa > x.precoAtual ? '<s class="preco-velho">' + C.brl(x.precoCapa) + '</s>' : '') + '</div>') +
-        '<div class="card-acoes"><a class="btn ' + (C.precoVencido(x) ? 'btn-claro' : 'btn-verde') + '" href="' + esc(C.linkFinal(x)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' + esc(C.textoBotaoLoja(x, true)) + '</a></div>' +
-        '</div></article>';
-    }
 
     function cardMini(x) {
       var href = C.urlLivro(x);
@@ -76,6 +63,7 @@
     var venc = C.precoVencido(o);
     var caixa = venc
       ? '<div class="caixa-preco" data-lugar="livro"><p class="preco-vencido">O preço deste livro não foi conferido nas últimas 24 horas.</p>' +
+        listaEdicoes(o, edicoes) +
         '<a class="btn btn-verde btn-loja" id="cta-loja" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' + esc(C.textoBotaoLoja(o)) + '</a>'
       : '<div class="caixa-preco" data-lugar="livro">' +
         '<div class="preco-linha"><strong class="preco">' + C.brl(o.precoAtual) + '</strong>' +
@@ -84,6 +72,7 @@
         '<span class="selo-preco" id="selo-preco" hidden></span>' +
         (o.aviso ? '<p class="aviso-oferta">⚠ ' + esc(o.aviso) + '</p>' : '') +
         '<p class="aviso-loja">' + C.avisoPrecoLoja(o) + '</p>' +
+        listaEdicoes(o, edicoes) +
         '<a class="btn ' + (o.preVenda ? 'btn-vinho' : 'btn-verde') + ' btn-loja" id="cta-loja" href="' + esc(C.linkFinal(o)) + '" target="_blank" rel="sponsored nofollow noopener noreferrer">' +
         esc(o.preVenda ? C.textoBotaoLoja(o) : 'Comprar por ' + C.brl(o.precoAtual) + ' na ' + o.loja + ' ↗') + '</a>';
     caixa += C.botaoColecaoHTML(o, true) +
@@ -114,11 +103,6 @@
       '</dl>' + comparacao +
       '<p class="avisar-preco"><button type="button" class="link-btn" data-preco-errado>Preço diferente na loja? Avise a gente</button><span class="avisar-preco-ok" hidden>Obrigado! Vamos conferir este preço.</span></p>' +
       '</div></section>' +
-      (edicoes.length
-        ? '<section class="secao" id="outras-edicoes"><div class="secao-topo"><div><h2 class="secao-tit">Outras edições deste livro</h2>' +
-        '<p class="secao-sub">Mesma obra, com outra capa, editora ou acabamento. Escolha a que combina com a sua estante.</p></div></div>' +
-        '<div class="grade">' + edicoes.map(cardEdicao).join('') + '</div></section>'
-        : '') +
       (relacionados.length
         ? '<section class="secao" id="voce-tambem"><div class="secao-topo"><div><h2 class="secao-tit">Você também pode gostar</h2><p class="secao-sub">Do mesmo autor, da mesma série e do mesmo gênero, em oferta agora.</p></div></div>' +
         '<div class="grade">' + relacionados.map(cardMini).join('') + '</div></section>'
@@ -131,12 +115,27 @@
       fetch('/api/pedidos', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ texto: ('[preço] ' + o.titulo + (o.edicao ? ' (' + o.edicao + ')' : '') + ' · ' + C.brl(o.precoAtual)).slice(0, 120) }) })
         .catch(function () {}).then(function () { bErr.hidden = true; bErr.nextElementSibling.hidden = false; });
     });
+    el.querySelectorAll('.ed-lista a').forEach(function (a) { a.addEventListener('click', function () { C.evento('troca_edicao', 'livro'); }); });
     C.marcarBotoes(el);
     graficoPreco(o);
     C.evento('ver_livro', venc ? 'vencido' : 'livro');
     var tg = el.querySelector('[data-aviso-tg]');
     if (tg) tg.addEventListener('click', function () { C.evento('aviso_telegram', 'livro'); });
     barraFixa(o, venc);
+  }
+
+  /* edições da mesma obra em oferta, logo acima do botão: a desta página marcada, as outras com a diferença de preço */
+  function listaEdicoes(o, edicoes) {
+    if (!edicoes.length) return '';
+    var semPreco = C.precoVencido(o);
+    var linhas = [o].concat(edicoes).sort(function (a, b) { return a.precoAtual - b.precoAtual; }).map(function (x) {
+      var atual = x.id === o.id, venc = C.precoVencido(x), dif = x.precoAtual - o.precoAtual;
+      var nome = '<span class="ed-nome">' + esc(/graphic novel|quadrinhos/i.test(x.titulo) ? 'Em quadrinhos' : x.edicao || x.editora || 'Outra edição') + (x.edicao && x.editora ? '<small>' + esc(x.editora) + '</small>' : '') + '</span>';
+      var preco = '<span class="ed-preco">' + (venc ? 'conferir' : C.brl(x.precoAtual)) +
+        '<small>' + (atual ? 'esta página' : venc || semPreco || Math.abs(dif) < 0.005 ? 'ver edição ›' : C.brl(Math.abs(dif)) + (dif > 0 ? ' a mais ›' : ' a menos ›')) + '</small></span>';
+      return '<li>' + (atual ? '<span class="ed-item ed-atual" aria-current="true">' + nome + preco + '</span>' : '<a class="ed-item" href="' + esc(C.urlLivro(x)) + '">' + nome + preco + '</a>') + '</li>';
+    }).join('');
+    return '<div class="ed-lista" id="outras-edicoes"><strong>Compare as edições</strong><ul>' + linhas + '</ul></div>';
   }
 
   /* barra no rodapé (celular): aparece quando o botão principal sai da tela */

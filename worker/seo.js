@@ -35,7 +35,7 @@ const quandoSpan = (o) => '<span class="quando" data-quando-curto="' + esc(o.atu
 const botaoLoja = (o, curto) => precoVencido(o) ? 'Ver preço atual na ' + esc(o.loja || 'loja') + ' ↗'
   : o.preVenda ? 'Reservar por ' + brl(o.precoAtual) + ' na ' + esc(o.loja || 'loja') + ' ↗'
   : curto ? 'Ver na ' + esc(o.loja || 'loja') + ' ↗' : 'Comprar por ' + brl(o.precoAtual) + ' na ' + esc(o.loja || 'loja') + ' ↗';
-const avisoLoja = (o) => '<p class="aviso-loja">Preço na ' + esc(o.loja || 'loja') + ' conferido <span data-quando-curto="' + esc(o.atualizadoEm || '') + '">' + esc(quandoTexto(o.atualizadoEm).replace(/^conferido /, '')) + '</span>. Preços e disponibilidade podem mudar.</p>';
+const avisoLoja = (o) => '<p class="aviso-loja">Preço na ' + esc(o.loja || 'loja') + ' conferido <span data-quando-curto="' + esc(o.atualizadoEm || '') + '">' + esc(quandoTexto(o.atualizadoEm).replace(/^conferido /, '')) + '</span>. Preços e disponibilidade poderão sofrer alterações.</p>';
 
 export function ehPublica(o) {
   if (!o || o.expirado || o.exemplo || !(o.precoAtual > 0)) return false;
