@@ -21,7 +21,7 @@
       if (el.getAttribute('data-arquivo')) return;   // livro sem oferta agora: a página do servidor já está completa
       document.title = 'Livro não encontrado · Colecionador de Livros';
       el.innerHTML = '<div class="vazio" style="margin-top:30px"><strong>Livro não encontrado</strong>' +
-        'Essa oferta pode ter saído do ar. <a href="index.html">Voltar para as ofertas</a>.</div>';
+        'Essa oferta pode ter saído do ar. <a href="' + C.INICIO + '">Voltar para as ofertas</a>.</div>';
       return;
     }
 
@@ -81,8 +81,8 @@
       '</div>';
 
     el.innerHTML =
-      '<nav class="migalha" aria-label="Você está em"><a href="index.html">Início</a> › ' +
-      '<a href="index.html#ofertas">Ofertas</a> › ' + esc(o.titulo) + '</nav>' +
+      '<nav class="migalha" aria-label="Você está em"><a href="' + C.INICIO + '">Início</a> › ' +
+      '<a href="' + C.INICIO + '#ofertas">Ofertas</a> › ' + esc(o.titulo) + '</nav>' +
       '<section class="livro">' +
       '<div class="livro-capa">' + C.capaHTML(o) + '</div>' +
       '<div class="livro-info">' +

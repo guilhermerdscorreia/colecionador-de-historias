@@ -582,9 +582,20 @@
   var WA = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 1.67c2.2 0 4.26.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.26-8.24zM8.53 7.33c-.16 0-.43.06-.66.31-.22.25-.87.85-.87 2.07 0 1.22.89 2.39 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.17-.48-.29-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48z"/></svg>';
   var TG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21.94 4.36a1.1 1.1 0 0 0-1.5-1.03L2.7 10.2c-.9.35-.89 1.64.02 1.97l4.55 1.64 1.76 5.57c.2.62.97.82 1.45.38l2.54-2.35 4.5 3.3c.6.44 1.45.11 1.6-.62l3.12-15.73zM9.3 13.5l8.4-5.2-6.5 6.5-.25 2.6L9.3 13.5z"/></svg>';
 
+  /* no site, links internos usam o endereço final (/guias, e não /guias.html, que redireciona); no computador, o arquivo .html */
+  function linksLimpos(html) {
+    if (IS_LOCAL) return html;
+    return html.replace(/(href|action)="\/?(?!admin)([a-z0-9-]+)\.html(?=["#?])/g, function (m, attr, nome) { return attr + '="/' + (nome === 'index' ? '' : nome); });
+  }
+  if (IS_LOCAL) document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="/"]') : null;
+    var m = a && a.getAttribute('href').match(/^\/([a-z0-9-]*)([?#].*)?$/);
+    if (m) { e.preventDefault(); location.href = (m[1] || 'index') + '.html' + (m[2] || ''); }
+  });
+
   function renderHeader(el) {
     if (!el) return;
-    el.innerHTML =
+    el.innerHTML = linksLimpos(
       '<header class="topo"><div class="wrap topo-in">' +
       '<a class="logo" href="index.html" aria-label="Colecionador de Livros — página inicial">' + LOGO_SVG +
       '<span class="logo-txt">Colecionador<br>de Livros</span></a>' +
@@ -618,14 +629,14 @@
       '<a href="sobre.html">Quem somos</a>' +
       '<a href="transparencia.html">Transparência</a>' +
       '</nav></details></div>' +
-      '</div></header>';
+      '</div></header>');
   }
 
 
   function renderFooter(el) {
     if (!el) return;
     var linkAdmin = IS_LOCAL ? '<a href="admin.html">Painel (admin)</a>' : '';
-    el.innerHTML =
+    el.innerHTML = linksLimpos(
       '<footer class="rodape"><div class="wrap">' +
       '<div class="rodape-topo">' +
       '<div><a class="logo logo-claro" href="index.html">' + LOGO_SVG +
@@ -646,7 +657,7 @@
       '<p>Os preços e a disponibilidade dos produtos estão corretos na data/horário indicados e poderão sofrer alterações. ' +
       'Quaisquer informações de preço e disponibilidade exibidas no momento da compra serão aplicáveis à compra desse produto.</p>' +
       '<p class="rodape-copy">© ' + new Date().getFullYear() + ' Colecionador de Livros</p>' +
-      '</div></div></footer>';
+      '</div></div></footer>');
     /* canais (WhatsApp, Telegram, Instagram): os links vêm da configuração, que carrega depois */
     var pintarCanais = function () {
       var c = getConfig(), box = el.querySelector('[data-rodape-canais]');
@@ -1137,6 +1148,8 @@
     quando: quando,
     quandoHTML: quandoHTML,
     evento: evento,
+    INICIO: IS_LOCAL ? 'index.html' : '/',
+    PAG_SERIES: IS_LOCAL ? 'series.html' : '/series',
     atualizarQuandos: atualizarQuandos,
     idadeHoras: idadeHoras,
     precoVencido: precoVencido,

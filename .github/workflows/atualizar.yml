@@ -36,6 +36,7 @@ jobs:
 
       - name: Salvar alterações
         id: salvar
+        if: ${{ !cancelled() }}   # mesmo com erro num passo: senão a lista do que já foi postado se perde e o canal recebe repetidos
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

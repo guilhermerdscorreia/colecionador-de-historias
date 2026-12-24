@@ -310,7 +310,7 @@
       if (elBalao) elBalao.innerHTML = '<small>TÔ DE OLHO!</small><strong>Garimpando descontos!!</strong>';
       elOferta.innerHTML =
         '<div class="spot-info">' +
-        '<div class="spot-kicker"><span class="spot-badge">OFERTA DO DIA</span><span class="spot-when">atualizado diariamente</span></div>' +
+        '<div class="spot-kicker"><span class="spot-badge">OFERTA DO DIA</span><span class="spot-when">preço conferido</span></div>' +
         '<h2 class="spot-titulo" style="margin-top:12px">Garimpando as melhores promoções de hoje</h2>' +
         '<p class="spot-autor" style="margin-top:8px">As próximas ofertas de livros verificadas entram aqui em instantes. Entre nos nossos canais para receber o aviso na hora!</p>' +
         '<div class="spot-acoes" style="margin-top:18px">' +

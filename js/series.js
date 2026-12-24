@@ -67,13 +67,13 @@
   function paginaSerie(s) {
     document.title = s.nome + ' — séries em oferta | Colecionador de Livros';
     elMain.innerHTML =
-      '<a class="voltar-series" href="series.html">← Todas as séries</a>' +
+      '<a class="voltar-series" href="' + C.PAG_SERIES + '">← Todas as séries</a>' +
       '<div class="serie-topo"><span class="rotulo-secao">Série</span>' +
       '<h1>' + esc(s.nome) + '</h1>' +
       '<p class="lede">' + (s.autor ? esc(s.autor) + ' · ' : '') + s.livros.length + (s.livros.length === 1 ? ' livro em oferta' : ' livros em oferta') +
       ' · a partir de <strong>' + C.brl(s.menor) + '</strong>' + (s.livros.length > 1 ? ' · na ordem de leitura' : '') + '</p></div>' +
       '<div class="grade">' + s.livros.map(function (o, i) { return cardLivro(o, s.livros.length > 1 ? i + 1 : 0); }).join('') + '</div>' +
-      '<a class="nao-achou" href="index.html#pedir"><span class="na-ico" aria-hidden="true">📚</span><span>Falta algum volume? <strong>Peça um livro</strong></span><span class="na-seta" aria-hidden="true">→</span></a>';
+      '<a class="nao-achou" href="' + C.INICIO + '#pedir"><span class="na-ico" aria-hidden="true">📚</span><span>Falta algum volume? <strong>Peça um livro</strong></span><span class="na-seta" aria-hidden="true">→</span></a>';
     C.marcarBotoes && C.marcarBotoes(elMain);
     window.scrollTo(0, 0);
   }
@@ -116,7 +116,7 @@
       ? '' : lista.length + (lista.length === 1 ? ' série encontrada' : ' séries encontradas');
     var grade = document.getElementById('grade-series');
     grade.innerHTML = lista.length ? lista.map(cardSerie).join('')
-      : '<div class="vazio"><strong>Nenhuma série encontrada.</strong><p>Tente outro nome, ou <a href="#" id="cs-limpar">limpe os filtros</a>. Não achou a série que queria? <a href="index.html#pedir">Peça aqui</a>.</p></div>';
+      : '<div class="vazio"><strong>Nenhuma série encontrada.</strong><p>Tente outro nome, ou <a href="#" id="cs-limpar">limpe os filtros</a>. Não achou a série que queria? <a href="' + C.INICIO + '#pedir">Peça aqui</a>.</p></div>';
     var limpar = document.getElementById('cs-limpar');
     if (limpar) limpar.addEventListener('click', function (e) { e.preventDefault(); estado = { q: '', ordem: estado.ordem, genero: '', letra: '' }; document.getElementById('cs-busca').value = ''; marcarAtivos(); desenharGrade(); });
   }
@@ -152,7 +152,7 @@
       '</div>' +
       '<p class="cs-contagem" id="cs-contagem" aria-live="polite"></p>' +
       '<div class="grade-series" id="grade-series"></div>' +
-      '<a class="nao-achou" href="index.html#pedir"><span class="na-ico" aria-hidden="true">📚</span><span>Não achou a série? <strong>Peça um livro</strong></span><span class="na-seta" aria-hidden="true">→</span></a>';
+      '<a class="nao-achou" href="' + C.INICIO + '#pedir"><span class="na-ico" aria-hidden="true">📚</span><span>Não achou a série? <strong>Peça um livro</strong></span><span class="na-seta" aria-hidden="true">→</span></a>';
 
     var busca = document.getElementById('cs-busca'), t;
     busca.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { estado.q = busca.value; desenharGrade(); }, 120); });
@@ -172,7 +172,7 @@
     if (!series.length) {
       elMain.innerHTML = '<div class="serie-topo"><span class="rotulo-secao">Séries</span><h1>Todas as séries</h1></div>' +
         '<div class="vazio"><strong>Em breve, as séries completas</strong>' +
-        'Assim que houver ofertas de livros em série, elas aparecem aqui agrupadas. Veja as <a href="index.html#ofertas">ofertas do momento</a>.</div>';
+        'Assim que houver ofertas de livros em série, elas aparecem aqui agrupadas. Veja as <a href="' + C.INICIO + '#ofertas">ofertas do momento</a>.</div>';
       return;
     }
     var params = new URLSearchParams(location.search);

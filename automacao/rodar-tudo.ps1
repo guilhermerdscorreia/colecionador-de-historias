@@ -5,7 +5,7 @@ param([switch]$Simular)
 . "$PSScriptRoot\lib.ps1"
 
 $passos = @(
-    @{ Nome = 'Conferir Mercado Livre'; Script = 'conferir-ml.ps1' },
+    @{ Nome = 'Conferir Mercado Livre'; Script = 'conferir-ml.ps1'; Opcional = $true },
     @{ Nome = 'Atualizar preços'; Script = 'atualizar-precos.ps1' },
     @{ Nome = 'Gerar sitemap';    Script = 'gerar-sitemap.ps1' },
     @{ Nome = 'Postar no Telegram'; Script = 'postar-telegram.ps1' }
@@ -17,6 +17,8 @@ foreach ($p in $passos) {
         if ($Simular -and $p.Script -ne 'gerar-sitemap.ps1') { & (Join-Path $PSScriptRoot $p.Script) -Simular }
         else { & (Join-Path $PSScriptRoot $p.Script) }
     } catch {
+        # passo opcional (só informa sobre a conexão com o Mercado Livre): não derruba a rotina
+        if ($p.Opcional) { Write-Log ('Aviso em "' + $p.Nome + '": ' + $_.Exception.Message); continue }
         $erros++
         Write-Log ('ERRO em "' + $p.Nome + '": ' + $_.Exception.Message)
     }

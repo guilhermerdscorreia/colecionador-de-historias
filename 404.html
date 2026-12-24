@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=202612221146">
+  <link rel="stylesheet" href="/css/style.css?v=202612241514">
 </head>
 <body>
   <div id="site-header"></div>
@@ -32,11 +32,11 @@
       <div>
         <h1>Essa página sumiu da estante</h1>
         <p class="lede">O endereço pode estar errado, ou a oferta acabou e saiu do site. Procure o livro aqui:</p>
-        <form class="p404-busca" action="/index.html" method="get" role="search">
+        <form class="p404-busca" action="/" method="get" role="search">
           <input type="search" name="q" placeholder="Título ou autor" aria-label="Buscar livro" autocomplete="off">
           <button class="btn btn-verde" type="submit">Buscar</button>
         </form>
-        <p class="p404-links"><a href="/index.html#ofertas">Ver todas as ofertas</a> · <a href="/series.html">Séries</a> · <a href="/index.html#pedir">Peça um livro</a></p>
+        <p class="p404-links"><a href="/#ofertas">Ver todas as ofertas</a> · <a href="/series">Séries</a> · <a href="/#pedir">Peça um livro</a></p>
       </div>
     </div>
     <section class="secao" id="p404-ofertas" hidden>
@@ -45,8 +45,8 @@
     </section>
   </main>
   <div id="site-footer"></div>
-  <script src="/js/nucleo.js?v=202612221146"></script>
-  <script src="/js/common.js?v=202612221146"></script>
+  <script src="/js/nucleo.js?v=202612241514"></script>
+  <script src="/js/common.js?v=202612241514"></script>
   <script>
     (function () {
       var C = window.CDH;
@@ -57,7 +57,7 @@
           .sort(function (a, b) { return C.pct(b) - C.pct(a); }).slice(0, 8);
         if (!l.length) return;
         document.getElementById('p404-grade').innerHTML = l.map(function (o) {
-          var href = '/livro.html?id=' + encodeURIComponent(o.id), p = C.pct(o);
+          var href = C.urlLivro(o), p = C.pct(o);
           return '<article class="card"><a class="card-capa" href="' + C.esc(href) + '">' + C.capaHTML(o) +
             (p > 0 ? '<span class="fita">-' + p + '%</span>' : '') + '</a><div class="card-corpo">' +
             '<h3 class="card-titulo"><a href="' + C.esc(href) + '">' + C.esc(o.titulo) + '</a></h3>' +

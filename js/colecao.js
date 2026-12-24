@@ -143,7 +143,7 @@
         (lista.length ? 'Nada nesta aba ainda' : 'Sua estante está vazia') + '</strong>' +
         (lista.length ? 'Mude a situação de algum livro ou escolha outra aba.' :
           'Toque no botão “＋” em qualquer oferta do site para adicionar livros aqui, ou use “Adicionar livro à mão”.') +
-        (lista.length ? '' : '<br><br><a class="btn btn-verde" href="index.html#ofertas">Ver ofertas</a>') + '</div>';
+        (lista.length ? '' : '<br><br><a class="btn btn-verde" href="' + C.INICIO + '#ofertas">Ver ofertas</a>') + '</div>';
     } else {
       $('grade-colecao').innerHTML = vis.map(cardHTML).join('');
     }
