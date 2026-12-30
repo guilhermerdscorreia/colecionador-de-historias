@@ -227,7 +227,7 @@
         '<button class="btn btn-claro btn-peq btn-ico btn-wa" data-a="whatsapp" data-id="' + esc(o.id) + '" title="Copiar post para o WhatsApp">📋</button>' +
         '<button class="btn btn-claro btn-peq btn-ico" data-a="capa" data-id="' + esc(o.id) + '" title="Arrumar a capa (endireitar foto 3D, tirar bordas)">✂️</button>' +
         '<button class="btn btn-claro btn-peq btn-ico" data-a="story" data-id="' + esc(o.id) + '" title="Baixar arte para o Story do Instagram">🖼️</button>' +
-        '<a class="btn btn-claro btn-peq btn-ico" href="' + esc((C.getConfig().dominio || 'https://colecionadordelivros.com.br').replace(/\/$/, '') + '/livro/' + window.CDHNucleo.slugLivro(o)) + '" target="_blank" rel="noopener" title="Ver a página deste livro no site">🔗</a>' +
+        '<a class="btn btn-claro btn-peq btn-ico" href="' + esc((C.getConfig().dominio || 'https://colecionadordelivros.com.br').replace(/\/$/, '') + '/livro/' + window.CDHNucleo.slugLivro(o)) + '?naocontar=1" target="_blank" rel="noopener" title="Ver a página deste livro no site">🔗</a>' +
         '<button class="btn btn-perigo btn-peq btn-ico" data-a="excluir" data-id="' + esc(o.id) + '" title="Excluir">🗑</button></td></tr>';
     }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--suave);padding:24px">' + (filtrando ? 'Nenhum livro encontrado nessa busca.' : 'Nenhuma oferta cadastrada. Use o cadastro rápido por ISBN acima.') + '</td></tr>';
     if (filtrando) {

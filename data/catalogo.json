@@ -2,9 +2,10 @@
   "config": {
     "descontoMinimoSite": 15,
     "descontoMinimoTelegram": 30,
-    "maxPostsPorExecucao": 5,
+    "maxPostsPorExecucao": 4,
+    "maxPostsPorDia": 4,
     "expirarAposHorasSemAtualizacao": 72,
-    "horasEntreReposts": 72
+    "horasEntreReposts": 168
   },
   "livros": [
     { "titulo": "O Hobbit", "autor": "J.R.R. Tolkien", "editora": "HarperCollins", "genero": "Fantasia", "isbn": "9788595084742", "asin": "8595084742" },

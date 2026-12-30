@@ -18,7 +18,8 @@ $catalogo = Read-JsonFile (Join-Path $Raiz 'data/catalogo.json') $null
 $regras = Get-Prop $catalogo 'config' $null
 $minimo = [int](Get-Prop $regras 'descontoMinimoTelegram' 30)
 $maxPosts = [int](Get-Prop $regras 'maxPostsPorExecucao' 5)
-$horasEntre = [double](Get-Prop $regras 'horasEntreReposts' 72)
+$horasEntre = [double](Get-Prop $regras 'horasEntreReposts' 168)
+$maxDia = [int](Get-Prop $regras 'maxPostsPorDia' 4)
 $arqPostados = Join-Path $Raiz 'data/postados.json'
 $postados = Read-JsonFile $arqPostados ([pscustomobject]@{})
 $api = $(if ($env:CDH_TELEGRAM_API) { $env:CDH_TELEGRAM_API.TrimEnd('/') } else { 'https://api.telegram.org' })
@@ -34,8 +35,16 @@ foreach ($o in $ofertas) {
     if ($registro -and (Get-HorasDesde $registro.Value.em) -lt $horasEntre) { continue }
     $candidatas += [pscustomobject]@{ Oferta = $o; Desconto = $d }
 }
+# limite por dia, espalhado em horários em que as pessoas leem (Brasília): nada de madrugada,
+# 1/4 do total até o meio-dia, metade até as 18 h e o restante à noite. A rotina roda a cada 6 horas.
+$agoraBr = (Get-Date).ToUniversalTime().AddHours(-3)
+$hora = $(if ($env:CDH_HORA) { [int]$env:CDH_HORA } else { $agoraBr.Hour })   # CDH_HORA: só para testes
+$fracao = $(if ($hora -lt 8) { 0 } elseif ($hora -lt 12) { 0.25 } elseif ($hora -lt 18) { 0.5 } else { 1 })
+$hojeJa = @($postados.PSObject.Properties | Where-Object { (ConvertTo-DataUtc $_.Value.em).AddHours(-3).Date -eq $agoraBr.Date }).Count
+$cota = [Math]::Max(0, [int][Math]::Ceiling($maxDia * $fracao) - $hojeJa)
+$maxPosts = [Math]::Min($maxPosts, $cota)
 $escolhidas = @($candidatas | Sort-Object -Property Desconto -Descending | Select-Object -First $maxPosts)
-Write-Log ("Telegram: {0} candidatas com desconto >= {1}%, postando {2}." -f $candidatas.Count, $minimo, $escolhidas.Count)
+Write-Log ("Telegram: {0} candidatas com desconto >= {1}%, postando {2} (hoje já foram {3} de {4})." -f $candidatas.Count, $minimo, $escolhidas.Count, $hojeJa, $maxDia)
 
 function Format-Mensagem($o, $d, $cfg) {
     # escapa só o necessário para o HTML do Telegram (mantém acentos legíveis)

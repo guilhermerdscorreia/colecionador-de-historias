@@ -67,6 +67,7 @@ export class Pedidos extends DurableObject {
 // O histórico é gravado pelo agendamento (cron) do Worker, lendo o data/ofertas.json publicado.
 // Nenhum dado pessoal é gravado.
 const LIMITE_CLIQUES_HORA = 60;
+const ehRobo = (ua) => !ua || !!roboDe(ua) || /(?<!cu)bot\b|crawl|spider|headless|lighthouse|pagespeed|preview|phantom|puppeteer|playwright/i.test(ua);
 const EVENTOS = new Set(['ver_livro', 'ver_grade', 'barra_fixa_vista', 'clique_detalhe', 'troca_edicao', 'aviso_telegram', 'ver_inicio']);
 const ORIGENS = new Set(['google', 'bing', 'duckduckgo', 'yahoo', 'ecosia', 'chatgpt', 'perplexity', 'gemini', 'copilot', 'claude', 'instagram', 'facebook', 'whatsapp', 'telegram', 'twitter', 'youtube', 'pinterest', 'tiktok', 'outro-site', 'direto']);
 function hojeSP() { return new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10); }
@@ -180,6 +181,8 @@ export class Estatisticas extends DurableObject {
     if (url.pathname === '/interno/arquivo') {
       return Response.json(this.sql.exec("SELECT id, slug, visto FROM livros WHERE visto >= date('now', '-180 days')").toArray());
     }
+    // robôs que executam a página (Applebot, Googlebot, navegadores automáticos) não entram na contagem de pessoas
+    if (request.method === 'POST' && /^\/api\/(evento|entrada|clique)$/.test(url.pathname) && ehRobo(request.headers.get('user-agent'))) return Response.json({ ok: true, ignorado: true });
     if (url.pathname === '/api/evento' && request.method === 'POST') {
       let c = {}; try { c = await request.json(); } catch (e) {}
       const nome = String(c.nome || ''), lugar = String(c.lugar || '-').toLowerCase().slice(0, 40) || '-';

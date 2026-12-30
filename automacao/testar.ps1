@@ -190,9 +190,9 @@ if ($pronto) {
     Copy-Item (Join-Path $raizProjeto 'data/config.json') (Join-Path $tmp 'data/config.json')
     & (Join-Path $PSScriptRoot 'gerar-sitemap.ps1') -Raiz $tmp *> $null
     $xmlOk = $true; $urls = 0
-    try { [xml]$x = Get-Content -LiteralPath (Join-Path $tmp 'sitemap.xml') -Raw -Encoding UTF8; $urls = @($x.urlset.url).Count } catch { $xmlOk = $false }
+    try { [xml]$x = Get-Content -LiteralPath (Join-Path $tmp 'sitemap.xml') -Raw -Encoding UTF8; $urls = @($x.sitemapindex.sitemap).Count } catch { $xmlOk = $false }
     Test-Caso 'sitemap.xml é um XML válido' $xmlOk
-    Test-Caso 'Contém 10 páginas fixas + 3 livros visíveis (ocultos ficam de fora)' ($urls -eq 13) ("encontrei $urls")
+    Test-Caso 'Índice aponta para o mapa montado pelo servidor (sitemap-paginas.xml)' ($urls -eq 1 -and $x.OuterXml -match 'sitemap-paginas\.xml') ("encontrei $urls")
     $robots = Get-Content -LiteralPath (Join-Path $tmp 'robots.txt') -Raw
     Test-Caso 'robots.txt bloqueia o painel e aponta o sitemap' ($robots -match 'Disallow: /admin' -and $robots -match 'Sitemap: https://')
 
@@ -200,6 +200,7 @@ if ($pronto) {
     Out-Linha ''
     Out-Linha '6. Postagem no Telegram (API simulada)'
     $env:TELEGRAM_BOT_TOKEN = 'BOT-FALSO'; $env:TELEGRAM_CHAT_ID = '@canal_teste'
+    $env:CDH_HORA = '20'   # à noite o limite do dia (4) está todo liberado
     $cfgTmp = Read-JsonFile (Join-Path $tmp 'data/config.json') $null
     Set-Prop $cfgTmp 'tagAmazon' 'minhatag-20'; Write-JsonFile (Join-Path $tmp 'data/config.json') $cfgTmp
     $agora = Get-AgoraIso
@@ -228,6 +229,19 @@ if ($pronto) {
     & (Join-Path $PSScriptRoot 'postar-telegram.ps1') -Raiz $tmp *> $null
     $repost = @(Get-Content -LiteralPath $logServidor -Encoding UTF8 | Select-Object -Skip $antes | Where-Object { $_ -like 'POST /bot*' }).Count
     Test-Caso 'Segunda rodada não repete os mesmos livros' ($repost -eq 0) ("repetidas: $repost")
+    # limite por dia: madrugada 0, manhã 1, tarde até 2, noite até 4
+    $muitos = @(1..9 | ForEach-Object { [ordered]@{ id = "q$_"; titulo = "Livro $_"; loja = 'Amazon'; asin = "$_"; link = ''; precoAtual = 30 + $_; precoCapa = 100; atualizadoEm = $agora } })
+    Write-JsonFile (Join-Path $tmp 'data/ofertas.json') $muitos
+    Remove-Item (Join-Path $tmp 'data/postados.json') -ErrorAction SilentlyContinue
+    $totais = @()
+    foreach ($h in '3', '9', '15', '20', '22') {
+        $env:CDH_HORA = $h
+        $antes = @(Get-Content -LiteralPath $logServidor -Encoding UTF8).Count
+        & (Join-Path $PSScriptRoot 'postar-telegram.ps1') -Raiz $tmp *> $null
+        $totais += @(Get-Content -LiteralPath $logServidor -Encoding UTF8 | Select-Object -Skip $antes | Where-Object { $_ -like 'POST /bot*' }).Count
+    }
+    Test-Caso 'Limite de 4 posts por dia, sem madrugada (3h, 9h, 15h, 20h, 22h = 0, 1, 1, 2, 0)' (($totais -join ',') -eq '0,1,1,2,0') ("enviados: " + ($totais -join ','))
+    Remove-Item Env:CDH_HORA -ErrorAction SilentlyContinue
 }
 } catch {
     $script:falhou++

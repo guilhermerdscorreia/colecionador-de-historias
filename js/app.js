@@ -71,6 +71,8 @@
     var q = C.semAcento(estado.q.trim());
     return todas.filter(function (o) {
       if (estado.genero !== 'Todos' && o.genero !== estado.genero) return false;
+      // sem preço na tela (vencido), a oferta não entra nos filtros de preço e de desconto
+      if ((estado.teto || estado.descMin) && C.precoVencido(o)) return false;
       if (estado.teto && !(o.precoAtual <= estado.teto)) return false;
       if (estado.formato && !FORMATOS[estado.formato](textoFormato(o), o)) return false;
       if (estado.descMin && C.pct(o) < estado.descMin) return false;
@@ -86,7 +88,7 @@
   function rotuloTeto(t) { return 'Até ' + C.brl(t).replace(',00', ''); }
 
   function renderChips() {
-    var noTeto = function (t) { return function (o) { return o.precoAtual <= t; }; };
+    var noTeto = function (t) { return function (o) { return !C.precoVencido(o) && o.precoAtual <= t; }; };
     var base = estado.teto ? todas.filter(noTeto(estado.teto)) : todas;   // as contagens das categorias respeitam o teto de preço
     var sel = document.getElementById('f-cat');
     var opcoes = ['<option value="Todos">Todas as categorias (' + base.length + ')</option>'];

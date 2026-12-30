@@ -1061,8 +1061,29 @@
     return o;
   }
   /* conta uma visita por aba (por origem), para saber quanto vem do Google, das IAs e dos canais */
+  /* aparelho do dono do site: abrir o painel online, ou colecionadordelivros.com.br/?naocontar=1, marca este navegador
+     e as visitas e cliques dele deixam de entrar na contagem (?naocontar=0 desfaz) */
+  function naoContar() { try { return localStorage.getItem('cdh_nao_contar') === '1'; } catch (e) { return false; } }
+  (function () {
+    if (IS_LOCAL) return;
+    var v = null;
+    try { v = new URLSearchParams(location.search).get('naocontar'); } catch (e) { return; }
+    if (/^\/admin/.test(location.pathname)) v = v === '0' ? '0' : '1';
+    if (v !== '0' && v !== '1') return;
+    try { if (v === '1') localStorage.setItem('cdh_nao_contar', '1'); else localStorage.removeItem('cdh_nao_contar'); } catch (e) { return; }
+    if (/^\/admin/.test(location.pathname)) return;
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    var avisar = function () {
+      var d = document.createElement('div');
+      d.setAttribute('role', 'status');
+      d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#163A2C;color:#fff;padding:12px 18px;border-radius:10px;font-size:.95rem;max-width:90vw;text-align:center';
+      d.textContent = v === '1' ? '✓ As visitas deste navegador não entram mais na contagem.' : 'As visitas deste navegador voltaram a contar.';
+      document.body.appendChild(d); setTimeout(function () { d.remove(); }, 6000);
+    };
+    if (document.body) avisar(); else document.addEventListener('DOMContentLoaded', avisar);
+  })();
   function registrarEntrada() {
-    if (IS_LOCAL || /admin/.test(location.pathname)) return;
+    if (IS_LOCAL || naoContar() || /admin/.test(location.pathname)) return;
     try { if (sessionStorage.getItem('cdh_entrada')) return; sessionStorage.setItem('cdh_entrada', '1'); } catch (e) { return; }
     var volta = false;
     try { volta = !!localStorage.getItem('cdh_ja_visitou'); localStorage.setItem('cdh_ja_visitou', new Date().toISOString().slice(0, 10)); } catch (e) {}
@@ -1075,7 +1096,7 @@
   /* eventos de medição: só contagens (nome do evento + lugar), nada pessoal */
   var EVENTOS_ENVIADOS = {};
   function evento(nome, lugar, umaVez) {
-    if (IS_LOCAL || /admin/.test(location.pathname)) return;
+    if (IS_LOCAL || naoContar() || /admin/.test(location.pathname)) return;
     var chave = nome + '|' + (lugar || '');
     if (umaVez) {
       if (EVENTOS_ENVIADOS[chave]) return;
@@ -1094,7 +1115,7 @@
     return sec ? sec.id : 'outro';
   }
   function iniciarCliques() {
-    if (IS_LOCAL || /admin\.html$/.test(location.pathname)) return;
+    if (IS_LOCAL || naoContar() || /admin\.html$/.test(location.pathname)) return;
     var porLink = null;
     function ofertaDoLink(href) {
       if (!porLink) {
