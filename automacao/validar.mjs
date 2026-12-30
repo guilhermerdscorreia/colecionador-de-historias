@@ -71,7 +71,9 @@ for (const o of ofertas) {
   if (!(typeof a === 'number' && a > 0)) { erro(o, 'preco-invalido', 'precoAtual = ' + a); continue; }
   if (Math.round(a * 100) !== a * 100 && Math.abs(Math.round(a * 100) - a * 100) > 1e-6) erro(o, 'centavos', 'preço com mais de 2 casas: ' + a);
   if (c !== undefined && c !== null && c !== '' && !(typeof c === 'number' && c >= 0)) erro(o, 'preco-capa-invalido', 'precoCapa = ' + c);
-  if (c > 0 && c < a) erro(o, 'de-menor-que-por', 'preço de capa ' + c + ' menor que o atual ' + a);
+  // A loja às vezes cobra mais que o preço de capa. O site já esconde o "de" e o desconto nesse caso, então é só aviso.
+  // Muito acima da capa (1,5 vez ou mais) parece erro de digitação: aí reprova.
+  if (c > 0 && c < a) (a >= c * 1.5 ? erro : aviso)(o, 'de-menor-que-por', 'preço de capa ' + c + ' menor que o atual ' + a);
   if (c > 0 && c === a) aviso(o, 'sem-desconto', 'preço de capa igual ao atual (sem desconto)');
   if (pct(o) > 85) aviso(o, 'desconto-alto', pct(o) + '% de desconto: conferir o preço de capa');
   if (o.menorPreco && o.menorPreco > a + 0.001) aviso(o, 'menor-preco', 'menorPreco ' + o.menorPreco + ' acima do atual ' + a);
