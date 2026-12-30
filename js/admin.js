@@ -67,7 +67,8 @@
   /* ---------- status ---------- */
   function renderStatus() {
     var origem = C.getOrigem();
-    var velhas = ofertas.filter(function (o) { return !o.monitorar && horasDesde(o.atualizadoEm) > HORAS_VELHA; }).length;
+    var tops = idsPrincipais();
+    var velhas = ofertas.filter(function (o) { return !o.monitorar && !o.expirado && (!tops || tops[o.id]) && horasDesde(o.atualizadoEm) > HORAS_VELHA; }).length;
     var auto = ofertas.filter(function (o) { return o.monitorar; }).length;
     var partes = [];
     partes.push(origem === 'local'
@@ -76,8 +77,8 @@
         : '<span class="badge">Nenhum dado cadastrado ainda</span>');
     partes.push('<span><strong>' + ofertas.length + '</strong> ofertas</span>');
     if (auto) partes.push('<span><strong>' + auto + '</strong> na automação</span>');
-    var vencidas = ofertas.filter(function (o) { return !o.expirado && C.precoVencido(o) && !C.ofertaParada(o); }).length;
-    if (velhas) partes.push('<span class="badge alerta" title="Preço conferido há mais de ' + HORAS_VELHA + ' h. Com 48 h, o site esconde o preço até você conferir de novo. Use Ordenar: mais antigos primeiro.">' + velhas + ' para conferir hoje' + (vencidas ? ' (' + vencidas + ' já sem preço no site)' : '') + '</span>');
+    var vencidas = ofertas.filter(function (o) { return !o.expirado && (!tops || tops[o.id]) && C.precoVencido(o) && !C.ofertaParada(o); }).length;
+    if (velhas) partes.push('<span class="badge alerta" title="Preço conferido há mais de ' + HORAS_VELHA + ' h. Com 48 h, o site esconde o preço até você conferir de novo. Use a ⚡ Conferência rápida.">' + velhas + (tops ? ' dos ' + PRINCIPAIS + ' mais clicados' : '') + ' para conferir' + (vencidas ? ' (' + vencidas + ' já sem preço no site)' : '') + '</span>');
     if (!C.IS_LOCAL) partes.push('<span class="badge erro">Você está no site público: prefira usar o painel no seu computador</span>');
     $('status-barra').innerHTML = partes.join('');
   }
@@ -89,7 +90,7 @@
     var dom = (C.getConfig().dominio || '').replace(/\/+$/, '');
     if (!dom) return;
     fetch(dom + '/api/estatisticas', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d) { estatisticas = d; renderLista(); renderTrafego(); } }).catch(function () {});
+      .then(function (d) { if (d) { estatisticas = d; renderStatus(); renderLista(); renderTrafego(); } }).catch(function () {});
   }
   setTimeout(carregarEstatisticas, 1500);
 
@@ -170,6 +171,7 @@
       return termos.every(function (t) { return txt.indexOf(t) !== -1 || txt.replace(/[^0-9a-z ]/g, '').indexOf(t) !== -1; });
     });
     var filtrando = termos.length || soAlerta || soCapas || ($('genero-lista') && $('genero-lista').value);
+    var principais = idsPrincipais();
     $('tbody').innerHTML = ord.length ? ord.map(function (o) {
       var p = C.pct(o);
       var velha = !o.monitorar && horasDesde(o.atualizadoEm) > HORAS_VELHA;
@@ -177,9 +179,10 @@
       if (o.exemplo) badges.push('<span class="badge erro">exemplo</span>');
       if (o.expirado) badges.push('<span class="badge erro">expirada</span>');
       if (o.monitorar) badges.push('<span class="badge ok">automática</span>');
+      if (principais && principais[o.id]) badges.push('<span class="badge ok" title="Está entre os ' + PRINCIPAIS + ' mais clicados do site em 30 dias: mantenha o preço em dia">⭐ entre os ' + PRINCIPAIS + '</span>');
       if (C.ofertaParada(o)) badges.push('<span class="badge erro" title="Sem conferência há mais de ' + C.DIAS_SEM_CONFERIR + ' dias: não aparece no site até você conferir">fora do site</span>');
       else if (velha) badges.push(C.precoVencido(o)
-        ? '<span class="badge erro" title="Conferido há mais de 48 h: o site mostra só o botão da loja, sem preço">sem preço no site</span>'
+        ? '<span class="badge' + (!principais || principais[o.id] ? ' erro' : '') + '" title="Conferido há mais de 48 h: o site mostra só o botão da loja, sem preço">sem preço no site</span>'
         : '<span class="badge alerta" title="O preço some do site com 48 h sem conferência">conferir hoje (vence em ' + Math.max(1, Math.ceil(C.HORAS_VALIDADE - horasDesde(o.atualizadoEm))) + ' h)</span>');
       if (o.preVenda) badges.push('<span class="badge">pré-venda ' + esc(C.dataBR(o.preVenda)) + '</span>');
       if (o.destaque) badges.push('<span class="badge">destaque</span>');
@@ -299,29 +302,63 @@
 
   /* ---------- conferência rápida: um livro por vez, do preço mais antigo para o mais novo ---------- */
   var conf = { fila: [], i: 0, feitos: 0 };
-  function abrirConferencia() {
+  function abrirConferencia(resto) {
+    var tops = idsPrincipais();
+    conf.resto = resto === true;
     conf.fila = ofertas.filter(function (o) { return !o.monitorar && !o.exemplo && !o.expirado && horasDesde(o.atualizadoEm) > HORAS_VELHA; })
       .sort(function (a, b) { return new Date(a.atualizadoEm || 0) - new Date(b.atualizadoEm || 0); })
       .map(function (o) { return o.id; });
+    conf.faltam = tops && !conf.resto ? conf.fila.filter(function (id) { return !tops[id]; }).length : 0;
+    if (tops && !conf.resto) {
+      var cl = estatisticas.cliques30;
+      conf.fila = conf.fila.filter(function (id) { return tops[id]; }).sort(function (a, b) { return (cl[b] || 0) - (cl[a] || 0); });
+    }
     conf.i = 0; conf.feitos = 0;
     $('conf-rapida').hidden = false;
     mostrarConferencia();
   }
+  /* os livros mais clicados no site: são os que valem o trabalho de manter com preço; os outros ficam com "Ver preço atual na loja" */
+  var PRINCIPAIS = 40;
+  function idsPrincipais() {
+    var c = (estatisticas && estatisticas.cliques30) || null, m = {};
+    if (!c) return null;   // sem estatísticas (offline): não dá para saber
+    ofertas.filter(function (o) { return !o.monitorar && !o.exemplo && !o.expirado; })
+      .sort(function (a, b) { return (c[b.id] || 0) - (c[a.id] || 0) || C.pct(b) - C.pct(a); })
+      .slice(0, PRINCIPAIS).forEach(function (o) { m[o.id] = true; });
+    return m;
+  }
+  /* endereço da loja SEM a tag de afiliado: conferir preço não pode contar como clique na conta de Associados */
+  function linkConferir(o) {
+    var m = String(o.link || '').match(/amazon\.com\.br\/(?:.*\/)?(?:dp|gp\/product)\/([A-Z0-9]{10})/i);
+    if (o.loja === 'Amazon') {
+      var asin = m ? m[1] : o.asin;
+      return asin ? 'https://www.amazon.com.br/dp/' + encodeURIComponent(asin) : 'https://www.amazon.com.br/s?k=' + encodeURIComponent(o.isbn || o.titulo);
+    }
+    try {
+      var u = new URL(o.link);
+      if (u.hostname !== 'meli.la') return u.origin + u.pathname;
+    } catch (e) {}
+    return o.loja === 'Mercado Livre' ? 'https://lista.mercadolivre.com.br/' + encodeURIComponent(String(o.isbn || o.titulo).replace(/\s+/g, '-'))
+      : 'https://shopee.com.br/search?keyword=' + encodeURIComponent(o.isbn || o.titulo);
+  }
   function mostrarConferencia() {
     var o = null;
     while (conf.i < conf.fila.length && !(o = ofertas.find(function (x) { return x.id === conf.fila[conf.i]; }))) conf.i++;
+    $('conf-resto').hidden = !!o || !conf.faltam;
+    $('conf-ajuda').hidden = !o;
     if (!o) {
-      $('conf-prog').textContent = conf.fila.length ? '✓ Pronto! ' + conf.feitos + ' conferido(s). Agora clique em Publicar.' : 'Nenhum livro precisa de conferência agora. 🎉';
+      $('conf-prog').textContent = (conf.fila.length ? '✓ Pronto! ' + conf.feitos + ' conferido(s). Agora clique em Publicar.' : conf.faltam ? 'Os ' + PRINCIPAIS + ' mais clicados já estão em dia. 🎉' : 'Nenhum livro precisa de conferência agora. 🎉');
+      $('conf-resto').textContent = 'Conferir também os outros ' + conf.faltam + ' (opcional)';
       ['conf-capa', 'conf-titulo', 'conf-info', 'conf-abrir', 'conf-preco', 'conf-capa-preco', 'conf-ok', 'conf-esgotou', 'conf-pular'].forEach(function (id) { var e = $(id); if (e.closest('label')) e.closest('label').hidden = true; e.hidden = true; });
       return;
     }
     ['conf-capa', 'conf-titulo', 'conf-info', 'conf-abrir', 'conf-preco', 'conf-capa-preco', 'conf-ok', 'conf-esgotou', 'conf-pular'].forEach(function (id) { var e = $(id); if (e.closest('label')) e.closest('label').hidden = false; e.hidden = false; });
-    $('conf-prog').textContent = 'Livro ' + (conf.i + 1) + ' de ' + conf.fila.length;
+    $('conf-prog').textContent = 'Livro ' + (conf.i + 1) + ' de ' + conf.fila.length + (conf.resto || !idsPrincipais() ? '' : ' · os mais clicados primeiro');
     $('conf-capa').src = o.capaUrl || ''; $('conf-capa').style.visibility = o.capaUrl ? '' : 'hidden';
     $('conf-titulo').textContent = o.titulo;
     var h = horasDesde(o.atualizadoEm);
     $('conf-info').textContent = (o.autor ? o.autor + ' · ' : '') + o.loja + ' · conferido há ' + (h < 48 ? Math.round(h) + ' h' : Math.round(h / 24) + ' dias');
-    $('conf-abrir').href = C.linkFinal(o);
+    $('conf-abrir').href = linkConferir(o);
     $('conf-preco').value = String(o.precoAtual || '').replace('.', ',');
     $('conf-capa-preco').value = String(o.precoCapa || '').replace('.', ',');
     $('conf-preco').focus(); $('conf-preco').select();
@@ -340,13 +377,21 @@
       conf.feitos++;
       persistir();
     }
-    conf.i++; mostrarConferencia();
+    proximaConferencia();
   }
-  $('btn-conf').addEventListener('click', abrirConferencia);
+  /* passa para o próximo e já abre a página dele na loja (é você quem olha e digita o preço) */
+  function proximaConferencia() {
+    conf.i++; mostrarConferencia();
+    if (conf.i < conf.fila.length && $('conf-auto').checked) window.open($('conf-abrir').href, '_blank', 'noopener,noreferrer');
+  }
+  $('btn-conf').addEventListener('click', function () { abrirConferencia(false); });
+  $('conf-resto').addEventListener('click', function () { abrirConferencia(true); });
+  try { $('conf-auto').checked = localStorage.getItem('cdh_conf_auto') !== '0'; } catch (e) {}
+  $('conf-auto').addEventListener('change', function () { try { localStorage.setItem('cdh_conf_auto', this.checked ? '1' : '0'); } catch (e) {} });
   $('conf-fechar').addEventListener('click', function () { $('conf-rapida').hidden = true; });
   $('conf-ok').addEventListener('click', function () { salvarConferencia(false); });
   $('conf-esgotou').addEventListener('click', function () { salvarConferencia(true); });
-  $('conf-pular').addEventListener('click', function () { conf.i++; mostrarConferencia(); });
+  $('conf-pular').addEventListener('click', proximaConferencia);
   ['conf-preco', 'conf-capa-preco'].forEach(function (id) {
     $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); salvarConferencia(false); } });
   });

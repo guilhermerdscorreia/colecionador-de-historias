@@ -341,7 +341,7 @@
   }
 
   /* ofertas visíveis ao público: a automação marca `expirado` quando não consegue confirmar o preço */
-  var DIAS_SEM_CONFERIR = 7;   // oferta manual sem conferência há mais que isso sai do site até ser conferida
+  var DIAS_SEM_CONFERIR = 30;   // oferta manual sem conferência há mais que isso sai do site até ser conferida
   function ofertaParada(o) {
     if (!o || o.monitorar || o.exemplo || !o.atualizadoEm) return false;
     var t = new Date(o.atualizadoEm).getTime();

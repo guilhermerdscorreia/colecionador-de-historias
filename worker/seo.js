@@ -6,7 +6,7 @@ import '../js/nucleo.js';
 export const N = globalThis.CDHNucleo;
 export const DOMINIO = 'https://colecionadordelivros.com.br';
 export const HOSTS_CAPA = /^(covers\.openlibrary\.org|archive\.org|[a-z0-9-]+\.us\.archive\.org|books\.google\.com|books\.googleusercontent\.com|http2\.mlstatic\.com|down-[a-z0-9-]+\.img\.susercontent\.com|raw\.githubusercontent\.com)$/;
-const DIAS_SEM_CONFERIR = 7;
+const DIAS_SEM_CONFERIR = 30;
 // hub indexável só com livros suficientes (abaixo disso a página existe, mas fica fora do Google)
 export const MINIMO = { autor: 3, editora: 5, serie: 2, genero: 3, edicoes: 2 };
 

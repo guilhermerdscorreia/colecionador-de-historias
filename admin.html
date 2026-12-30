@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=202612241514">
+  <link rel="stylesheet" href="css/style.css?v=202612301025">
 </head>
 <body>
   <div id="site-header"></div>
@@ -101,7 +101,7 @@
     <!-- ===== Lista ===== -->
     <section class="painel" id="sec-lista">
       <h2>Ofertas cadastradas <span id="total" style="font-family:var(--sans);font-size:.9rem;color:var(--suave)"></span></h2>
-      <p class="dica">Botões: ✏️ editar · ✓ preço confirmado · ✂️ arrumar capa · 📋 post do WhatsApp · 🖼️ arte do Story · 🗑 excluir. Linhas amarelas têm preço conferido há mais de 3 dias. Confira na loja e clique em “Preço confirmado”, ou atualize o preço. Ofertas sem conferência há mais de 7 dias saem do site sozinhas até você conferir.</p>
+      <p class="dica">Botões: ✏️ editar · ✓ preço confirmado · ✂️ arrumar capa · 📋 post do WhatsApp · 🖼️ arte do Story · 🗑 excluir. Mantenha em dia os 40 livros mais clicados (⭐) com a ⚡ Conferência rápida. Com 48 horas sem conferência, o site esconde o preço e mostra só “Ver preço atual na loja”. Com 30 dias sem conferência, a oferta sai do site até você conferir.</p>
       <button class="btn btn-peq" id="btn-conf" type="button" style="margin:6px 0">⚡ Conferência rápida</button>
       <div id="conf-rapida" hidden style="border:2px solid var(--verde);border-radius:12px;padding:16px;margin:10px 0;background:#fff">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
@@ -121,7 +121,8 @@
               <button class="btn btn-claro btn-peq" id="conf-esgotou" type="button">Esgotou / sumiu</button>
               <button class="btn btn-claro btn-peq" id="conf-pular" type="button">Pular</button>
             </div>
-            <div class="dica" style="margin-top:8px">Se o preço não mudou, é só apertar Enter.</div>
+            <div class="dica" id="conf-ajuda" style="margin-top:8px">1. Olhe o preço na aba da loja e feche a aba (<strong>Ctrl+W</strong>). 2. Aqui, digite o preço e aperte <strong>Enter</strong>. Se não mudou, é só apertar Enter.<br><label style="display:inline-flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="conf-auto" checked> Abrir o próximo livro na loja sozinho</label><br>Estes links não levam a sua tag de afiliado, para a conferência não contar como clique seu na Amazon.</div>
+            <button class="btn btn-claro btn-peq" id="conf-resto" type="button" hidden></button>
           </div>
         </div>
       </div>
@@ -278,10 +279,10 @@
     </div>
   </div>
 
-  <script src="js/nucleo.js?v=202612241514"></script>
+  <script src="js/nucleo.js?v=202612301025"></script>
 
-  <script src="js/common.js?v=202612241514"></script>
-  <script src="js/busca-livros.js?v=202612241514"></script>
-  <script src="js/admin.js?v=202612241514"></script>
+  <script src="js/common.js?v=202612301025"></script>
+  <script src="js/busca-livros.js?v=202612301025"></script>
+  <script src="js/admin.js?v=202612301025"></script>
 </body>
 </html>

@@ -121,7 +121,8 @@ export class Estatisticas extends DurableObject {
     let n = 0;
     for (const o of ofertas) {
       const id = String(o && o.id || '').slice(0, 80), p = Number(o && o.precoAtual);
-      if (!id || !(p > 0) || o.expirado || o.exemplo) continue;
+      // preço vencido (sem conferência há mais de 48 h) não entra no histórico: ninguém viu esse preço hoje
+      if (!id || !(p > 0) || o.expirado || o.exemplo || precoVencido(o)) continue;
       // guarda o menor preço visto no dia
       this.sql.exec('INSERT INTO precos (id, dia, preco) VALUES (?, ?, ?) ON CONFLICT(id, dia) DO UPDATE SET preco = MIN(preco, excluded.preco)', id, dia, p);
       n++;
